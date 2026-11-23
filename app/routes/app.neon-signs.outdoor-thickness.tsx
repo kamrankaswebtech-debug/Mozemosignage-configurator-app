@@ -178,7 +178,7 @@ export default function OutdoorThicknessPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={t.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete "${t.label}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete "${t.label}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

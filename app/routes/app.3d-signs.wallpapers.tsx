@@ -322,7 +322,7 @@ export default function Sign3dWallpapersPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={w.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete "${w.label}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete "${w.label}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

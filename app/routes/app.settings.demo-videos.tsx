@@ -303,7 +303,7 @@ export default function DemoVideosPage() {
                                             <input type="hidden" name="intent" value="delete" />
                                             <input type="hidden" name="id" value={v.id} />
                                             <s-button variant="tertiary" tone="critical" type="submit"
-                                                onClick={(e) => { if (!confirm(`Delete video "${v.title}"?`)) e.preventDefault(); }}>
+                                                data-confirm={`Delete video "${v.title}"?`}>
                                                 Delete
                                             </s-button>
                                         </fetcher.Form>

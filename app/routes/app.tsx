@@ -4,6 +4,7 @@ import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
 
 import { authenticate } from "../shopify.server";
+import { ConfirmDialogHost } from "../components/confirm-dialog";
 import adminStyles from "../styles/admin.css?url";
 
 // Shared Admin look & feel (forms, tables, hub cards, dashboard) for every /app page.
@@ -38,6 +39,8 @@ export default function App() {
         <s-link href="/app/bundle-deals">Bulk & Bundle Deals</s-link>
       </s-app-nav>
       <Outlet />
+      {/* App-wide "Confirm delete" popup for every button with data-confirm. */}
+      <ConfirmDialogHost />
     </AppProvider>
   );
 }

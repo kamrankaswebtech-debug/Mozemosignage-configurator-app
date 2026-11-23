@@ -155,7 +155,7 @@ export default function ColoursPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={item.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete "${item.name}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete "${item.name}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

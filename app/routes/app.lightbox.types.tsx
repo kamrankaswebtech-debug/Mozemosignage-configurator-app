@@ -169,7 +169,7 @@ export default function LightboxTypesPage() {
                                                 <s-button variant="tertiary" onClick={() => setEditingId(t.id)}>Edit</s-button>
                                                 <fetcher.Form method="post">
                                                     <input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={t.id} />
-                                                    <s-button variant="tertiary" tone="critical" type="submit" onClick={(e) => { if (!confirm(`Delete "${t.label}"?`)) e.preventDefault(); }}>Delete</s-button>
+                                                    <s-button variant="tertiary" tone="critical" type="submit" data-confirm={`Delete "${t.label}"?`}>Delete</s-button>
                                                 </fetcher.Form>
                                             </s-stack>
                                         </td>

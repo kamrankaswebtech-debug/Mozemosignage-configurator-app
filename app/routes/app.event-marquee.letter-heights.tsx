@@ -323,7 +323,7 @@ export default function LetterHeightsPage() {
                                                 <s-button variant="tertiary" onClick={() => setEditingId(item.id)}>Edit</s-button>
                                                 <fetcher.Form method="post">
                                                     <input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={item.id} />
-                                                    <s-button variant="tertiary" tone="critical" type="submit" onClick={(e) => { if (!confirm(`Delete "${item.label}"?`)) e.preventDefault(); }}>Delete</s-button>
+                                                    <s-button variant="tertiary" tone="critical" type="submit" data-confirm={`Delete "${item.label}"?`}>Delete</s-button>
                                                 </fetcher.Form>
                                             </s-stack>
                                         </td>

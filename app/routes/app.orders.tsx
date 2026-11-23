@@ -303,7 +303,7 @@ function BlueprintRow({ record, deleteFetcher }: { record: any; deleteFetcher: R
                 <deleteFetcher.Form method="post">
                     <input type="hidden" name="intent" value="delete" />
                     <input type="hidden" name="id" value={record.id} />
-                    <s-button type="submit" variant="tertiary" tone="critical">
+                    <s-button type="submit" variant="tertiary" tone="critical" data-confirm="Delete this production order?">
                         Delete
                     </s-button>
                 </deleteFetcher.Form>

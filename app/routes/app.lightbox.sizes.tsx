@@ -188,7 +188,7 @@ export default function LightboxSizesPage() {
                                                 <s-button variant="tertiary" onClick={() => setEditingId(s.id)}>Edit</s-button>
                                                 <fetcher.Form method="post">
                                                     <input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={s.id} />
-                                                    <s-button variant="tertiary" tone="critical" type="submit" onClick={(e) => { if (!confirm(`Delete "${s.label}"?`)) e.preventDefault(); }}>Delete</s-button>
+                                                    <s-button variant="tertiary" tone="critical" type="submit" data-confirm={`Delete "${s.label}"?`}>Delete</s-button>
                                                 </fetcher.Form>
                                             </s-stack>
                                         </td>
@@ -205,7 +205,7 @@ export default function LightboxSizesPage() {
                     <s-paragraph>{oldRowCount} rows from the old Lightbox size list are still saved. The storefront no longer reads them, so they can be removed.</s-paragraph>
                     <fetcher.Form method="post">
                         <input type="hidden" name="intent" value="delete-old" />
-                        <s-button type="submit" variant="tertiary" tone="critical" onClick={(e) => { if (!confirm(`Delete ${oldRowCount} old size rows?`)) e.preventDefault(); }}>Remove Old Rows</s-button>
+                        <s-button type="submit" variant="tertiary" tone="critical" data-confirm={`Delete ${oldRowCount} old size rows?`}>Remove Old Rows</s-button>
                     </fetcher.Form>
                 </s-section>
             )}

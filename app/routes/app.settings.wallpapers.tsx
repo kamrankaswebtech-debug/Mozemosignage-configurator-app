@@ -354,7 +354,7 @@ export default function ConfiguratorWallpapersPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={img.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete "${img.label}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete "${img.label}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

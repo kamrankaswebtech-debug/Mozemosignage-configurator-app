@@ -194,7 +194,7 @@ export default function NeonColoursPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={c.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete colour "${c.name}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete colour "${c.name}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

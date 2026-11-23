@@ -133,7 +133,7 @@ export default function BonnetAddonsPage() {
                                                 <s-button variant="tertiary" onClick={() => setEditingId(a.id)}>Edit</s-button>
                                                 <fetcher.Form method="post">
                                                     <input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={a.id} />
-                                                    <s-button variant="tertiary" tone="critical" type="submit" onClick={(e) => { if (!confirm(`Delete "${a.label}"?`)) e.preventDefault(); }}>Delete</s-button>
+                                                    <s-button variant="tertiary" tone="critical" type="submit" data-confirm={`Delete "${a.label}"?`}>Delete</s-button>
                                                 </fetcher.Form>
                                             </s-stack>
                                         </td>

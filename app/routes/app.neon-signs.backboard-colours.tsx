@@ -221,7 +221,7 @@ export default function BackboardColoursPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={c.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete "${c.label}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete "${c.label}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

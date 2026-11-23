@@ -400,9 +400,7 @@ export default function NeonFontsPage() {
                                                         variant="tertiary"
                                                         tone="critical"
                                                         type="submit"
-                                                        onClick={(e) => {
-                                                            if (!confirm(`Delete font "${font.name}"?`)) e.preventDefault();
-                                                        }}
+                                                        data-confirm={`Delete font "${font.name}"?`}
                                                     >
                                                         Delete
                                                     </s-button>

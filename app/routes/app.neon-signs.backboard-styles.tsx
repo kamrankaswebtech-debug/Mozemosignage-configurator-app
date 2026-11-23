@@ -348,7 +348,7 @@ export default function BackboardStylesPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={s.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete style "${s.label}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete style "${s.label}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

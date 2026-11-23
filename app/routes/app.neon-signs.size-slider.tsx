@@ -210,7 +210,7 @@ export default function SizeUnitsPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={u.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete unit "${u.unit}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete unit "${u.unit}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>

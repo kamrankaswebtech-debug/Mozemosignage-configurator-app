@@ -188,7 +188,7 @@ export default function AddonsPage() {
                                                     <input type="hidden" name="intent" value="delete" />
                                                     <input type="hidden" name="id" value={a.id} />
                                                     <s-button variant="tertiary" tone="critical" type="submit"
-                                                        onClick={(e) => { if (!confirm(`Delete "${a.label}"?`)) e.preventDefault(); }}>
+                                                        data-confirm={`Delete "${a.label}"?`}>
                                                         Delete
                                                     </s-button>
                                                 </fetcher.Form>
