@@ -1025,12 +1025,18 @@ function sign3dBuildColourSwatches(root) {
             keys = allKeys.filter((g) => groups[g]);
             if (!keys.length) return;
         }
-        // Mounting (backing) colour (client): only three options — 3D Illuminated Signs / Event
-        // Marquee: White, Grey, Black; Infinity Mirror: Black, Grey, White. The first is the default.
-        // Each uses the Admin colour of that name when it exists (its exact shade), else a standard one.
+        // Paint colours (client): "Cool White is for light, not paint" — every PAINTED surface offers
+        // only Black, Grey, White (in that order) on every configurator: the side colour, the
+        // backing / mounting (Lightbox: pole / bracket) colour and the Event Marquee face colour.
+        // Light colours (3D front / face light, Infinity lighting colour, Marquee bulbs) keep the full
+        // Admin list (Cool White etc.). Each uses the Admin colour of that name when it exists (its
+        // exact shade), else a standard one. Event Marquee face / side keep White as the default
+        // (client); the other paint lists start on Black.
         let prefer = cfg.prefer;
         const mode3 = root.dataset.sign3dMode;
-        if (cfg.container === '[data-back-colour-swatches]' && (mode3 === '3d' || mode3 === 'marquee' || mode3 === 'infinity')) {
+        const paint = cfg.container === '[data-side-colour-swatches]' || cfg.container === '[data-back-colour-swatches]'
+            || (cfg.container === '[data-colour-swatches]' && mode3 === 'marquee');
+        if (paint) {
             const all = allKeys.map((g) => allGroups[g]).flat();
             const pick = (re, name, hex) => {
                 const c = all.find((x) => re.test(String(x.name || '')));
@@ -1040,11 +1046,15 @@ function sign3dBuildColourSwatches(root) {
             const grey = pick(/^\s*(grey|gray)\s*$/i, 'Grey', '#8c8c8c');
             const black = pick(/^\s*black\s*$/i, 'Black', '#111111');
             [white, grey, black].forEach((c) => { c.sortOrder = 1; });
-            groups = { standard: mode3 === 'infinity' ? [black, grey, white] : [white, grey, black] };
+            groups = { standard: [black, grey, white] };
             keys = ['standard'];
-            prefer = null;
+            // Defaults keep the previous look: side colour White (3D: Black as before), Marquee face
+            // White, backing / mounting Black.
+            const whiteDefault = (cfg.container === '[data-side-colour-swatches]' && mode3 !== '3d')
+                || (cfg.container === '[data-colour-swatches]' && mode3 === 'marquee');
+            prefer = whiteDefault ? /^\s*white\s*$/i : null;
         }
-        const isMarqueeColour = root.dataset.sign3dMode === 'marquee' && (cfg.container === '[data-colour-swatches]' || cfg.container === '[data-side-colour-swatches]');
+        const isMarqueeColour = !paint && root.dataset.sign3dMode === 'marquee' && (cfg.container === '[data-colour-swatches]' || cfg.container === '[data-side-colour-swatches]');
         if (isMarqueeColour) {
             const isWhite = (c) => /^\s*white\s*$/i.test(String(c.name || '')) || /^#?(fff|ffffff)$/i.test(String(c.hex || '').trim());
             const ordered = {};
@@ -4704,7 +4714,11 @@ function initSign3dConfigurator(root) {
             // mount keeps the whole photo (e.g. the sign panel above a shop door).
             if (fy && !is3d && isFreestandingMount()) {
                 const fr = fy / 100;
-                const T = bottomSafe - box.top - info.h * s0 * 0.02;
+                // Infinity Mirror (client: "push the wallpaper up, it's harder to see"): the floor line
+                // sits clearly above the thumbnails (and no lower than 72% of the preview height).
+                const T = mode === 'infinity'
+                    ? Math.min(bottomSafe - box.top - info.h * s0 * 0.06, box.height * 0.72)
+                    : bottomSafe - box.top - info.h * s0 * 0.02;
                 if (T > 40 && offY + fr * info.h * s0 > T) {
                     // At most 1.2x, so the scene (shop front, sign panel…) stays recognisable.
                     s = Math.min(s0 * 1.2, Math.max(s0, (box.height - T) / ((1 - fr) * info.h)));
@@ -5793,7 +5807,8 @@ function initSign3dConfigurator(root) {
     function initCustomColourBoxes() {
         const catalogue = sign3dReadJson(root, '[data-sign3d-colours]');
         const targets = [
-            {
+            // (Paint colours are the three fixed options — no custom colour box: Marquee face, sides, backing.)
+            root.dataset.sign3dMode === 'marquee' ? null : {
                 labelEl: colourNameLabel, list: swatches,
                 apply: (hex, name) => {
                     selectedColourHex = hex; selectedColourPrice = 0; selectedColourGroup = 'custom';
@@ -5801,7 +5816,7 @@ function initSign3dConfigurator(root) {
                     updatePreviewColour();
                 }
             },
-            {
+            null && {
                 labelEl: sideColourNameLabel, list: sideSwatches,
                 apply: (hex, name) => {
                     selectedSideHex = hex; selectedSideName = name; selectedSideGroup = 'custom';
@@ -5809,8 +5824,7 @@ function initSign3dConfigurator(root) {
                     updatePreviewColour();
                 }
             },
-            // (3D / Marquee / Infinity: the mounting colour is one of three fixed options — no custom box.)
-            ['3d', 'marquee', 'infinity'].indexOf(root.dataset.sign3dMode) > -1 ? null : {
+            null && {
                 labelEl: backColourNameLabel, list: backSwatches,
                 apply: (hex, name) => {
                     selectedBackHex = hex; selectedBackName = name; selectedBackGroup = 'custom';
