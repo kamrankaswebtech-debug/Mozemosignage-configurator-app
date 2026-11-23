@@ -1025,34 +1025,51 @@ function sign3dBuildColourSwatches(root) {
             keys = allKeys.filter((g) => groups[g]);
             if (!keys.length) return;
         }
-        // Paint colours (client): "Cool White is for light, not paint" — every PAINTED surface offers
-        // only Black, Grey, White (in that order) on every configurator: the side colour, the
-        // backing / mounting (Lightbox: pole / bracket) colour and the Event Marquee face colour.
-        // Light colours (3D front / face light, Infinity lighting colour, Marquee bulbs) keep the full
-        // Admin list (Cool White etc.). Each uses the Admin colour of that name when it exists (its
-        // exact shade), else a standard one. Event Marquee face / side keep White as the default
-        // (client); the other paint lists start on Black.
+        // Paint colours (client): every PAINTED surface — the side colour, the backing / mounting
+        // (Lightbox: pole / bracket) colour and the Event Marquee face colour — shows ALL the Admin
+        // colours as before, with three fixed paint colours first:
+        //   Event Marquee: White, Grey, Black · Infinity Mirror / 3D / Lightbox: Black, Grey, White.
+        // "Cool White is for light, not paint": it stays only in the light lists (3D front / face
+        // light, Infinity lighting colour, Marquee bulbs). Each fixed colour uses the Admin colour
+        // of that name when it exists (its exact shade and price), else a standard one. The rest
+        // of the Admin colours follow in their usual groups and Admin sort order.
         let prefer = cfg.prefer;
         const mode3 = root.dataset.sign3dMode;
         const paint = cfg.container === '[data-side-colour-swatches]' || cfg.container === '[data-back-colour-swatches]'
             || (cfg.container === '[data-colour-swatches]' && mode3 === 'marquee');
         if (paint) {
             const all = allKeys.map((g) => allGroups[g]).flat();
+            const reWhite = /^\s*white\s*$/i;
+            const reGrey = /^\s*(grey|gray)\s*$/i;
+            const reBlack = /^\s*black\s*$/i;
+            const reCoolWhite = /\bcool\s*white\b/i;
             const pick = (re, name, hex) => {
                 const c = all.find((x) => re.test(String(x.name || '')));
                 return c ? Object.assign({}, c, { name: c.name }) : { name, hex, price: 0, sortOrder: 1 };
             };
-            const white = pick(/^\s*white\s*$/i, 'White', '#ffffff');
-            const grey = pick(/^\s*(grey|gray)\s*$/i, 'Grey', '#8c8c8c');
-            const black = pick(/^\s*black\s*$/i, 'Black', '#111111');
+            const white = pick(reWhite, 'White', '#ffffff');
+            const grey = pick(reGrey, 'Grey', '#8c8c8c');
+            const black = pick(reBlack, 'Black', '#111111');
             [white, grey, black].forEach((c) => { c.sortOrder = 1; });
-            groups = { standard: [black, grey, white] };
-            keys = ['standard'];
+            const fixed = mode3 === 'marquee' ? [white, grey, black] : [black, grey, white];
+            // The rest: every other Admin colour (not the three above, not Cool White), same groups.
+            const isFixedOrLight = (c) => {
+                const n = String(c.name || '');
+                return reWhite.test(n) || reGrey.test(n) || reBlack.test(n) || reCoolWhite.test(n);
+            };
+            groups = { standard: fixed.slice() };
+            allKeys.forEach((g) => {
+                const rest = allGroups[g].filter((c) => !isFixedOrLight(c));
+                if (!rest.length) return;
+                groups[g] = (groups[g] || []).concat(rest);
+            });
+            keys = ['standard'].concat(allKeys.filter((g) => g !== 'standard' && groups[g]));
             // Defaults keep the previous look: side colour White (3D: Black as before), Marquee face
             // White, backing / mounting Black.
             const whiteDefault = (cfg.container === '[data-side-colour-swatches]' && mode3 !== '3d')
                 || (cfg.container === '[data-colour-swatches]' && mode3 === 'marquee');
-            prefer = whiteDefault ? /^\s*white\s*$/i : null;
+            // Backing / mounting keeps its original default (Black, cfg.prefer) on every configurator.
+            prefer = whiteDefault ? /^\s*white\s*$/i : (cfg.container === '[data-back-colour-swatches]' ? cfg.prefer : null);
         }
         const isMarqueeColour = !paint && root.dataset.sign3dMode === 'marquee' && (cfg.container === '[data-colour-swatches]' || cfg.container === '[data-side-colour-swatches]');
         if (isMarqueeColour) {
@@ -5807,8 +5824,7 @@ function initSign3dConfigurator(root) {
     function initCustomColourBoxes() {
         const catalogue = sign3dReadJson(root, '[data-sign3d-colours]');
         const targets = [
-            // (Paint colours are the three fixed options — no custom colour box: Marquee face, sides, backing.)
-            root.dataset.sign3dMode === 'marquee' ? null : {
+            {
                 labelEl: colourNameLabel, list: swatches,
                 apply: (hex, name) => {
                     selectedColourHex = hex; selectedColourPrice = 0; selectedColourGroup = 'custom';
@@ -5816,7 +5832,7 @@ function initSign3dConfigurator(root) {
                     updatePreviewColour();
                 }
             },
-            null && {
+            {
                 labelEl: sideColourNameLabel, list: sideSwatches,
                 apply: (hex, name) => {
                     selectedSideHex = hex; selectedSideName = name; selectedSideGroup = 'custom';
@@ -5824,7 +5840,7 @@ function initSign3dConfigurator(root) {
                     updatePreviewColour();
                 }
             },
-            null && {
+            {
                 labelEl: backColourNameLabel, list: backSwatches,
                 apply: (hex, name) => {
                     selectedBackHex = hex; selectedBackName = name; selectedBackGroup = 'custom';
