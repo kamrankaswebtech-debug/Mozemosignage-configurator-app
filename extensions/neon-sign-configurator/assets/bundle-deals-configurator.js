@@ -1,4 +1,12 @@
 // Mozemo Signage - Bulk & Bundle Deals Configurator: live pricing
+
+// Price text in the customer's local currency with its code (moz-currency.js, e.g. "$1,529.37 NZD").
+// Prices are calculated in the store currency; this only changes how they are shown. Without the
+// helper the original text (legacy) is used.
+function mozBundleMoney(value, plus, legacy) {
+    if (window.MozCurrency) return window.MozCurrency.money(value, plus);
+    return legacy !== undefined ? legacy : (plus ? '+$' : '$') + (Number(value) || 0).toFixed(2);
+}
 function initAllBundleConfigurators() {
     document.querySelectorAll('.bundle-configurator').forEach((root) => {
         if (root.dataset.bundleConfiguratorInitialized === 'true') return;
@@ -260,7 +268,7 @@ function initBundleConfigurator(root) {
         addonCheckboxes.forEach((checkbox) => {
             if (checkbox.checked) total += parseFloat(checkbox.dataset.price) || 0;
         });
-        totalPriceEl.textContent = '$' + total.toFixed(2);
+        totalPriceEl.textContent = mozBundleMoney(total, false, '$' + total.toFixed(2));
         currentTotal = total;
     }
 
@@ -294,7 +302,7 @@ function initBundleConfigurator(root) {
             const properties = {
                 'Package': selectedPackage?.closest('.bundle-configurator__package-card')?.querySelector('.bundle-configurator__package-title')?.textContent.trim() || 'N/A',
                 'Add-ons': selectedAddons || 'None',
-                'Configured Total': '$' + currentTotal.toFixed(2)
+                'Configured Total': mozBundleMoney(currentTotal, false, '$' + currentTotal.toFixed(2))
             };
 
             addToCartBtn.disabled = true;

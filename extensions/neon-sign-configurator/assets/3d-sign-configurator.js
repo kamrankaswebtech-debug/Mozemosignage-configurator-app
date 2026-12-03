@@ -1195,6 +1195,9 @@ function sign3dReadLimits(root) {
 // Price text with the Admin "Currency Label" (Pricing Settings), e.g. AUD -> "+$199.99 AUD".
 // plus = true for add-on style prices ("+$..."). Empty label = plain "$199.99" as before.
 function sign3dMoney(root, value, plus) {
+    // Customer's local currency with its code (moz-currency.js) — the same conversion the cart uses.
+    // Prices are still calculated in the store currency; the Admin Currency Label is the fallback.
+    if (window.MozCurrency) return window.MozCurrency.money(value, plus);
     if (root._sign3dCur === undefined) root._sign3dCur = sign3dReadLimits(root).cur;
     const n = Number(value) || 0;
     return (plus ? '+$' : '$') + n.toFixed(2) + (root._sign3dCur ? ' ' + root._sign3dCur : '');

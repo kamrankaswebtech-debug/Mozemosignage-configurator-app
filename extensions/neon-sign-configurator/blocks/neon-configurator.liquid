@@ -185,7 +185,7 @@
           {% assign moz_so = mode.show_on.value | default: "" | downcase | split: "," %}{% if moz_so.size > 0 %}{% unless moz_so contains "neon" %}{% continue %}{% endunless %}{% endif %}
           <label class="neon-configurator__effect-mode-option" data-sort-order="{{ mode.sort_order.value | default: 999999 }}">
             <input type="radio" name="neon-effect-mode-{{ block.id }}" data-effect-mode-radio value="{{ mode.mode_key.value }}" data-price="{{ mode.extra_price_decimal.value | default: 0 }}" {% if mode.mode_key.value == "single" %}checked{% elsif has_single_mode == false and forloop.first %}checked{% endif %}>
-            <span>{{ mode.label.value }}{% if mode.extra_price_decimal.value and mode.extra_price_decimal.value != 0 %} (+${{ mode.extra_price_decimal.value }}){% endif %}</span>
+            <span>{{ mode.label.value }}{% if mode.extra_price_decimal.value and mode.extra_price_decimal.value != 0 %} (<span data-moz-money="{{ mode.extra_price_decimal.value }}" data-moz-plus>+${{ mode.extra_price_decimal.value }}</span>){% endif %}</span>
           </label>
         {% endfor %}
       </div>
@@ -276,7 +276,7 @@
             <button type="button" class="neon-configurator__neon-type-card{% if item.type_key.value == neon_type_first_key %} is-selected{% endif %}" data-neon-type-key="{{ item.type_key.value }}" data-neon-type-price="{{ item.extra_price_decimal.value | default: 0 }}" data-neon-type-label="{{ item.label.value }}">
               <span class="neon-configurator__neon-type-icon neon-configurator__neon-type-icon--{{ item.type_key.value }}"></span>
               <span class="neon-configurator__neon-type-label">{{ item.label.value }}</span>
-              {% if item.extra_price_decimal.value != blank and item.extra_price_decimal.value != 0 %}<span class="neon-configurator__neon-type-price">+${{ item.extra_price_decimal.value }}</span>{% endif %}
+              {% if item.extra_price_decimal.value != blank and item.extra_price_decimal.value != 0 %}<span class="neon-configurator__neon-type-price" data-moz-money="{{ item.extra_price_decimal.value }}" data-moz-plus>+${{ item.extra_price_decimal.value }}</span>{% endif %}
             </button>
           {% endif %}
         {% endfor %}
@@ -324,7 +324,7 @@
       <label class="neon-configurator__label">Need Installation?</label>
       <div class="neon-configurator__install-options" data-install-options>
         <label class="neon-configurator__install-option"><input type="radio" name="neon-install-{{ block.id }}" data-install-radio value="no" checked><span>No installation — I will arrange installation myself</span></label>
-        <label class="neon-configurator__install-option"><input type="radio" name="neon-install-{{ block.id }}" data-install-radio value="yes" data-install-price="{{ install_settings.price_decimal.value | default: 0 }}"><span>Yes, I need installation — +${{ install_settings.price_decimal.value | default: 0 }}</span></label>
+        <label class="neon-configurator__install-option"><input type="radio" name="neon-install-{{ block.id }}" data-install-radio value="yes" data-install-price="{{ install_settings.price_decimal.value | default: 0 }}"><span>Yes, I need installation — <span data-moz-money="{{ install_settings.price_decimal.value | default: 0 }}" data-moz-plus>+${{ install_settings.price_decimal.value | default: 0 }}</span></span></label>
       </div>
       <div class="neon-configurator__install-booking" data-install-booking hidden data-min-lead-days="{{ install_settings.min_lead_days.value | default: 14 }}" data-earliest-time="{{ install_settings.earliest_time.value | default: '10:00' }}" data-latest-time="{{ install_settings.latest_time.value | default: '17:00' }}" data-slot-interval="{{ install_settings.slot_interval_minutes.value | default: 60 }}">
         <p class="neon-configurator__install-notice">Sydney area installation, up to {{ install_settings.service_radius_km.value | default: 100 }}km. Simple wall/ceiling mounting only — no electrical work. Installation dates require a minimum {{ install_settings.min_lead_days.value | default: 14 }}-day lead time as your sign is manufactured to order.</p>
@@ -367,6 +367,7 @@
 {{ 'installation-booking.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'installation-booking.js' | asset_url }}" defer></script>
 <script src="{{ 'moz-preview-shot.js' | asset_url }}" defer></script>
+{%- render 'moz-currency', product: product -%}
 <script src="{{ 'neon-configurator.js' | asset_url }}" defer></script>
 
 {% schema %}

@@ -22,7 +22,7 @@
                 {% if package_index == 0 %}checked{% endif %}>
               <span class="bundle-configurator__package-title">{{ item.label.value }}</span>
               {% if item.description.value %}<span class="bundle-configurator__package-desc">{{ item.description.value }}</span>{% endif %}
-              <span class="bundle-configurator__package-price">${{ item.price_decimal.value | default: 0 }}</span>
+              <span class="bundle-configurator__package-price" data-moz-money="{{ item.price_decimal.value | default: 0 }}">${{ item.price_decimal.value | default: 0 }}</span>
             </label>
             {% assign package_index = package_index | plus: 1 %}
           {% endif %}
@@ -36,7 +36,7 @@
         {% if item.category.value == "addon" %}
           <label class="bundle-configurator__checkbox-row">
             <input type="checkbox" data-addon-checkbox data-price="{{ item.price_decimal.value | default: 0 }}">
-            <span>{{ item.label.value }} (+${{ item.price_decimal.value | default: 0 }})</span>
+            <span>{{ item.label.value }} (<span data-moz-money="{{ item.price_decimal.value | default: 0 }}" data-moz-plus>+${{ item.price_decimal.value | default: 0 }}</span>)</span>
           </label>
         {% endif %}
       {% endfor %}
@@ -61,6 +61,7 @@
 </div>
 
 {{ 'bundle-deals-configurator.css' | asset_url | stylesheet_tag }}
+{%- render 'moz-currency', product: product -%}
 <script src="{{ 'bundle-deals-configurator.js' | asset_url }}" defer></script>
 
 {% schema %}

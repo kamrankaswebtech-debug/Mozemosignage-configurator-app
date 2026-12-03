@@ -27,8 +27,10 @@
             .sort((a, b) => (num(a.o.s, 999999) - num(b.o.s, 999999)) || (a.i - b.i))
             .map((x) => x.o);
     }
-    function money(value) { return '$' + num(value).toFixed(2); }
-    function plusMoney(value) { return '+$' + num(value).toFixed(2); }
+    // Prices in the customer's local currency with its code (moz-currency.js); prices are still
+    // calculated in the store currency. Without the helper: the original "$0.00" text.
+    function money(value) { return window.MozCurrency ? window.MozCurrency.money(num(value), false) : '$' + num(value).toFixed(2); }
+    function plusMoney(value) { return window.MozCurrency ? window.MozCurrency.money(num(value), true) : '+$' + num(value).toFixed(2); }
     // Admin "Show On" key of each product (empty "so" on an entry = shown everywhere).
     const SHOW_ON_KEY = { uv: 'graphic', bonnet: 'bonnet', lightbox: 'lightbox', infinity: 'infinity', marquee: 'marquee' };
     function showOnFilter(value, key) {

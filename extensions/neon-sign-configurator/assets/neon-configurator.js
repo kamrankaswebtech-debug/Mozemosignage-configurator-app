@@ -1,4 +1,12 @@
 // Mozemo Signage - Neon Configurator: live preview + dynamic pricing
+
+// Price text in the customer's local currency with its code (moz-currency.js, e.g. "$1,529.37 NZD").
+// Prices are calculated in the store currency; this only changes how they are shown. Without the
+// helper the original text (legacy) is used.
+function mozMoney(value, plus, legacy) {
+    if (window.MozCurrency) return window.MozCurrency.money(value, plus);
+    return legacy !== undefined ? legacy : (plus ? '+$' : '$') + (Number(value) || 0).toFixed(2);
+}
 function initAllNeonConfigurators() {
     document.querySelectorAll('.neon-configurator').forEach((root) => {
         if (root.dataset.neonConfiguratorInitialized === 'true') return;
@@ -608,7 +616,7 @@ function renderNeonDynamicOptions(root) {
             let inner = '';
             if (s.badge) inner += '<span class="neon-configurator__size-card-badge">' + s.badge + '</span>';
             inner += '<span class="neon-configurator__size-card-label" data-size-card-label>' + s.label + '</span>';
-            inner += '<span class="neon-configurator__size-card-price">$' + s.price + '</span>';
+            inner += '<span class="neon-configurator__size-card-price">' + mozMoney(s.price, false, '$' + s.price) + '</span>';
             inner += '<span class="neon-configurator__size-card-meta" data-size-card-meta>Length: ' + s.width + 'cm</span>';
             card.innerHTML = inner;
             sizeCardsEl.appendChild(card);
@@ -645,7 +653,7 @@ function renderNeonDynamicOptions(root) {
                 : '<span class="neon-configurator__style-card-fallback" data-shape-fallback="' + s.shape + '">Hello</span>';
             card.innerHTML = '<span class="neon-configurator__style-card-thumb">' + thumb + '</span>' +
                 '<span class="neon-configurator__style-card-label">' + s.label + '</span>' +
-                '<span class="neon-configurator__style-card-price">' + (s.price ? '+$' + s.price : 'FREE') + '</span>';
+                '<span class="neon-configurator__style-card-price">' + (s.price ? mozMoney(s.price, true, '+$' + s.price) : 'FREE') + '</span>';
             styleCardsEl.appendChild(card);
 
             const option = document.createElement('option');
@@ -675,7 +683,7 @@ function renderNeonDynamicOptions(root) {
             paidAddons.forEach((a) => {
                 const label = document.createElement('label');
                 label.className = 'neon-configurator__checkbox-row';
-                label.innerHTML = '<input type="checkbox" data-addon-checkbox data-addon-label="' + a.label + '" data-price="' + a.price + '"><span>' + a.label + ' (+$' + a.price + ')</span>';
+                label.innerHTML = '<input type="checkbox" data-addon-checkbox data-addon-label="' + a.label + '" data-price="' + a.price + '"><span>' + a.label + ' (' + mozMoney(a.price, true, '+$' + a.price) + ')</span>';
                 optionalList.appendChild(label);
             });
         }
@@ -1867,7 +1875,7 @@ function initConfigurator(root) {
 
         total += installationPrice;
 
-        totalPriceEl.textContent = '$' + total.toFixed(2);
+        totalPriceEl.textContent = mozMoney(total, false, '$' + total.toFixed(2));
         currentTotal = total;
     }
 
@@ -1986,7 +1994,7 @@ function initConfigurator(root) {
             nameEl.textContent = opt.textContent.trim();
             const priceEl = document.createElement('span');
             priceEl.className = 'neon-configurator__colour-card-price';
-            priceEl.textContent = price > 0 ? ('+$' + price) : 'FREE';
+            priceEl.textContent = price > 0 ? mozMoney(price, true, '+$' + price) : 'FREE';
             info.appendChild(nameEl);
             info.appendChild(priceEl);
 
@@ -2266,7 +2274,7 @@ function initConfigurator(root) {
                 'Backboard Colour': backboardColourSelect.options[backboardColourSelect.selectedIndex].textContent.trim(),
                 'Add-ons': selectedAddons || 'None',
                 'Colour Effect': root.querySelector('[data-effect-mode-radio]:checked')?.nextElementSibling?.textContent.trim() || 'Single Colour',
-                'Configured Total': '$' + currentTotal.toFixed(2),
+                'Configured Total': mozMoney(currentTotal, false, '$' + currentTotal.toFixed(2)),
                 // "Text Position" / "Text Rotation" are no longer sent: Move Sign and the rotation
                 // slider were removed from the storefront, so they were always 0.
                 '_blueprint_width_cm': currentWidthCm,

@@ -382,4 +382,5 @@
 
 {{ '3d-sign-configurator.css' | asset_url | stylesheet_tag }}{% if s3d_mode == "marquee" %}{{ 'moz-marquee-font.css' | asset_url | stylesheet_tag }}{% endif %}
 <script src="{{ 'moz-preview-shot.js' | asset_url }}" defer></script>
+{%- render 'moz-currency', product: product -%}
 <script src="{{ '3d-sign-configurator.js' | asset_url }}" defer></script>
