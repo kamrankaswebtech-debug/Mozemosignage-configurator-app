@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useFetcher } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import type { FitoutConfig, FitoutSection } from "../utils/fitout-config";
+import { FITOUT_ICONS, FITOUT_ICON_KEYS, fitoutIconSvg } from "../utils/fitout-icons";
 
 export const FITOUT_PAGES = [
     { path: "/app/bundle-deals/fitout-tiers", title: "Bundle Tiers", description: "Bronze to Diamond: discount %, number of signs and the sizes each sign may use." },
@@ -127,3 +128,27 @@ export function moveItem<T>(list: T[], index: number, delta: number): T[] {
 }
 
 export const aud = (n: number) => "$" + (Number(n) || 0).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Business-type icon: custom image when set, else the line icon.
+export function FitoutIcon({ icon, iconUrl, size = 22 }: { icon: string; iconUrl?: string; size?: number }) {
+    if (iconUrl) return <img src={iconUrl} alt="" width={size} height={size} className="moz-fitout-icon moz-fitout-icon--img" />;
+    return <span className="moz-fitout-icon" dangerouslySetInnerHTML={{ __html: fitoutIconSvg(icon, size) }} />;
+}
+
+export function IconPicker({ value, onChange }: { value: string; onChange: (key: string) => void }) {
+    return (
+        <span className="moz-fitout-icons">
+            {FITOUT_ICON_KEYS.map((key) => (
+                <button
+                    type="button"
+                    key={key}
+                    title={FITOUT_ICONS[key].label}
+                    aria-label={FITOUT_ICONS[key].label}
+                    className={"moz-fitout-iconpick" + (value === key ? " is-on" : "")}
+                    onClick={() => onChange(key)}
+                    dangerouslySetInnerHTML={{ __html: fitoutIconSvg(key, 22) }}
+                />
+            ))}
+        </span>
+    );
+}

@@ -24,6 +24,79 @@
     ];
     var GENERIC_FAMILIES = /^(serif|sans-serif|cursive|fantasy|monospace|system-ui|inherit)$/i;
 
+    // Business-type line icons (24x24, stroke = currentColor). Same set as app/utils/fitout-icons.ts.
+    var FITOUT_ICONS = {
+        coffee: { label: "Coffee / café", svg: '<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3"/><path d="M3 21h15"/>' },
+        restaurant: { label: "Restaurant", svg: '<path d="M6 3v6a3 3 0 0 0 6 0V3"/><path d="M9 3v18"/><path d="M18 21V3c-2 1.4-3 4-3 7h3"/>' },
+        bar: { label: "Bar / cocktails", svg: '<path d="M5 4h14l-7 8z"/><path d="M12 12v8"/><path d="M8 20h8"/><path d="M14.5 4 17 1.5"/>' },
+        gym: { label: "Gym / fitness", svg: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>' },
+        retail: { label: "Retail / shopping", svg: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' },
+        store: { label: "Shopfront", svg: '<path d="M4 10v10h16V10"/><path d="M3 10 5 4h14l2 6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/>' },
+        salon: { label: "Salon / barber", svg: '<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.8 20 18M8.5 15.2 20 6"/>' },
+        hotel: { label: "Hotel / bed", svg: '<path d="M3 5v15M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="12.5" r="1.8"/>' },
+        office: { label: "Office / business", svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>' },
+        creative: { label: "Creative / art", svg: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3s-.5-.8-.5-1.3c0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/><circle cx="17" cy="11" r="1"/>' },
+        music: { label: "Music / nightlife", svg: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+        car: { label: "Automotive", svg: '<path d="M5 17H3.5a.5.5 0 0 1-.5-.5V13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v3.5a.5.5 0 0 1-.5.5H19"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>' },
+        carwash: { label: "Car wash / detailing", svg: '<path d="M11 3S6 8.5 6 12a5 5 0 0 0 10 0c0-3.5-5-9-5-9z"/><path d="M19 3v4M17 5h4"/><path d="M9 13a2 2 0 0 0 2 2"/>' },
+        medical: { label: "Medical / clinic", svg: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>' },
+        wellness: { label: "Wellness / spa", svg: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 14 10"/>' },
+        gaming: { label: "Gaming", svg: '<path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.6 2.6a2.5 2.5 0 0 1-4.3 1.1L15 15.5H9l-2 2.1a2.5 2.5 0 0 1-4.3-1.1l-.6-2.6A4 4 0 0 1 6 9z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="12" r=".8"/><circle cx="17.5" cy="13.8" r=".8"/>' },
+        rings: { label: "Wedding / events", svg: '<circle cx="9" cy="15" r="5"/><circle cx="15" cy="15" r="5"/><path d="M9 10 7.5 8 9 6l1.5 2z"/>' },
+        celebration: { label: "Party / celebration", svg: '<path d="M4 20 8.5 8.5l7 7z"/><path d="M14 4c0 1.5 1 2 2 2M20 10c-1.5 0-2 1-2 2M17 3l.5 1.5M21 7l-1.5.5M13 9l3-3"/>' },
+        house: { label: "Real estate / home", svg: '<path d="M3 11 12 4l9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>' },
+        school: { label: "School / education", svg: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>' },
+        flower: { label: "Florist / gifts", svg: '<path d="M12 14c-3 0-5-2-5-6l2.5 1.5L12 6l2.5 3.5L17 8c0 4-2 6-5 6z"/><path d="M12 14v7"/><path d="M12 18.5c-2 0-3.8-1-4.8-2.8M12 17.5c1.8 0 3.3-.8 4.3-2.3"/>' },
+        trophy: { label: "Sports / clubs", svg: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5V7a3 3 0 0 0 3 3M16 5.5h3V7a3 3 0 0 1-3 3"/><path d="M12 13v3.5M8.5 20h7l-.8-3.5H9.3z"/>' },
+        building: { label: "Commercial building", svg: '<path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h.5M11.5 7h.5M8 11h.5M11.5 11h.5M8 15h.5M11.5 15h.5"/>' },
+        camera: { label: "Photo / studio", svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/>' },
+        bulb: { label: "Ideas / lighting", svg: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.8.5 1.3V16h6v-.8c0-.5.2-1 .6-1.3A6 6 0 0 0 12 3z"/>' },
+        heart: { label: "Heart / beauty", svg: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' },
+        star: { label: "Star / feature", svg: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>' },
+        sparkle: { label: "Sparkle / other", svg: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15v4M17 17h4"/>' },
+        tag: { label: "Promotion / tag", svg: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>' },
+}
+    var EMOJI_TO_ICON = {
+        "☕": "coffee", "🍔": "restaurant", "🍸": "bar", "🏋️": "gym", "🏋": "gym", "🛍️": "retail", "🛍": "retail", "✂️": "salon", "✂": "salon",
+        "🏨": "hotel", "💼": "office", "🎨": "creative", "🎧": "music", "🚗": "car", "🧽": "carwash", "🦷": "medical", "🎮": "gaming",
+        "💍": "rings", "🏠": "house", "🎓": "school", "💐": "flower", "🏆": "trophy", "🏢": "building", "✨": "sparkle", "🏪": "store",
+}
+    var ICON_RULES = [
+        [/car ?wash|detailing/, "carwash"], [/auto|cars?|dealer|mechanic|vehicle/, "car"], [/caf|coffee|bakery|bakeries/, "coffee"],
+        [/restaurant|takeaway|food|pizza|burger|dining/, "restaurant"], [/salon|barber|nail|beauty|hair|lash/, "salon"], [/bars?|pub|brewer|cocktail|wine/, "bar"],
+        [/gym|fitness|yoga|pilates/, "gym"], [/hotel|accommodation|motel|resort/, "hotel"], [/office|cowork|corporate/, "office"],
+        [/gaming|esport|games?/, "gaming"], [/night|music|dj|live/, "music"], [/sport|club/, "trophy"], [/tattoo|creative|art|design/, "creative"],
+        [/medical|clinic|dental|health/, "medical"], [/wellness|spa|massage/, "wellness"], [/wedding|event|venue|party/, "rings"], [/real estate|home|property/, "house"],
+        [/school|education|universit|learning/, "school"], [/florist|flower|gift/, "flower"], [/building|commercial/, "building"],
+        [/retail|boutique|fashion|clothing|shop|store/, "retail"],
+    ];
+    // Interface icons.
+    var UI_ICONS = {
+        upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+        gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/>',
+        star: FITOUT_ICONS.star.svg
+    };
+    function svgIcon(inner, size, width) {
+        return '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="' + (width || 1.7) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
+    }
+    function uiIcon(name, size, width) { return svgIcon(UI_ICONS[name] || '', size, width); }
+    // Custom icon image (Admin "Custom icon image URL") or the chosen line icon.
+    function bizIconHtml(b, size) {
+        if (b && b.iconUrl && /^https:\/\//i.test(b.iconUrl)) return '<img src="' + esc(b.iconUrl) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy">';
+        return svgIcon(FITOUT_ICONS[bizIconKey(b)].svg, size);
+    }
+    function bizIconKey(b) {
+        var v = String((b && b.icon) || '').trim();
+        if (FITOUT_ICONS[v]) return v;
+        if (EMOJI_TO_ICON[v]) return EMOJI_TO_ICON[v];
+        var n = String((b && b.name) || '').toLowerCase();
+        var hit = ICON_RULES.find(function (r) { return r[0].test(n); });
+        return hit ? hit[1] : 'store';
+    }
+
     // ---- Small helpers -----------------------------------------------------------------------
     function routesRoot() { return (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/'; }
     function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
@@ -556,7 +629,7 @@
             var grid = q('[data-biz-grid]');
             if (!grid) return;
             grid.innerHTML = businesses.map(function (b) {
-                return '<button type="button" class="mzfb-biz' + (st.biz === b.key ? ' is-selected' : '') + '" data-biz="' + esc(b.key) + '"><span class="mzfb-biz__ic">' + esc(b.icon || '✨') + '</span><span class="mzfb-biz__nm">' + esc(b.name) + '</span></button>';
+                return '<button type="button" class="mzfb-biz' + (st.biz === b.key ? ' is-selected' : '') + '" data-biz="' + esc(b.key) + '"><span class="mzfb-biz__ic">' + bizIconHtml(b, 24) + '</span><span class="mzfb-biz__nm">' + esc(b.name) + '</span></button>';
             }).join('');
             var info = q('[data-biz-info]');
             var b = bizObj();
@@ -577,8 +650,9 @@
             q('[data-tiers]').innerHTML = tiers.map(function (t) {
                 var d = defaultTotals(t);
                 var sel = st.tier === t.key;
-                return '<button type="button" class="mzfb-tier' + (sel ? ' is-selected' : '') + (rec === t.key ? ' is-recommended' : '') + '" data-tier="' + esc(t.key) + '" data-rec="★ Recommended for you" style="--c:' + esc(t.colour || '#ff1f9d') + '">' +
+                return '<button type="button" class="mzfb-tier' + (sel ? ' is-selected' : '') + (rec === t.key ? ' is-recommended' : '') + '" data-tier="' + esc(t.key) + '" style="--c:' + esc(t.colour || '#ff1f9d') + '">' +
                     (t.badge ? '<span class="mzfb-tier__badge">' + esc(t.badge) + '</span>' : '') +
+                    (rec === t.key ? '<span class="mzfb-tier__rec">' + uiIcon('star', 11, 2.2) + 'Recommended for you</span>' : '') +
                     (t.discount > 0 ? '<span class="mzfb-tier__off">' + t.discount + '% OFF</span>' : '') +
                     '<span class="mzfb-tier__name">' + esc(t.name.toUpperCase()) + '</span>' +
                     (t.kind ? '<span class="mzfb-tier__kind">' + esc(t.kind) + '</span>' : '') +
@@ -587,7 +661,7 @@
                     (t.description ? '<span class="mzfb-tier__desc">' + esc(t.description) + '</span>' : '') +
                     (d.save > 0 ? '<span class="mzfb-tier__was">WAS ' + money(d.list) + '</span>' : '') +
                     '<span class="mzfb-tier__from">From</span><span class="mzfb-tier__price">' + money(d.total) + '</span>' +
-                    '<span class="mzfb-tier__pick">' + (sel ? 'Selected ✓' : 'Choose ' + esc(t.name)) + '</span></button>';
+                    '<span class="mzfb-tier__pick">' + (sel ? uiIcon('check', 13, 2.6) + ' Selected' : 'Choose ' + esc(t.name)) + '</span></button>';
             }).join('');
             q('[data-compare]').innerHTML = tiers.map(function (t) {
                 var d = defaultTotals(t);
@@ -665,9 +739,9 @@
                 var status = !f ? 'Click to upload your logo or artwork (JPG, PNG, SVG, PDF, AI, EPS · max 20 MB)'
                     : f.status === 'uploading' ? 'Uploading ' + esc(f.name) + '…'
                         : f.status === 'error' ? '<span class="mzfb-status-err">Upload failed: ' + esc(f.error || 'please try again') + '</span>'
-                            : '<span class="mzfb-status-ok">✓ ' + esc(f.name) + '</span> · click to replace';
+                            : '<span class="mzfb-status-ok">' + uiIcon('check', 14, 2.4) + ' ' + esc(f.name) + '</span> · click to replace';
                 html += '<div class="mzfb-field"><span class="mzfb-lbl">' + (threeD ? 'Logo / artwork (optional)' : 'Logo / artwork') + '</span>' +
-                    '<label class="mzfb-upload' + (f && f.status === 'uploading' ? ' is-busy' : '') + '"><input type="file" data-file accept="image/*,.pdf,.ai,.eps,.svg"><span class="mzfb-upload__ic">⬆</span><span>' + status + '</span></label></div>';
+                    '<label class="mzfb-upload' + (f && f.status === 'uploading' ? ' is-busy' : '') + '"><input type="file" data-file accept="image/*,.pdf,.ai,.eps,.svg"><span class="mzfb-upload__ic">' + uiIcon('upload', 20) + '</span><span>' + status + '</span></label></div>';
             }
             if (!threeD) {
                 html += '<div class="mzfb-field"><span class="mzfb-lbl">Neon colour: <small>' + (c ? esc(c.n) : 'as shown in the design') + (S.colourSurcharge && c && Number(c.p) > 0 ? ' (' + money(c.p, true) + ')' : '') + '</small></span><div class="mzfb-swatches">' +
@@ -867,7 +941,7 @@
             var t = tierObj();
             var p = calc();
             var box = q('[data-summary]');
-            var html = '<div class="mzfb-eyebrow">Your bundle</div><div class="mzfb-sum-tier" style="--c:' + esc(t ? t.colour : '') + '">' + (t ? '◆ ' + esc(t.name.toUpperCase()) + ' · ' + st.signs.length + ' signs' : 'No bundle selected') + '</div>' +
+            var html = '<div class="mzfb-eyebrow">Your bundle</div><div class="mzfb-sum-tier" style="--c:' + esc(t ? t.colour : '') + '">' + (t ? uiIcon('gem', 15, 2) + ' ' + esc(t.name.toUpperCase()) + ' · ' + st.signs.length + ' signs' : 'No bundle selected') + '</div>' +
                 '<div class="mzfb-sum-lines">' + p.rows.map(function (r) {
                     return '<div class="mzfb-sum-line"><span>' + (r.i + 1) + '. ' + esc(r.s.role) + ' <b>' + (is3d(r.s) ? '3D' : r.s.size + 'cm') + '</b></span><span>' + (r.quote ? 'Quote' : money(r.list)) + '</span></div>';
                 }).join('') + '</div>' +
@@ -1116,7 +1190,7 @@
             var text = kind === 'quote' ? (S.quoteSuccess || 'Thank you! We\'ll e-mail you a quote soon.')
                 : kind === 'cart_quote3d' ? 'Your LED signs are in the cart (' + money(p.total) + '). ' + (S.quoteSuccess || 'We\'ll e-mail you the 3D sign quote soon.')
                     : 'Your ' + t.name + ' bundle (' + st.signs.length + ' signs) is in the cart at ' + money(p.total) + '.';
-            st.done = '<div class="mzfb-success"><div class="mzfb-success__ic">' + (kind === 'quote' ? '✉️' : '✅') + '</div><h2>' + esc(title) + '</h2><p class="mzfb-sub">' + esc(text) + '</p>' +
+            st.done = '<div class="mzfb-success"><div class="mzfb-success__ic">' + uiIcon(kind === 'quote' ? 'mail' : 'checkCircle', 30, 1.8) + '</div><h2>' + esc(title) + '</h2><p class="mzfb-sub">' + esc(text) + '</p>' +
                 '<div class="mzfb-actions" style="justify-content:center">' +
                 (kind !== 'quote' ? '<a class="mzfb-btn mzfb-btn--primary" href="' + esc(routesRoot()) + 'cart">View cart & checkout</a>' : '') +
                 '<button type="button" class="mzfb-btn mzfb-btn--ghost" data-restart>Start a new bundle</button></div></div>';

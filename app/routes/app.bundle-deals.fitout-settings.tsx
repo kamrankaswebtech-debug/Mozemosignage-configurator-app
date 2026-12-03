@@ -117,7 +117,7 @@ export default function FitoutSettingsPage() {
                 </div>
                 <small>
                     Empty notification e-mail = your store e-mail ({data.shopEmail || "not set"}). Separate several with commas.
-                    {data.emailReady ? "" : " ⚠️ E-mail sending is not configured on the server (RESEND_API_KEY) — quotes are still saved in Quote Requests."}
+                    {data.emailReady ? "" : " Note: e-mail sending is not configured on the server (RESEND_API_KEY) — quotes are still saved in Quote Requests."}
                 </small>
                 <small>Draft orders: Shopify Admin → Orders → Drafts. Set the final price there and click “Send invoice”; the customer pays at checkout.</small>
                 <label style={{ marginTop: 12 }}>

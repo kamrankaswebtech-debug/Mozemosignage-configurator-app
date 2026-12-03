@@ -4,7 +4,7 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 import { handleFitoutSave, listCollections, loadFitoutConfig } from "../utils/fitout.server";
 import { defaultSection, type FitoutBusiness, type FitoutSettings } from "../utils/fitout-config";
-import { FitoutNav, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
+import { FitoutIcon, FitoutNav, IconPicker, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
 
 type BizSettings = Pick<FitoutSettings, "showBusinessStep" | "genericPlacements" | "genericIdeas">;
 const pick = (s: FitoutSettings): BizSettings => ({ showBusinessStep: s.showBusinessStep, genericPlacements: s.genericPlacements, genericIdeas: s.genericIdeas });
@@ -75,7 +75,7 @@ export default function FitoutBusinessesPage() {
                         <div key={i} className={"moz-fitout-card" + (b.enabled ? "" : " is-off")}>
                             <div className="moz-fitout-card__head" role="button" tabIndex={0} onClick={() => setOpen(isOpen ? null : i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(isOpen ? null : i); } }}>
                                 <span className="moz-fitout-card__title">
-                                    <span style={{ fontSize: 18 }}>{b.icon}</span> {b.name}
+                                    <FitoutIcon icon={b.icon} iconUrl={b.iconUrl} /> {b.name}
                                     <span className="moz-fitout-card__meta">
                                         {data.tiers.find((t) => t.key === b.tier)?.name || "No recommendation"} · {b.placements.length} placements · {b.ideas.length} ideas ·{" "}
                                         {b.collection ? (col ? `${col.title} (${col.count} designs)` : `collection “${b.collection}” not found`) : "no ready-made designs"}
@@ -87,7 +87,6 @@ export default function FitoutBusinessesPage() {
                             {isOpen ? (
                                 <div className="moz-fitout-card__body">
                                     <div className="moz-fitout-grid">
-                                        <label>Icon (emoji)<input value={b.icon} maxLength={8} onChange={(e) => update(i, { icon: e.target.value })} /></label>
                                         <label>Name<input value={b.name} onChange={(e) => update(i, { name: e.target.value })} /></label>
                                         <label>Typical fitout<input value={b.typical} placeholder="e.g. 3 to 5 signs" onChange={(e) => update(i, { typical: e.target.value })} /></label>
                                         <label>
@@ -107,6 +106,15 @@ export default function FitoutBusinessesPage() {
                                         </label>
                                         <label className="moz-fitout-check"><input type="checkbox" checked={b.enabled} onChange={(e) => update(i, { enabled: e.target.checked })} /> Show on store</label>
                                     </div>
+                                    <div>
+                                        <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Icon</div>
+                                        <IconPicker value={b.icon} onChange={(icon) => update(i, { icon })} />
+                                        <label style={{ marginTop: 10 }}>
+                                            Custom icon image URL (optional)
+                                            <input value={b.iconUrl} placeholder="https://cdn.shopify.com/…/icon.svg" onChange={(e) => update(i, { iconUrl: e.target.value.trim() })} />
+                                        </label>
+                                        <small>Use your own SVG/PNG icon: upload it in Shopify Admin → Content → Files, copy its link and paste it here. Leave empty to use the icon picked above.</small>
+                                    </div>
                                     <div className="moz-fitout-grid">
                                         <label>Recommended placements (one per line)<LinesInput rows={6} value={b.placements} onChange={(v) => update(i, { placements: v })} /></label>
                                         <label>Wording ideas (one per line)<LinesInput rows={6} value={b.ideas} onChange={(v) => update(i, { ideas: v })} /></label>
@@ -123,7 +131,7 @@ export default function FitoutBusinessesPage() {
                 })}
                 <s-button
                     onClick={() => {
-                        setList([...list, { key: "", name: "New business type", icon: "✨", typical: "", tier: "", placements: [], ideas: [], collection: "", enabled: true }]);
+                        setList([...list, { key: "", name: "New business type", icon: "store", iconUrl: "", typical: "", tier: "", placements: [], ideas: [], collection: "", enabled: true }]);
                         setOpen(list.length);
                     }}
                 >

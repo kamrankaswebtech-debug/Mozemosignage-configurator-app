@@ -17,7 +17,7 @@ const JSON_LIMIT_BYTES = 128 * 1024; // Shopify limit for a json metafield value
 type AdminClient = { graphql: (query: string, options?: any) => Promise<Response> };
 
 // Reads the saved configuration (or the document defaults when nothing is saved yet).
-export async function loadFitoutConfig(admin: AdminClient): Promise<{ config: FitoutConfig; saved: boolean; installationId: string }> {
+export async function loadFitoutConfig(admin: AdminClient): Promise<{ config: FitoutConfig; saved: boolean; installationId: string; raw: unknown }> {
     const response = await admin.graphql(
         `#graphql
     query FitoutConfig($namespace: String!, $key: String!) {
@@ -36,6 +36,7 @@ export async function loadFitoutConfig(admin: AdminClient): Promise<{ config: Fi
         config: parsed ? normalizeFitoutConfig(parsed) : normalizeFitoutConfig(DEFAULT_FITOUT_CONFIG),
         saved: !!parsed,
         installationId: installation?.id || "",
+        raw: parsed,
     };
 }
 
@@ -83,11 +84,13 @@ export async function saveFitoutSections(
 }
 
 // First visit of the Admin pages: store the document defaults so the theme block can read them
-// straight from Liquid (until then the storefront uses the app-proxy fallback).
+// straight from Liquid (until then the storefront uses the app-proxy fallback). A config saved by
+// an older version (e.g. emoji icons) is re-saved in the current shape.
 export async function ensureFitoutConfigSaved(admin: AdminClient): Promise<void> {
     try {
-        const { config, saved, installationId } = await loadFitoutConfig(admin);
-        if (!saved && installationId) await writeConfig(admin, installationId, config);
+        const { config, saved, installationId, raw } = await loadFitoutConfig(admin);
+        if (!installationId) return;
+        if (!saved || JSON.stringify(raw) !== JSON.stringify(config)) await writeConfig(admin, installationId, config);
     } catch (err) {
         console.error("Fitout: could not store the default configuration", err);
     }

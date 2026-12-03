@@ -5,6 +5,7 @@
 // (AppInstallation, namespace "mozemo_fitout", key "config"). The theme block reads it in Liquid
 // through the `app` object; the app proxy (/apps/neon-pricing/fitout-config) serves the same data
 // as a fallback. No metaobject definition is used (the store is at the 32-definition cap).
+import { resolveFitoutIcon } from "./fitout-icons";
 
 export type FitoutSize = { cm: number; label: string; price: number };
 export type FitoutSlot = { role: string; sizes: number[]; def: number; hero: boolean };
@@ -22,7 +23,8 @@ export type FitoutTier = {
 export type FitoutBusiness = {
     key: string;
     name: string;
-    icon: string;
+    icon: string; // line-icon key (see fitout-icons.ts)
+    iconUrl: string; // optional custom icon image (https), shown instead of the line icon
     typical: string;
     tier: string;
     placements: string[];
@@ -152,6 +154,7 @@ const biz = (icon: string, name: string, tier: string, typical: string, placemen
     key: slugify(name),
     name,
     icon,
+    iconUrl: "",
     typical,
     tier,
     placements,
@@ -161,26 +164,26 @@ const biz = (icon: string, name: string, tier: string, typical: string, placemen
 });
 
 const DEFAULT_BUSINESSES: FitoutBusiness[] = [
-    biz("☕", "Cafés, coffee & bakeries", "gold", "3 to 5 signs", ["Main logo behind counter", "Feature / photo wall", "Coffee or dessert slogan", "Front window / entrance", "Counter / order area"], ["But First, Coffee", "Coffee & Chill", "Espresso Yourself", "Life Is Sweet", "Freshly Baked", "Open"]),
-    biz("🍔", "Restaurants & takeaways", "gold", "3 to 6 signs", ["Main logo", "Dining / photo feature", "Bar or ordering counter", "Signature food / drink feature", "Entrance / window"], ["Good Food Good Mood", "Eat Drink Repeat", "Made With Love", "Let's Eat", "Grab a Bite"]),
-    biz("🍸", "Bars, pubs & breweries", "platinum", "4 to 8 signs", ["Venue logo", "Bar-back feature", "Cocktail / taproom feature", "Entrance", "Lounge / photo wall"], ["Cheers", "Cocktail Hour", "Good Times Only", "After Hours", "Craft & Culture"]),
-    biz("🏋️", "Gyms & fitness studios", "gold", "4 to 7 signs", ["Reception logo", "Main workout feature wall", "Motivational slogan", "Weights / cardio zone", "Studio room"], ["Beast Mode", "No Pain No Gain", "Stronger Every Day", "Just Breathe", "Find Your Balance"]),
-    biz("🛍️", "Retail stores & boutiques", "silver", "3 to 6 signs", ["Main store logo", "Shopfront / window", "Checkout", "Feature wall", "New arrivals / promotion"], ["Good Things Inside", "Stay Stylish", "Shop Small", "New Arrivals", "Be Your Own Icon"]),
-    biz("✂️", "Beauty salons, barbers & nails", "silver", "3 to 5 signs", ["Reception logo", "Feature / photo wall", "Mirror / styling station", "Window / entrance"], ["Good Hair Day", "Hello Gorgeous", "Beauty Bar", "Self Love Club", "Stay Sharp"]),
-    biz("🏨", "Hotels & accommodation", "platinum", "4 to 7 signs", ["Reception / lobby logo", "Lobby feature", "Bar / restaurant / lounge", "Guest common area", "Pool / courtyard"], ["Stay Awhile", "Check In & Chill", "Welcome Home", "Relax & Unwind"]),
-    biz("💼", "Offices & coworking", "silver", "2 to 5 signs", ["Reception company logo", "Brand statement wall", "Meeting room", "Staff breakout / kitchen"], ["Work Hard Dream Big", "Make It Happen", "Think Big", "Innovation Starts Here"]),
-    biz("🎨", "Tattoo & creative studios", "gold", "3 to 5 signs", ["Main studio logo", "Reception / waiting area", "Creative workspace", "Window / entrance"], ["Stay True", "Art Is Forever", "Tattoo Studio"]),
-    biz("🎧", "Nightclubs & live music", "diamond", "5 to 10 signs", ["Venue logo / entrance", "Bar", "DJ booth / stage", "Dancefloor", "VIP lounge"], ["Let's Party", "Good Vibes Only", "Dance All Night", "VIP"]),
-    biz("🚗", "Automotive shops & dealerships", "platinum", "3 to 6 signs", ["Business logo", "Reception / customer lounge", "Vehicle display / workshop", "Service counter", "Showroom feature"], ["Drive Your Dreams", "Built Not Bought", "Driven By Passion", "Service Centre"]),
-    biz("🧽", "Car washes & detailing", "gold", "3 to 5 signs", ["Business logo", "Wash / detailing bay", "Customer waiting area", "Entrance / drive-in"], ["Wash & Shine", "Clean Machines", "Detailing Studio", "Ceramic Coating"]),
-    biz("🦷", "Medical & wellness clinics", "silver", "2 to 4 signs", ["Clinic logo at reception", "Waiting-room brand feature", "Consultation / wellness area"], ["Smile More", "Your Health Matters", "Feel Good, Live Well", "Wellness Starts Here"]),
-    biz("🎮", "Gaming & esports", "platinum", "4 to 8 signs", ["Venue logo", "Gaming station / team zone", "Tournament area", "Streaming background", "Lounge / snack counter"], ["Game On", "Level Up", "Play to Win", "Game Over"]),
-    biz("💍", "Event & wedding venues", "platinum", "4 to 8 signs", ["Welcome / logo sign", "Photo backdrop", "Bar / service area", "Dancefloor / stage", "Function-room entrance"], ["Better Together", "Let's Celebrate", "Happily Ever After", "Forever Starts Here"]),
-    biz("🏠", "Real estate & display homes", "gold", "2 to 5 signs", ["Agency / development logo", "Reception / sales counter", "Display-home feature", "Consultation area"], ["Home Sweet Home", "Find Your Place", "Your Next Chapter"]),
-    biz("🎓", "Schools & education", "gold", "3 to 6 signs", ["Organisation logo", "Student lounge", "Library / learning area", "Collaboration space"], ["Dream Big", "Never Stop Learning", "Knowledge Is Power"]),
-    biz("💐", "Florists & gift shops", "bronze", "2 to 4 signs", ["Main shop logo", "Feature / photo wall", "Window display", "Seasonal / promo sign"], ["Let Love Bloom", "Bloom Baby Bloom", "Flowers Make People Happy"]),
-    biz("🏆", "Sports & community clubs", "gold", "3 to 7 signs", ["Club logo", "Reception", "Sports viewing / social area", "Bar / member lounge", "Photo wall"], ["Play Hard", "One Team One Dream", "Game Day", "Champions Are Made Here"]),
-    biz("🏢", "Commercial buildings & other", "diamond", "3 to 7 signs", ["Building identification", "Lobby logo", "Entrance / façade", "Shared gym / pool", "Shared-space branding"], ["Welcome", "Premium Living", "Your New Beginning"]),
+    biz("coffee", "Cafés, coffee & bakeries", "gold", "3 to 5 signs", ["Main logo behind counter", "Feature / photo wall", "Coffee or dessert slogan", "Front window / entrance", "Counter / order area"], ["But First, Coffee", "Coffee & Chill", "Espresso Yourself", "Life Is Sweet", "Freshly Baked", "Open"]),
+    biz("restaurant", "Restaurants & takeaways", "gold", "3 to 6 signs", ["Main logo", "Dining / photo feature", "Bar or ordering counter", "Signature food / drink feature", "Entrance / window"], ["Good Food Good Mood", "Eat Drink Repeat", "Made With Love", "Let's Eat", "Grab a Bite"]),
+    biz("bar", "Bars, pubs & breweries", "platinum", "4 to 8 signs", ["Venue logo", "Bar-back feature", "Cocktail / taproom feature", "Entrance", "Lounge / photo wall"], ["Cheers", "Cocktail Hour", "Good Times Only", "After Hours", "Craft & Culture"]),
+    biz("gym", "Gyms & fitness studios", "gold", "4 to 7 signs", ["Reception logo", "Main workout feature wall", "Motivational slogan", "Weights / cardio zone", "Studio room"], ["Beast Mode", "No Pain No Gain", "Stronger Every Day", "Just Breathe", "Find Your Balance"]),
+    biz("retail", "Retail stores & boutiques", "silver", "3 to 6 signs", ["Main store logo", "Shopfront / window", "Checkout", "Feature wall", "New arrivals / promotion"], ["Good Things Inside", "Stay Stylish", "Shop Small", "New Arrivals", "Be Your Own Icon"]),
+    biz("salon", "Beauty salons, barbers & nails", "silver", "3 to 5 signs", ["Reception logo", "Feature / photo wall", "Mirror / styling station", "Window / entrance"], ["Good Hair Day", "Hello Gorgeous", "Beauty Bar", "Self Love Club", "Stay Sharp"]),
+    biz("hotel", "Hotels & accommodation", "platinum", "4 to 7 signs", ["Reception / lobby logo", "Lobby feature", "Bar / restaurant / lounge", "Guest common area", "Pool / courtyard"], ["Stay Awhile", "Check In & Chill", "Welcome Home", "Relax & Unwind"]),
+    biz("office", "Offices & coworking", "silver", "2 to 5 signs", ["Reception company logo", "Brand statement wall", "Meeting room", "Staff breakout / kitchen"], ["Work Hard Dream Big", "Make It Happen", "Think Big", "Innovation Starts Here"]),
+    biz("creative", "Tattoo & creative studios", "gold", "3 to 5 signs", ["Main studio logo", "Reception / waiting area", "Creative workspace", "Window / entrance"], ["Stay True", "Art Is Forever", "Tattoo Studio"]),
+    biz("music", "Nightclubs & live music", "diamond", "5 to 10 signs", ["Venue logo / entrance", "Bar", "DJ booth / stage", "Dancefloor", "VIP lounge"], ["Let's Party", "Good Vibes Only", "Dance All Night", "VIP"]),
+    biz("car", "Automotive shops & dealerships", "platinum", "3 to 6 signs", ["Business logo", "Reception / customer lounge", "Vehicle display / workshop", "Service counter", "Showroom feature"], ["Drive Your Dreams", "Built Not Bought", "Driven By Passion", "Service Centre"]),
+    biz("carwash", "Car washes & detailing", "gold", "3 to 5 signs", ["Business logo", "Wash / detailing bay", "Customer waiting area", "Entrance / drive-in"], ["Wash & Shine", "Clean Machines", "Detailing Studio", "Ceramic Coating"]),
+    biz("medical", "Medical & wellness clinics", "silver", "2 to 4 signs", ["Clinic logo at reception", "Waiting-room brand feature", "Consultation / wellness area"], ["Smile More", "Your Health Matters", "Feel Good, Live Well", "Wellness Starts Here"]),
+    biz("gaming", "Gaming & esports", "platinum", "4 to 8 signs", ["Venue logo", "Gaming station / team zone", "Tournament area", "Streaming background", "Lounge / snack counter"], ["Game On", "Level Up", "Play to Win", "Game Over"]),
+    biz("rings", "Event & wedding venues", "platinum", "4 to 8 signs", ["Welcome / logo sign", "Photo backdrop", "Bar / service area", "Dancefloor / stage", "Function-room entrance"], ["Better Together", "Let's Celebrate", "Happily Ever After", "Forever Starts Here"]),
+    biz("house", "Real estate & display homes", "gold", "2 to 5 signs", ["Agency / development logo", "Reception / sales counter", "Display-home feature", "Consultation area"], ["Home Sweet Home", "Find Your Place", "Your Next Chapter"]),
+    biz("school", "Schools & education", "gold", "3 to 6 signs", ["Organisation logo", "Student lounge", "Library / learning area", "Collaboration space"], ["Dream Big", "Never Stop Learning", "Knowledge Is Power"]),
+    biz("flower", "Florists & gift shops", "bronze", "2 to 4 signs", ["Main shop logo", "Feature / photo wall", "Window display", "Seasonal / promo sign"], ["Let Love Bloom", "Bloom Baby Bloom", "Flowers Make People Happy"]),
+    biz("trophy", "Sports & community clubs", "gold", "3 to 7 signs", ["Club logo", "Reception", "Sports viewing / social area", "Bar / member lounge", "Photo wall"], ["Play Hard", "One Team One Dream", "Game Day", "Champions Are Made Here"]),
+    biz("building", "Commercial buildings & other", "diamond", "3 to 7 signs", ["Building identification", "Lobby logo", "Entrance / façade", "Shared gym / pool", "Shared-space branding"], ["Welcome", "Premium Living", "Your New Beginning"]),
 ];
 
 // Extras ship switched OFF: set the real prices in Admin, then enable them (no wrong price goes live).
@@ -372,7 +375,8 @@ export function normalizeBusinesses(raw: any): FitoutBusiness[] {
         return {
             key: uniqueKey(str(b?.key, "", 40) || name, used, "business-" + (i + 1)),
             name,
-            icon: str(b?.icon, "", 8),
+            icon: resolveFitoutIcon(b?.icon, name),
+            iconUrl: str(b?.iconUrl, "", 500).startsWith("https://") ? str(b?.iconUrl, "", 500) : "",
             typical: str(b?.typical, "", 40),
             tier: str(b?.tier, "", 40),
             placements: strList(b?.placements, [], 12, 80),

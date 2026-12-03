@@ -770,3 +770,9 @@ s-page td img {
 .moz-fitout-props dd { margin: 0; word-break: break-word; }
 button.moz-period__btn { border: 0; background: none; font: inherit; font-size: 12px; cursor: pointer; }
 button.moz-period__btn.is-active { background: linear-gradient(135deg, #e0179f, #7a00ff); }
+.moz-fitout-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #fdf0f9; color: var(--moz-accent); flex: 0 0 auto; }
+.moz-fitout-icon--img { padding: 5px; object-fit: contain; border: 0 !important; }
+.moz-fitout-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.moz-fitout-iconpick { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--moz-border-strong); border-radius: 10px; background: var(--moz-surface); color: var(--moz-text); cursor: pointer; }
+.moz-fitout-iconpick:hover { border-color: var(--moz-accent); color: var(--moz-accent); }
+.moz-fitout-iconpick.is-on { border-color: var(--moz-accent); background: #fdf0f9; color: var(--moz-accent); box-shadow: 0 0 0 1px var(--moz-accent); }
