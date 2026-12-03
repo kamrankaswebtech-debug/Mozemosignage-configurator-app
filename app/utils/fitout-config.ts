@@ -30,6 +30,7 @@ export type FitoutBusiness = {
     placements: string[];
     ideas: string[];
     collection: string;
+    designs: FitoutDesign[];
     enabled: boolean;
 };
 export type FitoutExtra = {
@@ -43,7 +44,9 @@ export type FitoutExtra = {
     preselected: boolean;
     enabled: boolean;
 };
-export type FitoutLibrary = { label: string; handle: string };
+// A product picked in Admin as a ready-made design (snapshot; the storefront refreshes it).
+export type FitoutDesign = { id: string; handle: string; title: string; image: string };
+export type FitoutLibrary = { label: string; handle: string; designs: FitoutDesign[] };
 export type FitoutSettings = {
     heading: string;
     subheading: string;
@@ -160,6 +163,7 @@ const biz = (icon: string, name: string, tier: string, typical: string, placemen
     placements,
     ideas,
     collection: "",
+    designs: [],
     enabled: true,
 });
 
@@ -285,6 +289,20 @@ function uniqueKey(base: string, used: Set<string>, fallback: string): string {
     return key;
 }
 
+export function normalizeDesigns(raw: any): FitoutDesign[] {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set<string>();
+    return raw
+        .map((d: any) => ({
+            id: str(d?.id, "", 80),
+            handle: str(d?.handle, "", 255).toLowerCase(),
+            title: str(d?.title, "", 120),
+            image: str(d?.image, "", 600).startsWith("https://") ? str(d?.image, "", 600) : "",
+        }))
+        .filter((d: FitoutDesign) => d.handle && !seen.has(d.handle) && !!seen.add(d.handle))
+        .slice(0, 80);
+}
+
 export function normalizeSettings(raw: any): FitoutSettings {
     const d = DEFAULT_SETTINGS;
     const r = raw && typeof raw === "object" ? raw : {};
@@ -305,8 +323,8 @@ export function normalizeSettings(raw: any): FitoutSettings {
         allowUpload: bool(r.allowUpload, d.allowUpload),
         designLibraries: Array.isArray(r.designLibraries)
             ? r.designLibraries
-                .map((l: any) => ({ label: str(l?.label, "", 60), handle: str(l?.handle, "", 255).toLowerCase() }))
-                .filter((l: FitoutLibrary) => l.handle)
+                .map((l: any) => ({ label: str(l?.label, "", 60), handle: str(l?.handle, "", 255).toLowerCase(), designs: normalizeDesigns(l?.designs) }))
+                .filter((l: FitoutLibrary) => l.handle || l.designs.length)
                 .slice(0, 12)
             : d.designLibraries.slice(),
         genericPlacements: strList(r.genericPlacements, d.genericPlacements),
@@ -382,6 +400,7 @@ export function normalizeBusinesses(raw: any): FitoutBusiness[] {
             placements: strList(b?.placements, [], 12, 80),
             ideas: strList(b?.ideas, [], 20, 60),
             collection: str(b?.collection, "", 255).toLowerCase(),
+            designs: normalizeDesigns(b?.designs),
             enabled: bool(b?.enabled, true),
         };
     });

@@ -776,3 +776,9 @@ button.moz-period__btn.is-active { background: linear-gradient(135deg, #e0179f, 
 .moz-fitout-iconpick { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--moz-border-strong); border-radius: 10px; background: var(--moz-surface); color: var(--moz-text); cursor: pointer; }
 .moz-fitout-iconpick:hover { border-color: var(--moz-accent); color: var(--moz-accent); }
 .moz-fitout-iconpick.is-on { border-color: var(--moz-accent); background: #fdf0f9; color: var(--moz-accent); box-shadow: 0 0 0 1px var(--moz-accent); }
+.moz-fitout-designs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.moz-fitout-design { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 96px; padding: 6px; border: 1px solid var(--moz-border); border-radius: 10px; background: var(--moz-surface); }
+.moz-fitout-design img { width: 80px; height: 80px; object-fit: contain; border-radius: 6px; background: #111; border: 0 !important; }
+.moz-fitout-design__noimg { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 6px; background: var(--moz-surface-subdued); font-size: 11px; color: var(--moz-text-subdued); }
+.moz-fitout-design__title { width: 100%; overflow: hidden; font-size: 11px; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.moz-fitout-design button { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; padding: 0; border: 1px solid #f1b8b8; border-radius: 50%; background: #fff; color: #b42318; font-size: 13px; line-height: 1; cursor: pointer; }

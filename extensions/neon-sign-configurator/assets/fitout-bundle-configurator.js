@@ -162,6 +162,23 @@
         return null;
     }
 
+    // Cart prices (cart.js / products/<handle>.js) are in the customer's currency (Shopify Markets),
+    // the configured price is in the store currency: convert before comparing (moz-currency.js).
+    function cartCents(storePrice) {
+        var v = Number(storePrice) || 0;
+        if (window.MozCurrency && window.MozCurrency.cartCents) return window.MozCurrency.cartCents(v);
+        var c = window.Shopify && window.Shopify.currency;
+        var r = c && Number(c.rate) > 0 ? Number(c.rate) : 1;
+        return Math.round(v * r * 100);
+    }
+    function cartTolerance(cents) {
+        if (window.MozCurrency && window.MozCurrency.cartTolerance) return window.MozCurrency.cartTolerance(cents);
+        var c = window.Shopify && window.Shopify.currency;
+        var converted = c && Number(c.rate) > 0 && Math.abs(Number(c.rate) - 1) > 1e-9;
+        return converted ? Math.max(1, Math.round(Math.abs(cents) * 0.5)) : 1;
+    }
+    function lineCents(item) { return item ? Number(item.final_price != null ? item.final_price : item.price) || 0 : 0; }
+
     // ---- Reliable add of a configured-price line (same proven flow as the other configurators) ----
     async function addItemToCartWithRetry(variantId, properties, sectionIds, maxRetries) {
         var lastError;
@@ -183,7 +200,7 @@
     }
     async function waitForVariantReady(variantId, expectedPrice) {
         var handle = (window.location.pathname.match(/\/products\/([^/?#]+)/) || [])[1];
-        var want = Math.round((Number(expectedPrice) || 0) * 100);
+        var want = cartCents(expectedPrice);
         if (!handle || !want) return;
         for (var attempt = 0; attempt < 12; attempt++) {
             try {
@@ -191,13 +208,13 @@
                 if (res.ok) {
                     var product = await res.json();
                     var variant = (product.variants || []).find(function (v) { return String(v.id) === String(variantId); });
-                    if (variant && Math.abs(Number(variant.price) - want) <= 1) return;
+                    if (variant && Math.abs(Number(variant.price) - want) <= cartTolerance(want)) return;
                 }
             } catch (err) { /* keep waiting */ }
             await sleep(800);
         }
     }
-    function linePriceOk(item, want) { return !!item && Number(item.final_price != null ? item.final_price : item.price) >= want - 1; }
+    function linePriceOk(item, want) { return !!item && lineCents(item) >= want - cartTolerance(want); }
     async function cartLines(variantId) {
         try {
             var cart = await (await fetch(routesRoot() + 'cart.js', { cache: 'no-store' })).json();
@@ -244,7 +261,7 @@
         return addResult;
     }
     async function addConfiguredLine(variantId, properties, sectionIds, isNewVariant, expectedPrice) {
-        var want = Math.round((Number(expectedPrice) || 0) * 100);
+        var want = cartCents(expectedPrice);
         if (isNewVariant) await waitForVariantReady(variantId, expectedPrice);
         for (var round = 0; round < 2; round++) {
             var addResult = await addItemToCartWithRetry(variantId, properties, sectionIds, isNewVariant ? 3 : 1);
@@ -252,7 +269,7 @@
             var added = Array.isArray(addResult && addResult.items)
                 ? addResult.items.find(function (item) { return String(item.variant_id) === String(variantId); })
                 : null;
-            if (linePriceOk(added, want)) return await settleSections(sectionIds, addResult, want);
+            if (linePriceOk(added, want)) return await settleSections(sectionIds, addResult, lineCents(added));
             for (var check = 0; check < 6; check++) {
                 await sleep(1000);
                 var lines = await cartLines(variantId);
@@ -268,12 +285,12 @@
         throw new Error('Configured price was not applied in the cart');
     }
     async function syncCartLinePrice(variantId, expectedPrice, sectionIds, addResult) {
-        var want = Math.round((Number(expectedPrice) || 0) * 100);
+        var want = cartCents(expectedPrice);
         if (!want) return;
         var added = addResult && Array.isArray(addResult.items)
             ? addResult.items.find(function (item) { return String(item.variant_id) === String(variantId); })
             : null;
-        if (linePriceOk(added, want) && sectionsShowPrice(addResult && addResult.sections, want)) return;
+        if (linePriceOk(added, want) && sectionsShowPrice(addResult && addResult.sections, lineCents(added))) return;
         for (var attempt = 0; attempt < 20; attempt++) {
             await sleep(attempt === 0 ? 700 : 1000);
             var cart;
@@ -283,7 +300,7 @@
             var sections;
             if (sectionIds.length) {
                 sections = await freshSections(sectionIds);
-                if (!sectionsShowPrice(sections, want) && attempt < 19) continue;
+                if (!sectionsShowPrice(sections, lineCents(lines[0])) && attempt < 19) continue;
             }
             try {
                 var themeEvents = await import('@theme/events');
@@ -342,7 +359,9 @@
         if (S.allowReadyMade !== false) modes.push('design');
         if (S.allowText !== false) modes.push('text');
         if (S.allowUpload !== false) modes.push('logo');
-        var anyDesigns = (S.designLibraries || []).some(function (l) { return l && l.handle; }) || businesses.some(function (b) { return b.collection; });
+        // A business type / library tab has ready-made designs: a collection and/or picked products.
+        function hasDesigns(x) { return !!(x && (x.collection || x.handle || (Array.isArray(x.designs) && x.designs.length))); }
+        var anyDesigns = (S.designLibraries || []).some(hasDesigns) || businesses.some(hasDesigns);
         if (!anyDesigns) modes = modes.filter(function (m) { return m !== 'design'; });
         if (!modes.length) modes = ['text'];
 
@@ -441,7 +460,7 @@
         // Ready-made design first when this business has its own designs, else custom wording.
         function defaultMode() {
             var b = bizObj();
-            if (modes.indexOf('design') > -1 && b && b.collection) return 'design';
+            if (modes.indexOf('design') > -1 && b && hasDesigns(b)) return 'design';
             return modes.indexOf('text') > -1 ? 'text' : modes[0];
         }
         function newSign(slot, isExtra, n) {
@@ -640,7 +659,7 @@
                 '<div class="mzfb-box"><h3>Recommended placements</h3><ul>' + (b.placements || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
                 '<p class="mzfb-note">' + (b.typical ? 'Typical fitout: <b>' + esc(b.typical) + '</b>' : '') + (rec ? (b.typical ? ' · ' : '') + 'Recommended: <span class="mzfb-tag">' + esc(rec.name) + '</span>' : '') + '</p></div>' +
                 '<div class="mzfb-box"><h3>Popular designs</h3><div class="mzfb-chips">' + (b.ideas || []).map(function (x) { return '<span class="mzfb-chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
-                '<p class="mzfb-note">' + (b.collection && modes.indexOf('design') > -1 ? 'Ready-made ' + esc(b.name.toLowerCase()) + ' designs are available for every sign in step ' + (steps.indexOf('signs') + 1) + '.' : 'Use these ideas on any sign in step ' + (steps.indexOf('signs') + 1) + '.') + '</p></div>';
+                '<p class="mzfb-note">' + (hasDesigns(b) && modes.indexOf('design') > -1 ? 'Ready-made ' + esc(b.name.toLowerCase()) + ' designs are available for every sign in step ' + (steps.indexOf('signs') + 1) + '.' : 'Use these ideas on any sign in step ' + (steps.indexOf('signs') + 1) + '.') + '</p></div>';
         }
 
         // ---- Step: tiers -------------------------------------------------------------------
@@ -801,15 +820,57 @@
 
         // Ready-made designs: products of the business collection + the design library collections.
         var designCache = {};
+        function bizTab(x) { return { key: 'b:' + x.key, label: x.name, handle: x.collection || '', designs: x.designs || [] }; }
         function designTabs() {
             var tabs = [];
             var b = bizObj();
-            if (b && b.collection) tabs.push({ label: b.name, handle: b.collection });
-            (S.designLibraries || []).forEach(function (l) { if (l && l.handle && !tabs.some(function (t) { return t.handle === l.handle; })) tabs.push({ label: l.label || l.handle, handle: l.handle }); });
-            if (!tabs.length) {
-                businesses.forEach(function (x) { if (x.collection && !tabs.some(function (t) { return t.handle === x.collection; })) tabs.push({ label: x.name, handle: x.collection }); });
-            }
+            if (hasDesigns(b)) tabs.push(bizTab(b));
+            (S.designLibraries || []).forEach(function (l, i) {
+                if (hasDesigns(l)) tabs.push({ key: 'l:' + i, label: l.label || l.handle || 'Designs', handle: l.handle || '', designs: l.designs || [] });
+            });
+            if (!tabs.length) businesses.forEach(function (x) { if (hasDesigns(x)) tabs.push(bizTab(x)); });
             return tabs;
+        }
+        // A product picked in Admin: refreshed from the storefront (title / image); a product that
+        // no longer exists or is not on the Online Store (404) is left out.
+        var productCache = {};
+        function storefrontImage(src) {
+            if (!src) return '';
+            var u = typeof src === 'string' ? src : (src.src || src.url || '');
+            return u.indexOf('//') === 0 ? 'https:' + u : u;
+        }
+        function fetchPicked(d) {
+            if (!productCache[d.handle]) {
+                var snapshot = d.image ? { id: d.id, title: d.title || d.handle, handle: d.handle, image: d.image } : null;
+                productCache[d.handle] = fetch(routesRoot() + 'products/' + encodeURIComponent(d.handle) + '.js', { headers: { Accept: 'application/json' } })
+                    .then(function (r) {
+                        if (r.status === 404) return null;
+                        if (!r.ok) return snapshot;
+                        return r.json().then(function (pr) {
+                            var img = storefrontImage(pr.featured_image) || storefrontImage(pr.images && pr.images[0]) || d.image;
+                            return img ? { id: pr.id, title: pr.title || d.title, handle: pr.handle || d.handle, image: img } : null;
+                        });
+                    })
+                    .catch(function () { return snapshot; });
+            }
+            return productCache[d.handle];
+        }
+        var tabCache = {};
+        function fetchTab(tab) {
+            if (!tabCache[tab.key]) {
+                tabCache[tab.key] = Promise.all([
+                    Promise.all((tab.designs || []).map(fetchPicked)),
+                    tab.handle ? fetchCollection(tab.handle) : Promise.resolve([])
+                ]).then(function (res) {
+                    var seen = {};
+                    return res[0].concat(res[1]).filter(function (item) {
+                        if (!item || !item.handle || !item.image || seen[item.handle]) return false;
+                        seen[item.handle] = true;
+                        return true;
+                    });
+                });
+            }
+            return tabCache[tab.key];
         }
         function fetchCollection(handle) {
             if (!designCache[handle]) {
@@ -837,7 +898,7 @@
             box.innerHTML = (tabs.length > 1 ? '<div class="mzfb-dtabs">' + tabs.map(function (t, i) { return '<button type="button" class="mzfb-dtab' + (i === st.designTab ? ' is-on' : '') + '" data-dtab="' + i + '">' + esc(t.label) + '</button>'; }).join('') + '</div>' : '') +
                 '<div data-design-list><div class="mzfb-empty">Loading designs…</div></div>';
             var signUid = st.signs[st.active].uid;
-            fetchCollection(tab.handle).then(function (items) {
+            fetchTab(tab).then(function (items) {
                 var s = st.signs[st.active];
                 var list = q('[data-design-list]');
                 if (!list || !s || s.uid !== signUid) return;

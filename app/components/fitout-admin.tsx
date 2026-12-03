@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useFetcher } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
-import type { FitoutConfig, FitoutSection } from "../utils/fitout-config";
+import type { FitoutConfig, FitoutDesign, FitoutSection } from "../utils/fitout-config";
 import { FITOUT_ICONS, FITOUT_ICON_KEYS, fitoutIconSvg } from "../utils/fitout-icons";
 
 export const FITOUT_PAGES = [
@@ -150,5 +150,53 @@ export function IconPicker({ value, onChange }: { value: string; onChange: (key:
                 />
             ))}
         </span>
+    );
+}
+
+// Pick existing Shopify products as ready-made designs (App Bridge resource picker).
+export function DesignProductPicker({ value, onChange }: { value: FitoutDesign[]; onChange: (v: FitoutDesign[]) => void }) {
+    const shopify = useAppBridge();
+    const pick = async () => {
+        try {
+            const picker = (shopify as unknown as { resourcePicker: (o: object) => Promise<unknown> }).resourcePicker;
+            const selected = (await picker({
+                type: "product",
+                multiple: true,
+                action: "select",
+                filter: { variants: false, draft: false, archived: false },
+                selectionIds: value.filter((d) => d.id).map((d) => ({ id: d.id })),
+            })) as Array<{ id: string; handle?: string; title?: string; images?: Array<{ originalSrc?: string; url?: string }>; featuredImage?: { url?: string } }> | undefined;
+            if (!selected) return;
+            onChange(
+                selected
+                    .filter((p) => p.handle)
+                    .map((p) => ({
+                        id: p.id,
+                        handle: String(p.handle),
+                        title: String(p.title || p.handle),
+                        image: String(p.images?.[0]?.originalSrc || p.images?.[0]?.url || p.featuredImage?.url || ""),
+                    })),
+            );
+        } catch (err) {
+            console.error("Product picker failed", err);
+            shopify.toast.show("Could not open the product picker", { isError: true });
+        }
+    };
+    return (
+        <div>
+            <div className="moz-fitout-designs">
+                {value.map((d) => (
+                    <span key={d.handle} className="moz-fitout-design" title={d.title}>
+                        {d.image ? <img src={d.image + (d.image.includes("?") ? "&" : "?") + "width=120"} alt="" /> : <span className="moz-fitout-design__noimg">No image</span>}
+                        <span className="moz-fitout-design__title">{d.title}</span>
+                        <button type="button" aria-label={"Remove " + d.title} onClick={() => onChange(value.filter((x) => x.handle !== d.handle))}>×</button>
+                    </span>
+                ))}
+            </div>
+            <s-stack direction="inline" gap="base">
+                <s-button onClick={pick}>{value.length ? "Change products (" + value.length + ")" : "Select products"}</s-button>
+                {value.length ? <s-button variant="tertiary" tone="critical" onClick={() => onChange([])}>Clear all</s-button> : null}
+            </s-stack>
+        </div>
     );
 }

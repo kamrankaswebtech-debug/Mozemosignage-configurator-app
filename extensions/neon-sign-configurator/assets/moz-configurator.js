@@ -168,9 +168,25 @@
         throw lastError;
     }
 
+    // Cart prices (cart.js / products/<handle>.js) are in the customer's currency (Shopify Markets),
+    // while the configured price is in the store currency. These convert before comparing.
+    function mozCartCents(storePrice) {
+        const v = Number(storePrice) || 0;
+        if (window.MozCurrency && window.MozCurrency.cartCents) return window.MozCurrency.cartCents(v);
+        const c = window.Shopify && window.Shopify.currency;
+        const r = c && Number(c.rate) > 0 ? Number(c.rate) : 1;
+        return Math.round(v * r * 100);
+    }
+    function mozCartTolerance(cents) {
+        if (window.MozCurrency && window.MozCurrency.cartTolerance) return window.MozCurrency.cartTolerance(cents);
+        const c = window.Shopify && window.Shopify.currency;
+        const converted = c && Number(c.rate) > 0 && Math.abs(Number(c.rate) - 1) > 1e-9;
+        return converted ? Math.max(1, Math.round(Math.abs(cents) * 0.5)) : 1;
+    }
+    function mozLineCents(item) { return item ? Number(item.final_price != null ? item.final_price : item.price) || 0 : 0; }
     async function waitForVariantReady(routesRoot, variantId, expectedPrice) {
         const handle = (window.location.pathname.match(/\/products\/([^/?#]+)/) || [])[1];
-        const want = Math.round(num(expectedPrice) * 100);
+        const want = mozCartCents(expectedPrice);
         if (!handle || !want) return;
         for (let attempt = 0; attempt < 12; attempt++) {
             try {
@@ -178,7 +194,7 @@
                 if (res.ok) {
                     const product = await res.json();
                     const variant = (product.variants || []).find((v) => String(v.id) === String(variantId));
-                    if (variant && Math.abs(Number(variant.price) - want) <= 1) return;
+                    if (variant && Math.abs(Number(variant.price) - want) <= mozCartTolerance(want)) return;
                 }
             } catch (err) { /* keep waiting */ }
             await sleep(800);
@@ -186,7 +202,7 @@
     }
 
     function linePriceOk(item, want) {
-        return !!item && Number(item.final_price != null ? item.final_price : item.price) >= want - 1;
+        return !!item && Number(item.final_price != null ? item.final_price : item.price) >= want - mozCartTolerance(want);
     }
 
     async function cartLines(routesRoot, variantId) {
@@ -221,7 +237,7 @@
 
     // Returns the add result once the line is in the cart at the configured price; throws otherwise.
     async function addConfiguredLine(routesRoot, variantId, properties, sectionIds, isNewVariant, expectedPrice) {
-        const want = Math.round(num(expectedPrice) * 100);
+        const want = mozCartCents(expectedPrice);
         if (isNewVariant) await waitForVariantReady(routesRoot, variantId, expectedPrice);
         for (let round = 0; round < 2; round++) {
             const addResult = await addItemToCartWithRetry(routesRoot, variantId, properties, sectionIds, isNewVariant ? 3 : 1);
@@ -229,7 +245,7 @@
             const added = Array.isArray(addResult && addResult.items)
                 ? addResult.items.find((item) => String(item.variant_id) === String(variantId))
                 : null;
-            if (linePriceOk(added, want)) return await mozSettleSections(routesRoot, sectionIds, addResult, want);
+            if (linePriceOk(added, want)) return await mozSettleSections(routesRoot, sectionIds, addResult, mozLineCents(added));
             for (let check = 0; check < 6; check++) {
                 await sleep(1000);
                 const lines = await cartLines(routesRoot, variantId);
@@ -285,14 +301,14 @@
     // the cart line has the configured price AND the theme's re-rendered cart shows it, keep checking
     // (about 20 seconds); then redraw the theme's cart (drawer, totals, icon) with those sections.
     async function syncCartLinePrice(routesRoot, variantId, expectedPrice, sectionIds, addResult, sourceId) {
-        const want = Math.round((Number(expectedPrice) || 0) * 100);
+        const want = mozCartCents(expectedPrice);
         if (!want) return;
-        const lineOk = (item) => !!item && Number(item.final_price != null ? item.final_price : item.price) >= want - 1;
+        const lineOk = (item) => !!item && Number(item.final_price != null ? item.final_price : item.price) >= want - mozCartTolerance(want);
         const added = addResult && Array.isArray(addResult.items)
             ? addResult.items.find((item) => String(item.variant_id) === String(variantId))
             : null;
         // The cart drawer drawn by the add itself already shows the right price: nothing to fix.
-        if (lineOk(added) && mozSectionsShowPrice(addResult && addResult.sections, want)) return;
+        if (lineOk(added) && mozSectionsShowPrice(addResult && addResult.sections, mozLineCents(added))) return;
 
         const ATTEMPTS = 20;
         for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -314,7 +330,7 @@
                     sections = undefined;
                 }
                 // Drawer still drawn with the old price: wait and fetch it again (last try: use it anyway).
-                if (!mozSectionsShowPrice(sections, want) && attempt < ATTEMPTS - 1) continue;
+                if (!mozSectionsShowPrice(sections, mozLineCents(lines[0])) && attempt < ATTEMPTS - 1) continue;
             }
             try {
                 const themeEvents = await import('@theme/events');

@@ -4,7 +4,7 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 import { getShopInfo, handleFitoutSave, listCollections, loadFitoutConfig } from "../utils/fitout.server";
 import { DEFAULT_FITOUT_CONFIG, type FitoutSettings } from "../utils/fitout-config";
-import { FitoutNav, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
+import { DesignProductPicker, FitoutNav, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
     const { admin } = await authenticate.admin(request);
@@ -53,10 +53,10 @@ export default function FitoutSettingsPage() {
 
             <s-section heading="Ready-made design library (all businesses)">
                 <p className="moz-section-hint">
-                    Extra design collections every customer can browse (e.g. Astrology, Fruits, Decorative). Business-specific collections are set on <b>Business Types</b>.
+                    Extra design tabs every customer can browse (e.g. Astrology, Fruits, Decorative): pick a collection, select products, or both. A tab with neither is not saved. Business-specific collections are set on <b>Business Types</b>.
                 </p>
                 <table className="moz-fitout-table">
-                    <thead><tr><th>Tab name</th><th>Collection</th><th></th></tr></thead>
+                    <thead><tr><th>Tab name</th><th>Collection and / or selected products</th><th></th></tr></thead>
                     <tbody>
                         {libs.map((l, i) => (
                             <tr key={i}>
@@ -64,12 +64,15 @@ export default function FitoutSettingsPage() {
                                 <td>
                                     <select value={l.handle} onChange={(e) => {
                                         const col = data.collections.find((c) => c.handle === e.target.value);
-                                        set({ designLibraries: libs.map((x, j) => (j === i ? { label: x.label || col?.title || "", handle: e.target.value } : x)) });
+                                        set({ designLibraries: libs.map((x, j) => (j === i ? { ...x, label: x.label || col?.title || "", handle: e.target.value } : x)) });
                                     }}>
                                         <option value="">Choose a collection…</option>
                                         {l.handle && !data.collections.some((c) => c.handle === l.handle) ? <option value={l.handle}>{l.handle} (not found)</option> : null}
                                         {data.collections.map((c) => <option key={c.handle} value={c.handle}>{c.title} ({c.count})</option>)}
                                     </select>
+                                    <div style={{ marginTop: 8 }}>
+                                        <DesignProductPicker value={l.designs} onChange={(designs) => set({ designLibraries: libs.map((x, j) => (j === i ? { ...x, designs } : x)) })} />
+                                    </div>
                                 </td>
                                 <td>
                                     <span className="moz-fitout-actions">
@@ -83,7 +86,7 @@ export default function FitoutSettingsPage() {
                     </tbody>
                 </table>
                 <div style={{ marginTop: 10 }}>
-                    <s-button onClick={() => set({ designLibraries: [...libs, { label: "", handle: "" }] })}>+ Add design collection</s-button>
+                    <s-button onClick={() => set({ designLibraries: [...libs, { label: "", handle: "", designs: [] }] })}>+ Add design collection</s-button>
                 </div>
             </s-section>
 

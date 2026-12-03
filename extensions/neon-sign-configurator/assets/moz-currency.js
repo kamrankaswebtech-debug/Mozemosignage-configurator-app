@@ -148,12 +148,12 @@
         };
         if (candidates) {
             for (var c = 0; c < candidates.length; c++) {
-                if (candidates[c] > 0 && fits(candidates[c])) return { rate: candidates[c], exact: true, rule: rule };
+                if (candidates[c] > 0 && fits(candidates[c])) return { rate: candidates[c], exact: true, rule: rule, proven: true };
             }
             return null;
         }
         var mid = (lo + hi) / 2;
-        if (fits(mid)) return { rate: mid, exact: true, rule: rule };
+        if (fits(mid)) return { rate: mid, exact: true, rule: rule, proven: true };
         return null;
     }
 
@@ -183,12 +183,15 @@
         var rate = 1;
         var exact = true;
         var rule = null;
+        var proven = false;
+        var cartCode = code; // the currency of the cart / checkout (Liquid cart.currency)
         var convert = !!(code && shopCode && code !== shopCode);
         if (convert) {
             var found = findRate(raw.pairs, precision, code);
             rate = found.rate;
             exact = found.exact;
             rule = found.rule || null;
+            proven = !!found.proven;
         }
         if (convert && !(rate > 0)) {
             // No way to convert: keep the store currency (labelled) rather than show a wrong number.
@@ -198,7 +201,7 @@
             rate = 1;
             convert = false;
         }
-        state = { shop: shopCode, code: code, rate: rate, rule: convert ? rule : null, convert: convert, exact: exact, precision: precision, fmt: fmt };
+        state = { shop: shopCode, code: code, cartCode: cartCode, rate: rate, rule: convert ? rule : null, convert: convert, exact: exact, proven: convert && proven, precision: precision, fmt: fmt };
         return state;
     }
 
@@ -208,6 +211,37 @@
         var store = Math.round((Number(value) || 0) * 100) / 100; // the variant price (2 decimals)
         if (!s.convert) return store;
         return convertWith(store, s.rate, s.rule, s.precision);
+    }
+
+    // Shopify's rate for the cart currency (window.Shopify.currency), when it belongs to that currency.
+    function shopifyRate(code) {
+        var c = window.Shopify && window.Shopify.currency;
+        var r = c && String(c.active || '').toUpperCase() === code ? Number(c.rate) : NaN;
+        return r > 0 ? r : 0;
+    }
+
+    // A store-currency price as cart.js / products/<handle>.js report it: in the cart currency,
+    // in subunits (x100 for every currency, as Shopify does). Used by the Add to Cart checks.
+    function cartCents(value) {
+        var s = init();
+        var store = Math.round((Number(value) || 0) * 100) / 100;
+        if (s.convert) return Math.round(convertWith(store, s.rate, s.rule, s.precision) * 100);
+        if (s.cartCode && s.shop && s.cartCode !== s.shop) {
+            var r = shopifyRate(s.cartCode);
+            if (r) return Math.round(store * r * 100);
+        }
+        return Math.round(store * 100);
+    }
+
+    // How far the cart price may be from cartCents(): 1 cent in the store currency; a small margin
+    // when Shopify's own prices confirmed the conversion; otherwise a wide margin (the check only
+    // has to tell a real price from the $0.00 / old price of a variant that isn't ready yet).
+    function cartTolerance(cents) {
+        var s = init();
+        var c = Math.abs(Number(cents) || 0);
+        if (!(s.cartCode && s.shop && s.cartCode !== s.shop)) return 1;
+        if (s.convert && s.proven) return Math.max(1, Math.round(c * 0.05));
+        return Math.max(1, Math.round(c * 0.5));
     }
 
     // Formatted customer-currency price, e.g. "$1,529.37 NZD" (plus = true: "+$20.00 NZD").
@@ -230,6 +264,8 @@
     window.MozCurrency = {
         money: money,
         convert: convert,
+        cartCents: cartCents,
+        cartTolerance: cartTolerance,
         renderAll: renderAll,
         code: function () { return init().code; },
         info: function () { return init(); }

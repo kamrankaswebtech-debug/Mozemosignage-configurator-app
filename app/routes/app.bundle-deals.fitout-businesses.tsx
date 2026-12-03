@@ -4,7 +4,7 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 import { handleFitoutSave, listCollections, loadFitoutConfig } from "../utils/fitout.server";
 import { defaultSection, type FitoutBusiness, type FitoutSettings } from "../utils/fitout-config";
-import { FitoutIcon, FitoutNav, IconPicker, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
+import { DesignProductPicker, FitoutIcon, FitoutNav, IconPicker, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
 
 type BizSettings = Pick<FitoutSettings, "showBusinessStep" | "genericPlacements" | "genericIdeas">;
 const pick = (s: FitoutSettings): BizSettings => ({ showBusinessStep: s.showBusinessStep, genericPlacements: s.genericPlacements, genericIdeas: s.genericIdeas });
@@ -65,8 +65,10 @@ export default function FitoutBusinessesPage() {
 
             <s-section heading={`Business types (${list.length})`}>
                 <p className="moz-section-hint">
-                    <b>Ready-made designs:</b> create each sample sign as a product, add the products to a collection (e.g. “Café neon designs”) and pick that collection here.
-                    Customers then see those designs when they choose this business. Products must be Active and available on the Online Store.
+                    <b>Ready-made designs:</b> create each sample sign as a normal product in Shopify Admin → Products (with its image), then either
+                    <b> select the products</b> for a business type below, or put them in a collection and pick the collection. Customers see those designs
+                    when they choose this business. Products must be Active and available on the Online Store sales channel. The bundle price is set by
+                    the sign size; a design product's own price is not used inside the bundle.
                 </p>
                 {list.map((b, i) => {
                     const isOpen = open === i;
@@ -78,7 +80,7 @@ export default function FitoutBusinessesPage() {
                                     <FitoutIcon icon={b.icon} iconUrl={b.iconUrl} /> {b.name}
                                     <span className="moz-fitout-card__meta">
                                         {data.tiers.find((t) => t.key === b.tier)?.name || "No recommendation"} · {b.placements.length} placements · {b.ideas.length} ideas ·{" "}
-                                        {b.collection ? (col ? `${col.title} (${col.count} designs)` : `collection “${b.collection}” not found`) : "no ready-made designs"}
+                                        {[b.designs.length ? `${b.designs.length} selected designs` : "", b.collection ? (col ? `${col.title} (${col.count} designs)` : `collection “${b.collection}” not found`) : ""].filter(Boolean).join(" + ") || "no ready-made designs"}
                                         {b.enabled ? "" : " · hidden"}
                                     </span>
                                 </span>
@@ -107,6 +109,11 @@ export default function FitoutBusinessesPage() {
                                         <label className="moz-fitout-check"><input type="checkbox" checked={b.enabled} onChange={(e) => update(i, { enabled: e.target.checked })} /> Show on store</label>
                                     </div>
                                     <div>
+                                        <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Ready-made design products</div>
+                                        <DesignProductPicker value={b.designs} onChange={(designs) => update(i, { designs })} />
+                                        <small>Shown first in this business's design tab, together with the products of the collection above (if any).</small>
+                                    </div>
+                                    <div>
                                         <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Icon</div>
                                         <IconPicker value={b.icon} onChange={(icon) => update(i, { icon })} />
                                         <label style={{ marginTop: 10 }}>
@@ -131,7 +138,7 @@ export default function FitoutBusinessesPage() {
                 })}
                 <s-button
                     onClick={() => {
-                        setList([...list, { key: "", name: "New business type", icon: "store", iconUrl: "", typical: "", tier: "", placements: [], ideas: [], collection: "", enabled: true }]);
+                        setList([...list, { key: "", name: "New business type", icon: "store", iconUrl: "", typical: "", tier: "", placements: [], ideas: [], collection: "", designs: [], enabled: true }]);
                         setOpen(list.length);
                     }}
                 >
