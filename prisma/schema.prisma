@@ -88,3 +88,32 @@ model Session {
   refreshToken        String?
   refreshTokenExpires DateTime?
 }
+
+// One row = one quote request from the Fitout Bundle Configurator (storefront). Shown in the
+// app (Bulk & Bundle Deals > Quote Requests). When the write_draft_orders permission is granted,
+// a matching Shopify draft order is created too (draftOrderId / draftOrderName).
+model FitoutQuote {
+  id             String    @id @default(cuid())
+  shop           String
+  status         String    @default("NEW") // NEW | CONTACTED | QUOTED | ORDERED | CLOSED
+  mode           String    @default("quote") // quote (whole bundle) | hero_3d (3D hero only, rest in cart)
+  customerName   String
+  customerEmail  String
+  customerPhone  String?
+  businessName   String?
+  location       String?
+  notes          String?
+  tier           String?
+  businessType   String?
+  total          Float     @default(0)
+  currency       String?
+  propertiesJson String
+  draftOrderId   String?
+  draftOrderName String?
+  draftError     String?
+  notifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([shop])
+}

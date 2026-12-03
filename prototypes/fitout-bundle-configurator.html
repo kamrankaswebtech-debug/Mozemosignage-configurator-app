@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitout Bundle Configurator</title>
+<meta name="description" content="Prototype: multi-step commercial LED neon fitout bundle configurator (Bronze to Diamond).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Pacifico&family=Dancing+Script:wght@600&family=Bebas+Neue&family=Righteous&family=Great+Vibes&family=Comfortaa:wght@600&display=swap" rel="stylesheet">
+<style>
+  /* Prototype only: the live build will reuse the store's configurator styles. */
+  :root {
+    --bg: #07060d;
+    --panel: #12101c;
+    --panel-2: #1a1727;
+    --border: #2c2840;
+    --text: #ffffff;
+    --muted: #a7a3b8;
+    --pink: #ff1f9d;
+    --pink-2: #c63bff;
+    --cyan: #29d3f3;
+    --green: #2bd67b;
+    --bronze: #e08a4f;
+    --silver: #cfd6e4;
+    --gold: #ffc23a;
+    --platinum: #b46bff;
+    --diamond: #39e0ff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 80% -10%, rgba(198, 59, 255, .18), transparent 60%),
+                radial-gradient(900px 500px at -10% 10%, rgba(255, 31, 157, .14), transparent 60%),
+                var(--bg);
+    color: var(--text);
+    font-family: Poppins, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  .proto-banner {
+    background: linear-gradient(90deg, var(--pink), var(--pink-2));
+    color: #fff; text-align: center; font-size: 12px; padding: 6px 16px; letter-spacing: .3px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 120px; }
+  .hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { margin: 4px 0 0; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; font-weight: 800; }
+  h1 span { background: linear-gradient(90deg, var(--pink), var(--pink-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin: 6px 0 0; color: var(--muted); max-width: 560px; }
+
+  /* Stepper */
+  .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 22px; }
+  .step-pill {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--border); cursor: pointer; text-align: left;
+    transition: border-color .2s, background .2s;
+  }
+  .step-pill .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--panel-2); border: 1px solid var(--border); flex: 0 0 auto; }
+  .step-pill .t { font-size: 12px; font-weight: 600; }
+  .step-pill .s { font-size: 11px; color: var(--muted); display: block; }
+  .step-pill.is-active { border-color: var(--pink); background: linear-gradient(180deg, rgba(255,31,157,.12), rgba(255,31,157,0)); }
+  .step-pill.is-active .n { background: var(--pink); border-color: var(--pink); }
+  .step-pill.is-done .n { background: var(--green); border-color: var(--green); color: #04130b; }
+  .step-pill[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 18px; }
+  .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+
+  /* Step 1: business */
+  .biz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .biz {
+    padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+    cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; min-height: 92px;
+    transition: border-color .2s, transform .2s;
+  }
+  .biz:hover { transform: translateY(-2px); border-color: #4a4466; }
+  .biz .ic { font-size: 22px; }
+  .biz .nm { font-weight: 600; font-size: 12.5px; line-height: 1.25; }
+  .biz.is-selected { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink), 0 0 22px rgba(255,31,157,.25); }
+  .biz-info { margin-top: 16px; display: none; gap: 14px; grid-template-columns: 1fr 1fr; }
+  .biz-info.is-visible { display: grid; }
+  .biz-info .box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .biz-info h3 { margin: 0 0 8px; font-size: 13px; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; }
+  .biz-info ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--border); font-size: 12px; cursor: pointer; }
+  .chip:hover { border-color: var(--pink); }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(43,214,123,.14); color: var(--green); border: 1px solid rgba(43,214,123,.35); }
+
+  /* Step 2: tiers */
+  .tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .tier {
+    position: relative; border-radius: 16px; padding: 16px 14px 14px; background: var(--panel-2);
+    border: 1px solid var(--border); cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 8px;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .tier:hover { transform: translateY(-3px); }
+  .tier .name { font-weight: 800; font-size: 18px; letter-spacing: .5px; color: var(--c); }
+  .tier .kind { font-size: 10.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: -6px; }
+  .tier { padding-top: 42px; }
+  .tier .off { position: absolute; top: 14px; left: 14px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--pink); }
+  .tier .count { font-size: 24px; font-weight: 800; }
+  .tier .count small { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .tier .sizes { font-size: 11.5px; color: var(--muted); min-height: 34px; }
+  .tier .was { font-size: 11.5px; color: var(--muted); text-decoration: line-through; }
+  .tier .from { font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .tier .price { font-size: 22px; font-weight: 800; margin-top: -6px; }
+  .tier .rec { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--gold); color: #1d1300; display: none; }
+  .tier.is-recommended .rec { display: block; }
+  .tier.is-selected { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
+  .tier .pick { margin-top: 4px; text-align: center; font-size: 12px; font-weight: 700; padding: 8px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); }
+  .tier.is-selected .pick { background: var(--c); color: #0b0a12; }
+  .compare { margin-top: 16px; overflow-x: auto; }
+  .compare table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  .compare th, .compare td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .compare th { color: var(--muted); font-weight: 600; }
+  .compare tr.is-selected td { background: rgba(255,31,157,.08); }
+
+  /* Step 3: signs */
+  .sign-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+  .sign-tab {
+    flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    cursor: pointer; text-align: left; min-width: 128px;
+  }
+  .sign-tab .a { font-size: 11px; color: var(--muted); display: block; }
+  .sign-tab .b { font-weight: 700; font-size: 13px; }
+  .sign-tab .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5c5875; margin-right: 6px; vertical-align: middle; }
+  .sign-tab.is-ready .dot { background: var(--green); }
+  .sign-tab.is-active { border-color: var(--pink); background: linear-gradient(180deg, rgba(255,31,157,.14), rgba(255,31,157,.02)); }
+  .sign-tab.is-hero { border-style: dashed; }
+
+  .sign-editor { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; }
+  .preview {
+    position: relative; border-radius: 14px; min-height: 280px; overflow: hidden; border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.65)), repeating-linear-gradient(90deg, #1a1824 0 2px, #16141f 2px 90px), #15131d;
+    display: grid; place-items: center; padding: 24px;
+  }
+  .preview .wall-label { position: absolute; top: 10px; left: 12px; font-size: 11px; color: var(--muted); background: rgba(0,0,0,.45); padding: 3px 8px; border-radius: 999px; }
+  .preview .size-label { position: absolute; bottom: 10px; right: 12px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.55); padding: 3px 9px; border-radius: 999px; }
+  .neon-text { text-align: center; word-break: break-word; line-height: 1.15; transition: font-size .2s, color .2s, text-shadow .2s; }
+  .preview img { max-width: 80%; max-height: 200px; filter: drop-shadow(0 0 12px var(--glow, #ff1f9d)); }
+  .preview .hero-3d { font-family: 'Bebas Neue', sans-serif; font-size: 54px; letter-spacing: 3px; color: #f6e7c8; text-shadow: 2px 2px 0 #b98a3c, 4px 4px 0 #7a5820, 0 0 30px rgba(255, 200, 120, .55); }
+
+  .field { margin-bottom: 14px; }
+  .field > label, .field > .lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #e9b6ff; margin-bottom: 7px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    padding: 8px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); cursor: pointer; font-size: 12.5px;
+  }
+  .seg button.is-on { border-color: var(--pink); background: rgba(255,31,157,.14); }
+  .seg button small { display: block; color: var(--muted); font-size: 11px; }
+  input[type=text], select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); outline: none;
+  }
+  input[type=text]:focus, select:focus, textarea:focus { border-color: var(--pink); }
+  select option { color: #111; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: 0 0 10px var(--c); background: var(--c); }
+  .sw.is-on { border-color: #fff; transform: scale(1.1); }
+  .upload {
+    display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; border: 1px dashed #4b4566; background: rgba(255,255,255,.02); cursor: pointer;
+  }
+  .upload input { display: none; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .hero-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero-opt { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; text-align: left; }
+  .hero-opt b { display: block; font-size: 13px; }
+  .hero-opt span { font-size: 11.5px; color: var(--muted); }
+  .hero-opt.is-on { border-color: var(--diamond); box-shadow: 0 0 0 1px var(--diamond), 0 0 18px rgba(57,224,255,.25); }
+  .sign-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+
+  /* Step 4: review */
+  .review-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .review-table th, .review-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .review-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .review-table td.num { text-align: right; white-space: nowrap; }
+  .swatch-mini { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .checks { display: grid; gap: 8px; margin-top: 14px; }
+  .checks label { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 13px; }
+
+  /* Summary sidebar */
+  .summary { position: sticky; top: 16px; }
+  .summary .tier-badge { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: var(--c, var(--muted)); }
+  .summary .lines { margin: 12px 0; display: grid; gap: 6px; font-size: 12.5px; max-height: 240px; overflow-y: auto; }
+  .summary .line { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+  .summary .line b { color: var(--text); font-weight: 600; }
+  .summary .totals { border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 6px; }
+  .summary .row { display: flex; justify-content: space-between; }
+  .summary .row.save { color: var(--green); font-weight: 600; }
+  .summary .row.total { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .summary .row.total span:last-child { background: linear-gradient(90deg, var(--pink), var(--pink-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .summary .quote-note { font-size: 12px; color: var(--diamond); }
+  .upsell {
+    margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,194,58,.4);
+    background: linear-gradient(180deg, rgba(255,194,58,.12), rgba(255,194,58,.03)); font-size: 12.5px;
+  }
+  .upsell b { color: var(--gold); }
+  .upsell button { margin-top: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 999px; border: 0;
+    font-weight: 700; cursor: pointer; letter-spacing: .3px; transition: filter .2s, transform .2s;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(90deg, var(--pink), var(--pink-2)); color: #fff; box-shadow: 0 0 22px rgba(255,31,157,.35); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-gold { background: var(--gold); color: #1d1300; padding: 8px 14px; font-size: 12px; }
+  .btn-block { width: 100%; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; filter: none; }
+  .actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  .form-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,90,90,.45); background: rgba(255,90,90,.1); color: #ff9c9c; font-size: 13px; }
+  .mobile-bar { display: none; }
+  .modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 16px; background: rgba(0,0,0,.65); }
+  .modal.is-open { display: grid; }
+  .modal .dialog { max-width: 520px; width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+  .modal h3 { margin: 0 0 8px; }
+  .modal pre { white-space: pre-wrap; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 12px; max-height: 300px; overflow: auto; color: var(--muted); }
+  .hidden { display: none !important; }
+
+  @media (max-width: 1100px) {
+    .tiers { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .summary { position: static; display: none; }
+    .mobile-bar {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: rgba(18,16,28,.96); border-top: 1px solid var(--border); backdrop-filter: blur(6px);
+    }
+    .mobile-bar .mt { font-size: 11px; color: var(--muted); }
+    .mobile-bar .mp { font-size: 18px; font-weight: 800; }
+    .sign-editor { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .stepper { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .step-pill { flex-direction: column; text-align: center; padding: 8px 4px; gap: 4px; }
+    .step-pill .s { display: none; }
+    .tiers { grid-template-columns: repeat(2, 1fr); }
+    .biz-info { grid-template-columns: 1fr; }
+    .hero-opts { grid-template-columns: 1fr; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="proto-banner">PROTOTYPE for review: layout and flow only. Prices from the supplied AUD price list. Nothing here is live.</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Commercial &amp; business signage</div>
+      <h1>Build your <span>Neon Fitout Bundle</span></h1>
+      <p>Pick your business, choose a bundle, then design every sign. Your price and bulk discount update as you go.</p>
+    </div>
+  </div>
+
+  <nav class="stepper" aria-label="Steps">
+    <button class="step-pill" data-step-pill="1"><span class="n">1</span><span><span class="t">Business</span><span class="s">Your premises</span></span></button>
+    <button class="step-pill" data-step-pill="2"><span class="n">2</span><span><span class="t">Bundle</span><span class="s">Bronze to Diamond</span></span></button>
+    <button class="step-pill" data-step-pill="3"><span class="n">3</span><span><span class="t">Design signs</span><span class="s">Size, wording, colour</span></span></button>
+    <button class="step-pill" data-step-pill="4"><span class="n">4</span><span><span class="t">Review</span><span class="s">Cart or quote</span></span></button>
+  </nav>
+
+  <div class="layout">
+    <main>
+      <!-- STEP 1 -->
+      <section class="card" data-step="1">
+        <h2>What type of business is the fitout for?</h2>
+        <p class="sub">We'll recommend a bundle, sign placements and design ideas for your premises. You can skip this step.</p>
+        <div class="biz-grid" id="bizGrid"></div>
+        <div class="biz-info" id="bizInfo">
+          <div class="box">
+            <h3>Recommended placements</h3>
+            <ul id="bizPlacements"></ul>
+            <p class="note" id="bizCount"></p>
+          </div>
+          <div class="box">
+            <h3>Popular designs</h3>
+            <div class="chips" id="bizIdeas"></div>
+            <p class="note">Tip: you can use these on any sign in step 3.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" data-go="2">Skip, choose a bundle</button>
+          <button class="btn btn-primary" data-go="2">Continue to bundles →</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card hidden" data-step="2">
+        <h2>Choose your bundle</h2>
+        <p class="sub">More signs, bigger sizes, bigger discount. Every sign is fully customisable in the next step.</p>
+        <div class="tiers" id="tiers"></div>
+        <div class="compare">
+          <table>
+            <thead><tr><th>Bundle</th><th>Signs</th><th>Discount</th><th>List price</th><th>You save</th><th>Package from</th></tr></thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" data-go="1">← Back</button>
+          <button class="btn btn-primary" data-go="3" id="toSigns" disabled>Design my signs →</button>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card hidden" data-step="3">
+        <h2 id="signsTitle">Design your signs</h2>
+        <p class="sub">Choose the size of each sign within your bundle allowance, then add your wording or logo.</p>
+        <div class="sign-tabs" id="signTabs"></div>
+
+        <div class="sign-editor">
+          <div>
+            <div class="preview" id="preview">
+              <span class="wall-label" id="previewPlacement">Placement</span>
+              <div class="neon-text" id="previewText">Your Text</div>
+              <img id="previewImg" class="hidden" alt="Uploaded logo preview">
+              <div class="hero-3d hidden" id="preview3d">YOUR BRAND</div>
+              <span class="size-label" id="previewSize">60 cm</span>
+            </div>
+            <p class="note">Mock-up for visual estimate only. Final artwork is supplied for approval before manufacturing.</p>
+          </div>
+
+          <div id="signForm">
+            <div class="field hidden" id="heroField">
+              <span class="lbl">Diamond hero sign</span>
+              <div class="hero-opts">
+                <button class="hero-opt" data-hero="led"><b>Option A · Oversized LED Neon</b><span>175 to 300 cm, priced from the list, 25% bundle discount.</span></button>
+                <button class="hero-opt" data-hero="3d"><b>Option B · 3D Illuminated Storefront</b><span>Fabricated 3D lettering. Custom quoted after artwork review.</span></button>
+              </div>
+            </div>
+
+            <div class="field" id="sizeField">
+              <span class="lbl">Sign size <span id="sizeAllow" style="text-transform:none;color:var(--muted);font-weight:500"></span></span>
+              <div class="seg" id="sizeSeg"></div>
+            </div>
+
+            <div class="field">
+              <span class="lbl">Design</span>
+              <div class="seg" id="modeSeg">
+                <button data-mode="text">Custom wording</button>
+                <button data-mode="logo">Upload logo / artwork</button>
+              </div>
+            </div>
+
+            <div class="field" id="textField">
+              <label for="signText">Wording</label>
+              <input type="text" id="signText" maxlength="40" placeholder="e.g. But First, Coffee">
+              <div class="chips" id="ideaChips" style="margin-top:8px"></div>
+            </div>
+
+            <div class="field hidden" id="logoField">
+              <span class="lbl">Logo / artwork</span>
+              <label class="upload"><input type="file" id="signFile" accept="image/*,.pdf,.ai,.svg"><span>⬆</span><span id="fileName">Click to upload your logo (JPG, PNG, SVG, PDF, AI)</span></label>
+            </div>
+
+            <div class="field" id="fontField">
+              <label for="signFont">Font</label>
+              <select id="signFont"></select>
+            </div>
+
+            <div class="field" id="colourField">
+              <span class="lbl">Neon colour: <span id="colourName" style="text-transform:none;color:var(--text)"></span></span>
+              <div class="swatches" id="swatches"></div>
+            </div>
+
+            <div class="field">
+              <label for="signPlacement">Placement</label>
+              <select id="signPlacement"></select>
+            </div>
+
+            <div class="field">
+              <span class="lbl">Use</span>
+              <div class="seg" id="useSeg">
+                <button data-use="Indoor">Indoor</button>
+                <button data-use="Outdoor">Outdoor <small>Quoted separately</small></button>
+              </div>
+            </div>
+
+            <div class="sign-nav">
+              <button class="btn btn-ghost" id="prevSign">← Previous sign</button>
+              <button class="btn btn-primary" id="nextSign">Next sign →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" data-go="2">← Change bundle</button>
+          <button class="btn btn-primary" data-go="4">Review my bundle →</button>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="card hidden" data-step="4">
+        <h2>Review your fitout bundle</h2>
+        <p class="sub" id="reviewSub"></p>
+        <div style="overflow-x:auto">
+          <table class="review-table">
+            <thead><tr><th>#</th><th>Sign</th><th>Design</th><th>Placement</th><th class="num">List price</th></tr></thead>
+            <tbody id="reviewBody"></tbody>
+          </table>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="chkArtwork"> I understand final artwork, sizes and colours are confirmed with me before manufacturing.</label>
+          <label><input type="checkbox" id="chkExtras"> Installation, delivery, outdoor rating and approvals are quoted separately if needed.</label>
+        </div>
+        <p class="form-error hidden" id="reviewError" role="alert"></p>
+        <div class="actions">
+          <button class="btn btn-ghost" data-go="3">← Edit signs</button>
+          <button class="btn btn-primary" id="submitBtn">Add bundle to cart</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="summary card" id="summary">
+      <div class="eyebrow">Your bundle</div>
+      <div class="tier-badge" id="sumTier" style="margin-top:6px">No bundle selected</div>
+      <div class="lines" id="sumLines"></div>
+      <div class="totals">
+        <div class="row"><span>List price</span><span id="sumSubtotal">$0.00</span></div>
+        <div class="row save"><span id="sumDiscLabel">Bulk discount</span><span id="sumDiscount">-$0.00</span></div>
+        <div class="row total"><span>Total</span><span id="sumTotal">$0.00</span></div>
+        <div class="quote-note hidden" id="sumQuote">+ 3D storefront hero sign: custom quote</div>
+        <div class="note">Prices in AUD. On the live site they show in the customer's currency.</div>
+      </div>
+      <div class="upsell hidden" id="upsell"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="mobile-bar">
+  <div><div class="mt" id="mbTier">Choose a bundle</div><div class="mp" id="mbTotal">$0.00</div></div>
+  <button class="btn btn-primary" id="mbNext">Continue →</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <h3 id="modalTitle">Bundle added to cart</h3>
+    <p class="note" id="modalText"></p>
+    <pre id="modalPre"></pre>
+    <div class="actions"><button class="btn btn-ghost" id="modalClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Data (in the live build all of this is managed from the app Admin) ----------------
+  const PRICE_LIST = { 40: 299, 60: 399, 80: 499, 100: 599, 125: 699, 150: 799, 175: 899, 200: 999, 250: 1199, 300: 1399 };
+  const SIZE_NAME = { 40: 'Small', 60: 'Medium', 80: 'Regular', 100: 'Large', 125: 'Extra Large', 150: 'Jumbo', 175: 'Super Jumbo', 200: 'Mega', 250: 'Giant', 300: 'Ultra Giant' };
+
+  // Each sign slot: role, allowed sizes (cm) and the default size from the pricing guide.
+  const TIERS = [
+    { key: 'bronze', name: 'Bronze', kind: 'Starter', c: 'var(--bronze)', pct: 5, slots: [
+      { role: 'Main logo', sizes: [60, 80], def: 60 },
+      { role: 'Feature sign', sizes: [40, 60], def: 40 } ] },
+    { key: 'silver', name: 'Silver', kind: 'Business', c: 'var(--silver)', pct: 10, slots: [
+      { role: 'Main logo', sizes: [80, 100], def: 80 },
+      { role: 'Feature wall', sizes: [60, 80], def: 60 },
+      { role: 'Promotional sign', sizes: [40, 60], def: 40 } ] },
+    { key: 'gold', name: 'Gold', kind: 'Professional', c: 'var(--gold)', pct: 15, slots: [
+      { role: 'Main logo', sizes: [100, 125], def: 100 },
+      { role: 'Feature wall', sizes: [80, 100], def: 80 },
+      { role: 'Photo / customer feature', sizes: [80, 100], def: 80 },
+      { role: 'Secondary brand / promo', sizes: [60, 80], def: 60 } ] },
+    { key: 'platinum', name: 'Platinum', kind: 'Premium fitout', c: 'var(--platinum)', pct: 20, slots: [
+      { role: 'Main logo', sizes: [125, 150], def: 125 },
+      { role: 'Main feature wall', sizes: [100, 125], def: 100 },
+      { role: 'Reception feature', sizes: [100, 125], def: 100 },
+      { role: 'Customer zone', sizes: [80, 100], def: 80 },
+      { role: 'Customer zone', sizes: [60, 80], def: 60 } ] },
+    { key: 'diamond', name: 'Diamond', kind: 'Ultimate commercial', c: 'var(--diamond)', pct: 25, slots: [
+      { role: 'Hero sign', sizes: [175, 200, 250, 300], def: 200, hero: true },
+      { role: 'Main logo', sizes: [100, 125, 150], def: 100 },
+      { role: 'Feature wall', sizes: [100, 125, 150], def: 100 },
+      { role: 'Customer zone', sizes: [80, 100], def: 80 },
+      { role: 'Customer zone', sizes: [60, 80], def: 80 },
+      { role: 'Promo / decor sign', sizes: [60, 80], def: 60 } ] }
+  ];
+
+  const BUSINESSES = [
+    ['☕', 'Cafés, coffee & bakeries', 'gold', '3 to 5 signs', ['Main logo behind counter', 'Feature / photo wall', 'Coffee or dessert slogan', 'Front window / entrance', 'Counter / order area'], ['But First, Coffee', 'Coffee & Chill', 'Espresso Yourself', 'Life Is Sweet', 'Freshly Baked']],
+    ['🍔', 'Restaurants & takeaways', 'gold', '3 to 6 signs', ['Main logo', 'Dining / photo feature', 'Bar or ordering counter', 'Signature food / drink feature', 'Entrance / window'], ['Good Food Good Mood', 'Eat Drink Repeat', 'Made With Love', "Let's Eat", 'Grab a Bite']],
+    ['🍸', 'Bars, pubs & breweries', 'platinum', '4 to 8 signs', ['Venue logo', 'Bar-back feature', 'Cocktail / taproom feature', 'Entrance', 'Lounge / photo wall'], ['Cheers', 'Cocktail Hour', 'Good Times Only', 'After Hours', 'Craft & Culture']],
+    ['🏋️', 'Gyms & fitness studios', 'gold', '4 to 7 signs', ['Reception logo', 'Main workout feature wall', 'Motivational slogan', 'Weights / cardio zone', 'Studio room'], ['Beast Mode', 'No Pain No Gain', 'Stronger Every Day', 'Just Breathe', 'Find Your Balance']],
+    ['🛍️', 'Retail & boutiques', 'silver', '3 to 6 signs', ['Main store logo', 'Shopfront / window', 'Checkout', 'Feature wall', 'New arrivals / promotion'], ['Good Things Inside', 'Stay Stylish', 'Shop Small', 'New Arrivals', 'Be Your Own Icon']],
+    ['✂️', 'Salons, barbers & nails', 'silver', '3 to 5 signs', ['Reception logo', 'Feature / photo wall', 'Mirror / styling station', 'Window / entrance'], ['Good Hair Day', 'Hello Gorgeous', 'Beauty Bar', 'Self Love Club', 'Stay Sharp']],
+    ['🏨', 'Hotels & accommodation', 'platinum', '4 to 7 signs', ['Reception / lobby logo', 'Lobby feature', 'Bar / restaurant / lounge', 'Guest common area', 'Pool / courtyard'], ['Stay Awhile', 'Check In & Chill', 'Welcome Home', 'Relax & Unwind']],
+    ['💼', 'Offices & coworking', 'silver', '2 to 5 signs', ['Reception company logo', 'Brand statement wall', 'Meeting room', 'Staff breakout / kitchen'], ['Work Hard Dream Big', 'Make It Happen', 'Think Big', 'Innovation Starts Here']],
+    ['🎨', 'Tattoo & creative studios', 'gold', '3 to 5 signs', ['Main studio logo', 'Reception / waiting area', 'Creative workspace', 'Window / entrance'], ['Stay True', 'Art Is Forever', 'Tattoo Studio']],
+    ['🎧', 'Nightclubs & live music', 'diamond', '5 to 10 signs', ['Venue logo / entrance', 'Bar', 'DJ booth / stage', 'Dancefloor', 'VIP lounge'], ["Let's Party", 'Good Vibes Only', 'Dance All Night', 'VIP']],
+    ['🚗', 'Automotive & car care', 'platinum', '3 to 6 signs', ['Business logo', 'Reception / customer lounge', 'Vehicle display / workshop', 'Detailing / wash bay', 'Service counter'], ['Drive Your Dreams', 'Built Not Bought', 'Driven By Passion', 'Wash & Shine', 'Clean Machines']],
+    ['🦷', 'Medical & wellness clinics', 'silver', '2 to 4 signs', ['Clinic logo at reception', 'Waiting-room brand feature', 'Consultation / wellness area'], ['Smile More', 'Your Health Matters', 'Feel Good, Live Well', 'Wellness Starts Here']],
+    ['🎮', 'Gaming & esports', 'platinum', '4 to 8 signs', ['Venue logo', 'Gaming station / team zone', 'Tournament area', 'Streaming background', 'Lounge / snack counter'], ['Game On', 'Level Up', 'Play to Win', 'Game Over']],
+    ['💍', 'Events & wedding venues', 'platinum', '4 to 8 signs', ['Welcome / logo sign', 'Photo backdrop', 'Bar / service area', 'Dancefloor / stage', 'Function-room entrance'], ['Better Together', "Let's Celebrate", 'Happily Ever After', 'Forever Starts Here']],
+    ['🏠', 'Real estate & display homes', 'gold', '2 to 5 signs', ['Agency / development logo', 'Reception / sales counter', 'Display-home feature', 'Consultation area'], ['Home Sweet Home', 'Find Your Place', 'Your Next Chapter']],
+    ['🎓', 'Schools & education', 'gold', '3 to 6 signs', ['Organisation logo', 'Student lounge', 'Library / learning area', 'Collaboration space'], ['Dream Big', 'Never Stop Learning', 'Knowledge Is Power']],
+    ['💐', 'Florists & gift shops', 'bronze', '2 to 4 signs', ['Main shop logo', 'Feature / photo wall', 'Window display', 'Seasonal / promo sign'], ['Let Love Bloom', 'Bloom Baby Bloom', 'Flowers Make People Happy']],
+    ['🏪', 'Convenience & service retail', 'silver', '2 to 5 signs', ['Store logo', 'Entrance / window', 'Food / drink or service counter', 'Promotional display'], ['Open', 'Open 24/7', 'Fresh Daily', 'Grab & Go']],
+    ['🏆', 'Sports & community clubs', 'gold', '3 to 7 signs', ['Club logo', 'Reception', 'Sports viewing / social area', 'Bar / member lounge', 'Photo wall'], ['Play Hard', 'One Team One Dream', 'Game Day', 'Champions Are Made Here']],
+    ['🏢', 'Commercial buildings', 'diamond', '3 to 7 signs', ['Building identification', 'Lobby logo', 'Entrance / façade', 'Shared gym / pool', 'Shared-space branding'], ['Welcome Home', 'Premium Living', 'Your New Beginning']]
+  ];
+
+  const COLOURS = [
+    ['Warm White', '#ffd9a0'], ['Cool White', '#eef4ff'], ['Pink', '#ff2fa0'], ['Red', '#ff2a2a'], ['Orange', '#ff8a1f'],
+    ['Yellow', '#ffe14a'], ['Green', '#2bff6a'], ['Ice Blue', '#4fd8ff'], ['Blue', '#2f6bff'], ['Purple', '#a24bff']
+  ];
+  const FONTS = [['Pacifico', 'Pacifico'], ['Dancing Script', 'Dancing Script'], ['Great Vibes', 'Great Vibes'], ['Bebas Neue', 'Bebas Neue'], ['Righteous', 'Righteous'], ['Comfortaa', 'Comfortaa']];
+  const GENERIC_PLACEMENTS = ['Main logo wall', 'Feature wall', 'Reception', 'Window / entrance', 'Counter', 'Photo wall', 'Other (tell us)'];
+  const GENERIC_IDEAS = ['Good Vibes Only', 'Welcome', 'Open', 'Your Logo Here'];
+
+  // ---- State ------------------------------------------------------------------------------
+  const state = { step: 1, biz: null, tier: null, signs: [], active: 0, hero: 'led' };
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const money = (n) => '$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tierByKey = (k) => TIERS.find((t) => t.key === k);
+  const listPrice = (cm) => PRICE_LIST[cm] || 0;
+  const defaultTotal = (t) => t.slots.reduce((s, x) => s + listPrice(x.def), 0);
+
+  function pricing() {
+    const t = tierByKey(state.tier);
+    if (!t) return { subtotal: 0, discount: 0, total: 0, quote: false };
+    let subtotal = 0;
+    let quote = false;
+    state.signs.forEach((s) => {
+      if (s.hero && state.hero === '3d') { quote = true; return; }
+      subtotal += listPrice(s.size);
+    });
+    const discount = Math.round(subtotal * t.pct) / 100;
+    return { subtotal, discount, total: Math.round((subtotal - discount) * 100) / 100, quote, pct: t.pct };
+  }
+
+  // ---- Step navigation --------------------------------------------------------------------
+  function go(step) {
+    if (step >= 3 && !state.tier) step = 2;
+    state.step = step;
+    $$('[data-step]').forEach((el) => el.classList.toggle('hidden', Number(el.dataset.step) !== step));
+    $$('[data-step-pill]').forEach((el) => {
+      const n = Number(el.dataset.stepPill);
+      el.classList.toggle('is-active', n === step);
+      el.classList.toggle('is-done', n < step);
+      el.disabled = n >= 3 && !state.tier;
+    });
+    if (step === 3) renderSigns();
+    if (step === 4) renderReview();
+    updateMobileBar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]');
+    if (g && !g.disabled) go(Number(g.dataset.go));
+    const p = e.target.closest('[data-step-pill]');
+    if (p && !p.disabled) go(Number(p.dataset.stepPill));
+  });
+
+  // ---- Step 1 -----------------------------------------------------------------------------
+  function renderBiz() {
+    $('#bizGrid').innerHTML = BUSINESSES.map((b, i) =>
+      '<button class="biz' + (state.biz === i ? ' is-selected' : '') + '" data-biz="' + i + '"><span class="ic">' + b[0] + '</span><span class="nm">' + b[1] + '</span></button>'
+    ).join('');
+    const b = BUSINESSES[state.biz];
+    $('#bizInfo').classList.toggle('is-visible', !!b);
+    if (!b) return;
+    $('#bizPlacements').innerHTML = b[4].map((x) => '<li>' + x + '</li>').join('');
+    $('#bizCount').innerHTML = 'Typical fitout: <b>' + b[3] + '</b> · Recommended: <span class="tag">' + tierByKey(b[2]).name + '</span>';
+    $('#bizIdeas').innerHTML = b[5].map((x) => '<span class="chip">' + x + '</span>').join('');
+  }
+  $('#bizGrid').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-biz]');
+    if (!el) return;
+    state.biz = Number(el.dataset.biz);
+    renderBiz();
+    renderTiers();
+  });
+
+  // ---- Step 2 -----------------------------------------------------------------------------
+  function renderTiers() {
+    const rec = state.biz !== null ? BUSINESSES[state.biz][2] : 'gold';
+    $('#tiers').innerHTML = TIERS.map((t) => {
+      const list = defaultTotal(t);
+      const total = list - Math.round(list * t.pct) / 100;
+      const sizes = t.slots.map((s) => s.def + 'cm').join(' · ');
+      return '<button class="tier' + (state.tier === t.key ? ' is-selected' : '') + (rec === t.key ? ' is-recommended' : '') + '" data-tier="' + t.key + '" style="--c:' + t.c + '">' +
+        '<span class="rec">' + (state.biz !== null ? '★ RECOMMENDED FOR YOU' : '★ MOST POPULAR') + '</span>' +
+        '<span class="off">' + t.pct + '% OFF</span>' +
+        '<span class="name">' + t.name.toUpperCase() + '</span><span class="kind">' + t.kind + '</span>' +
+        '<span class="count">' + t.slots.length + ' <small>signs</small></span>' +
+        '<span class="sizes">' + sizes + '</span>' +
+        '<span class="was">WAS ' + money(list) + '</span><span class="from">From</span><span class="price">' + money(total) + '</span>' +
+        '<span class="pick">' + (state.tier === t.key ? 'Selected ✓' : 'Choose ' + t.name) + '</span></button>';
+    }).join('');
+    $('#compareBody').innerHTML = TIERS.map((t) => {
+      const list = defaultTotal(t);
+      const save = Math.round(list * t.pct) / 100;
+      return '<tr class="' + (state.tier === t.key ? 'is-selected' : '') + '"><td><b style="color:' + t.c + '">' + t.name + '</b></td><td>' + t.slots.length + '</td><td>' + t.pct + '%</td><td>' + money(list) + '</td><td style="color:var(--green)">' + money(save) + '</td><td><b>' + money(list - save) + '</b></td></tr>';
+    }).join('');
+    $('#toSigns').disabled = !state.tier;
+  }
+  $('#tiers').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-tier]');
+    if (el) selectTier(el.dataset.tier);
+  });
+
+  function newSign(slot) {
+    const ideas = state.biz !== null ? BUSINESSES[state.biz][5] : GENERIC_IDEAS;
+    return { role: slot.role, sizes: slot.sizes, size: slot.def, hero: !!slot.hero, mode: 'text', text: '', idea: ideas[0], font: 'Pacifico', colour: 2, placement: '', use: 'Indoor', fileName: '', fileUrl: '' };
+  }
+
+  // Changing tier keeps what the customer already designed for the signs that still exist.
+  function selectTier(key) {
+    const t = tierByKey(key);
+    const old = state.signs;
+    state.tier = key;
+    state.signs = t.slots.map((slot, i) => {
+      const s = newSign(slot);
+      const prev = old[i];
+      if (prev) {
+        ['mode', 'text', 'font', 'colour', 'placement', 'use', 'fileName', 'fileUrl'].forEach((k) => { s[k] = prev[k]; });
+        if (slot.sizes.indexOf(prev.size) > -1) s.size = prev.size;
+      }
+      return s;
+    });
+    state.active = Math.min(state.active, state.signs.length - 1);
+    renderTiers();
+    renderSummary();
+    $$('[data-step-pill]').forEach((el) => { if (Number(el.dataset.stepPill) >= 3) el.disabled = false; });
+  }
+
+  // ---- Step 3 -----------------------------------------------------------------------------
+  function placements() {
+    return state.biz !== null ? BUSINESSES[state.biz][4].concat(['Other (tell us)']) : GENERIC_PLACEMENTS;
+  }
+  function ideas() {
+    return state.biz !== null ? BUSINESSES[state.biz][5] : GENERIC_IDEAS;
+  }
+  function isReady(s) {
+    if (s.hero && state.hero === '3d') return !!s.fileName || !!s.text;
+    return s.mode === 'logo' ? !!s.fileName : !!s.text.trim();
+  }
+
+  function renderSigns() {
+    const t = tierByKey(state.tier);
+    $('#signsTitle').textContent = 'Design your ' + t.slots.length + ' ' + t.name + ' signs';
+    $('#signTabs').innerHTML = state.signs.map((s, i) =>
+      '<button class="sign-tab' + (i === state.active ? ' is-active' : '') + (isReady(s) ? ' is-ready' : '') + (s.hero ? ' is-hero' : '') + '" data-sign="' + i + '">' +
+      '<span class="a"><span class="dot"></span>Sign ' + (i + 1) + (s.hero ? ' · HERO' : '') + '</span>' +
+      '<span class="b">' + s.role + ' · ' + (s.hero && state.hero === '3d' ? '3D' : s.size + 'cm') + '</span></button>'
+    ).join('');
+    renderEditor();
+  }
+  $('#signTabs').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-sign]');
+    if (!el) return;
+    state.active = Number(el.dataset.sign);
+    renderSigns();
+  });
+
+  function renderEditor() {
+    const s = state.signs[state.active];
+    const is3d = s.hero && state.hero === '3d';
+    $('#heroField').classList.toggle('hidden', !s.hero);
+    $$('[data-hero]').forEach((b) => b.classList.toggle('is-on', b.dataset.hero === state.hero));
+
+    $('#sizeField').classList.toggle('hidden', is3d);
+    $('#sizeAllow').textContent = '(allowance ' + s.sizes[0] + ' to ' + s.sizes[s.sizes.length - 1] + ' cm)';
+    $('#sizeSeg').innerHTML = s.sizes.map((cm) => {
+      const diff = listPrice(cm) - listPrice(s.sizes[0]);
+      return '<button data-size="' + cm + '" class="' + (cm === s.size ? 'is-on' : '') + '">' + cm + ' cm · ' + SIZE_NAME[cm] + '<small>' + (diff > 0 ? '+' + money(diff) + ' list' : money(listPrice(cm)) + ' list') + '</small></button>';
+    }).join('');
+
+    $$('#modeSeg [data-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === s.mode));
+    $('#textField').classList.toggle('hidden', s.mode !== 'text');
+    $('#logoField').classList.toggle('hidden', s.mode !== 'logo');
+    $('#signText').value = s.text;
+    $('#signText').placeholder = 'e.g. ' + (ideas()[state.active % ideas().length] || 'Your Text');
+    $('#ideaChips').innerHTML = ideas().map((x) => '<span class="chip" data-idea="' + x.replace(/"/g, '&quot;') + '">' + x + '</span>').join('');
+    $('#fileName').textContent = s.fileName || 'Click to upload your logo (JPG, PNG, SVG, PDF, AI)';
+
+    $('#fontField').classList.toggle('hidden', s.mode !== 'text' || is3d);
+    $('#colourField').classList.toggle('hidden', is3d);
+    $('#signFont').innerHTML = FONTS.map((f) => '<option value="' + f[0] + '"' + (f[0] === s.font ? ' selected' : '') + ' style="font-family:\'' + f[1] + '\'">' + f[0] + '</option>').join('');
+    $('#swatches').innerHTML = COLOURS.map((c, i) => '<button class="sw' + (i === s.colour ? ' is-on' : '') + '" data-colour="' + i + '" title="' + c[0] + '" aria-label="' + c[0] + '" style="--c:' + c[1] + '"></button>').join('');
+    $('#colourName').textContent = COLOURS[s.colour][0];
+
+    const pl = placements();
+    if (!s.placement) s.placement = pl[Math.min(state.active, pl.length - 1)];
+    $('#signPlacement').innerHTML = pl.map((x) => '<option' + (x === s.placement ? ' selected' : '') + '>' + x + '</option>').join('');
+    $$('#useSeg [data-use]').forEach((b) => b.classList.toggle('is-on', b.dataset.use === s.use));
+
+    $('#prevSign').disabled = state.active === 0;
+    $('#nextSign').textContent = state.active === state.signs.length - 1 ? 'Review my bundle →' : 'Next sign →';
+    renderPreview();
+  }
+
+  function renderPreview() {
+    const s = state.signs[state.active];
+    const is3d = s.hero && state.hero === '3d';
+    const col = COLOURS[s.colour][1];
+    const txt = $('#previewText');
+    const img = $('#previewImg');
+    $('#preview3d').classList.toggle('hidden', !is3d);
+    $('#preview3d').textContent = (s.text || 'YOUR BRAND').toUpperCase();
+    const showLogo = !is3d && s.mode === 'logo' && s.fileUrl;
+    img.classList.toggle('hidden', !showLogo);
+    if (showLogo) { img.src = s.fileUrl; img.style.setProperty('--glow', col); }
+    txt.classList.toggle('hidden', is3d || showLogo);
+    const label = s.mode === 'logo' && !s.fileUrl ? 'Your Logo' : (s.text || ideas()[state.active % ideas().length] || 'Your Text');
+    txt.textContent = label;
+    txt.style.fontFamily = "'" + s.font + "', cursive";
+    const base = 22 + Math.min(40, (s.size - 40) / 6);
+    txt.style.fontSize = Math.max(18, base - Math.max(0, label.length - 12) * 0.9) + 'px';
+    txt.style.color = '#fff';
+    txt.style.textShadow = '0 0 4px #fff, 0 0 10px ' + col + ', 0 0 22px ' + col + ', 0 0 42px ' + col + ', 0 0 80px ' + col;
+    $('#previewSize').textContent = is3d ? '3D storefront · custom size' : s.size + ' cm wide';
+    $('#previewPlacement').textContent = s.placement || 'Placement';
+  }
+
+  $('#signForm').addEventListener('click', (e) => {
+    const s = state.signs[state.active];
+    const t = e.target.closest('[data-size],[data-mode],[data-colour],[data-use],[data-hero],[data-idea]');
+    if (!t) return;
+    if (t.dataset.size) s.size = Number(t.dataset.size);
+    if (t.dataset.mode) s.mode = t.dataset.mode;
+    if (t.dataset.colour) s.colour = Number(t.dataset.colour);
+    if (t.dataset.use) s.use = t.dataset.use;
+    if (t.dataset.hero) state.hero = t.dataset.hero;
+    if (t.dataset.idea) { s.text = t.dataset.idea; s.mode = 'text'; }
+    renderSigns();
+    renderSummary();
+  });
+  $('#signText').addEventListener('input', (e) => {
+    state.signs[state.active].text = e.target.value;
+    renderPreview();
+    renderSummary();
+    $$('.sign-tab')[state.active].classList.toggle('is-ready', isReady(state.signs[state.active]));
+  });
+  $('#signFont').addEventListener('change', (e) => { state.signs[state.active].font = e.target.value; renderPreview(); renderSummary(); });
+  $('#signPlacement').addEventListener('change', (e) => { state.signs[state.active].placement = e.target.value; renderPreview(); renderSummary(); });
+  $('#signFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const s = state.signs[state.active];
+    s.fileName = f.name;
+    if (s.fileUrl && s.fileUrl.startsWith('blob:')) URL.revokeObjectURL(s.fileUrl);
+    s.fileUrl = /^image\//.test(f.type) ? URL.createObjectURL(f) : '';
+    renderSigns();
+    renderSummary();
+  });
+  $('#prevSign').addEventListener('click', () => { if (state.active > 0) { state.active--; renderSigns(); } });
+  $('#nextSign').addEventListener('click', () => {
+    if (state.active < state.signs.length - 1) { state.active++; renderSigns(); } else go(4);
+  });
+
+  // ---- Step 4 -----------------------------------------------------------------------------
+  function designText(s) {
+    if (s.hero && state.hero === '3d') return '3D storefront: ' + (s.text || s.fileName || 'artwork to follow');
+    if (s.mode === 'logo') return 'Logo: ' + (s.fileName || '<i style="color:#ff7a7a">not uploaded yet</i>');
+    return s.text ? '"' + s.text + '" · ' + s.font + ' · <span class="swatch-mini" style="background:' + COLOURS[s.colour][1] + '"></span>' + COLOURS[s.colour][0] : '<i style="color:#ff7a7a">wording not added yet</i>';
+  }
+  function renderReview() {
+    const t = tierByKey(state.tier);
+    const p = pricing();
+    $('#reviewSub').innerHTML = '<b style="color:' + t.c + '">' + t.name + ' bundle</b> · ' + t.slots.length + ' signs · ' + t.pct + '% bulk discount' + (state.biz !== null ? ' · ' + BUSINESSES[state.biz][1] : '');
+    $('#reviewBody').innerHTML = state.signs.map((s, i) => {
+      const is3d = s.hero && state.hero === '3d';
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + s.role + '</b><br><span class="note">' + (is3d ? '3D illuminated storefront' : s.size + ' cm ' + SIZE_NAME[s.size] + ' LED neon') + ' · ' + s.use + '</span></td><td>' + designText(s) + '</td><td>' + s.placement + '</td><td class="num">' + (is3d ? 'Quote' : money(listPrice(s.size))) + '</td></tr>';
+    }).join('') +
+      '<tr><td></td><td colspan="3" style="text-align:right;color:var(--muted)">List price</td><td class="num">' + money(p.subtotal) + '</td></tr>' +
+      '<tr><td></td><td colspan="3" style="text-align:right;color:var(--green)">' + t.name + ' discount (' + t.pct + '%)</td><td class="num" style="color:var(--green)">-' + money(p.discount) + '</td></tr>' +
+      '<tr><td></td><td colspan="3" style="text-align:right;font-weight:800">Package total' + (p.quote ? ' (+ 3D hero quote)' : '') + '</td><td class="num" style="font-weight:800">' + money(p.total) + '</td></tr>';
+    $('#submitBtn').textContent = p.quote ? 'Submit for custom quote' : 'Add bundle to cart · ' + money(p.total);
+  }
+
+  $('#submitBtn').addEventListener('click', () => {
+    const err = $('#reviewError');
+    const missing = state.signs.findIndex((s) => !isReady(s));
+    if (missing > -1) {
+      err.textContent = 'Sign ' + (missing + 1) + ' (' + state.signs[missing].role + ') still needs wording or a logo. Click "Edit signs" to finish it.';
+      err.classList.remove('hidden');
+      return;
+    }
+    if (!$('#chkArtwork').checked || !$('#chkExtras').checked) {
+      err.textContent = 'Please tick both confirmation boxes.';
+      err.classList.remove('hidden');
+      return;
+    }
+    err.classList.add('hidden');
+    const t = tierByKey(state.tier);
+    const p = pricing();
+    const props = { 'Bundle': t.name + ' (' + t.slots.length + ' signs, ' + t.pct + '% off)', 'Business type': state.biz !== null ? BUSINESSES[state.biz][1] : 'Not specified' };
+    state.signs.forEach((s, i) => {
+      const is3d = s.hero && state.hero === '3d';
+      props['Sign ' + (i + 1)] = s.role + ' · ' + (is3d ? '3D storefront (quote)' : s.size + 'cm') + ' · ' +
+        (s.mode === 'logo' || is3d ? 'Logo: ' + (s.fileName || '-') : '"' + s.text + '", ' + s.font + ', ' + COLOURS[s.colour][0]) + ' · ' + s.placement + ' · ' + s.use;
+    });
+    props['List price'] = money(p.subtotal);
+    props['Bulk discount'] = '-' + money(p.discount);
+    props['Package total'] = money(p.total) + (p.quote ? ' + 3D hero (quote)' : '');
+    $('#modalTitle').textContent = p.quote ? 'Quote request submitted' : 'Bundle added to cart';
+    $('#modalText').textContent = p.quote
+      ? 'Live site: the bundle is saved as a quote request in the app Admin and the team is emailed. The customer gets a confirmation.'
+      : 'Live site: ONE cart item "Neon Fitout Bundle · ' + t.name + '" at ' + money(p.total) + ', carrying these details (visible in the cart, order and Production Orders):';
+    $('#modalPre').textContent = Object.keys(props).map((k) => k + ': ' + props[k]).join('\n');
+    $('#modal').classList.add('is-open');
+  });
+  $('#modalClose').addEventListener('click', () => $('#modal').classList.remove('is-open'));
+  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.remove('is-open'); });
+
+  // ---- Summary + upsell -------------------------------------------------------------------
+  function renderSummary() {
+    const t = tierByKey(state.tier);
+    const p = pricing();
+    $('#summary').style.setProperty('--c', t ? t.c : 'var(--muted)');
+    $('#sumTier').innerHTML = t ? '◆ ' + t.name.toUpperCase() + ' · ' + t.slots.length + ' signs' : 'No bundle selected';
+    $('#sumLines').innerHTML = state.signs.map((s, i) => {
+      const is3d = s.hero && state.hero === '3d';
+      return '<div class="line"><span>' + (i + 1) + '. ' + s.role + ' <b>' + (is3d ? '3D' : s.size + 'cm') + '</b></span><span>' + (is3d ? 'Quote' : money(listPrice(s.size))) + '</span></div>';
+    }).join('');
+    $('#sumSubtotal').textContent = money(p.subtotal);
+    $('#sumDiscLabel').textContent = t ? 'Bulk discount (' + t.pct + '%)' : 'Bulk discount';
+    $('#sumDiscount').textContent = '-' + money(p.discount);
+    $('#sumTotal').textContent = money(p.total);
+    $('#sumQuote').classList.toggle('hidden', !p.quote);
+
+    const idx = t ? TIERS.indexOf(t) : -1;
+    const next = idx > -1 && idx < TIERS.length - 1 ? TIERS[idx + 1] : null;
+    const up = $('#upsell');
+    up.classList.toggle('hidden', !next);
+    if (next) {
+      const nl = defaultTotal(next);
+      const perSignNow = p.total / Math.max(1, state.signs.length);
+      const perSignNext = (nl - Math.round(nl * next.pct) / 100) / next.slots.length;
+      up.innerHTML = '<b>Upgrade to ' + next.name + '</b>: get ' + next.slots.length + ' signs (+' + (next.slots.length - t.slots.length) + ') and <b>' + next.pct + '% off</b> instead of ' + t.pct + '%. ' +
+        (perSignNext < perSignNow ? 'Lower price per sign: ' + money(perSignNext) + ' vs ' + money(perSignNow) + '.' : 'Bigger signs and a bigger saving.') +
+        '<br><button class="btn btn-gold" data-upgrade="' + next.key + '">Upgrade to ' + next.name + ' →</button>';
+    }
+    updateMobileBar();
+  }
+  $('#upsell').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-upgrade]');
+    if (!b) return;
+    selectTier(b.dataset.upgrade);
+    if (state.step === 3) renderSigns();
+    if (state.step === 4) renderReview();
+  });
+
+  function updateMobileBar() {
+    const t = tierByKey(state.tier);
+    $('#mbTier').textContent = t ? t.name + ' · ' + t.slots.length + ' signs · ' + t.pct + '% off' : 'Choose a bundle';
+    $('#mbTotal').textContent = money(pricing().total);
+    $('#mbNext').textContent = state.step < 4 ? 'Continue →' : 'Review';
+  }
+  $('#mbNext').addEventListener('click', () => go(Math.min(4, state.step + 1)));
+
+  // ---- Init -------------------------------------------------------------------------------
+  renderBiz();
+  renderTiers();
+  renderSummary();
+  go(1);
+})();
+</script>
+</body>
+</html>

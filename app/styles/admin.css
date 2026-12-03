@@ -729,3 +729,44 @@ s-page td img {
     background: #d72c35 !important;
     color: #ffffff !important;
 }
+
+/* ---------- Fitout Bundle Configurator (Bulk & Bundle Deals) ---------- */
+.moz-fitout-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.moz-fitout-nav__links { display: flex; flex-wrap: wrap; gap: 6px; }
+.moz-fitout-nav__links a { padding: 5px 11px; border: 1px solid var(--moz-border); border-radius: 999px; background: var(--moz-surface); color: var(--moz-text); font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.moz-fitout-nav__links a:hover { border-color: var(--moz-border-strong); }
+.moz-fitout-nav__links a.is-active { color: #ffffff; border-color: transparent; background: linear-gradient(135deg, var(--moz-accent), var(--moz-accent-2)); }
+.moz-fitout-save { position: sticky; top: 0; z-index: 5; margin-bottom: 14px; padding: 10px 14px; border: 1px solid var(--moz-border); border-radius: 12px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); }
+.moz-fitout-save__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.moz-fitout-save__note { font-size: 12.5px; color: var(--moz-text-subdued); }
+.moz-fitout-errors { margin: 10px 0 0; padding: 10px 10px 10px 28px; border: 1px solid #f1b8b8; border-radius: 8px; background: #fff4f4; color: #8e1f0b; font-size: 12.5px; }
+.moz-fitout-card { margin-bottom: 14px; border: 1px solid var(--moz-border); border-left: 5px solid var(--tier, var(--moz-accent)); border-radius: 12px; background: var(--moz-surface); }
+.moz-fitout-card.is-off { opacity: 0.6; }
+.moz-fitout-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.moz-fitout-card__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.moz-fitout-card__meta { font-size: 12.5px; font-weight: 500; color: var(--moz-text-subdued); }
+.moz-fitout-card__body { display: grid; gap: 12px; padding: 4px 14px 14px; border-top: 1px solid var(--moz-border); }
+.moz-fitout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: start; margin-top: 10px; }
+.moz-fitout-grid label { max-width: none !important; }
+.moz-fitout-check { display: inline-flex !important; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; }
+.moz-fitout-chips { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.moz-fitout-chip { padding: 4px 9px; border: 1px solid var(--moz-border-strong); border-radius: 999px; background: var(--moz-surface); color: var(--moz-text); font: inherit; font-size: 12px; cursor: pointer; }
+.moz-fitout-chip.is-on { color: #ffffff; border-color: #303030; background: #303030; }
+.moz-fitout-table td { vertical-align: top !important; }
+.moz-fitout-table input:not([type="checkbox"]):not([type="color"]), .moz-fitout-table select { width: 100%; }
+.moz-fitout-actions { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.moz-fitout-iconbtn { min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid var(--moz-border-strong); border-radius: 8px; background: var(--moz-surface); color: var(--moz-text); font: inherit; font-size: 12px; cursor: pointer; }
+.moz-fitout-iconbtn:hover { background: var(--moz-surface-subdued); }
+.moz-fitout-iconbtn--danger { color: #b42318; border-color: #f1b8b8; }
+.moz-fitout-iconbtn:disabled { opacity: 0.4; cursor: default; }
+.moz-fitout-price { font-size: 12.5px; color: var(--moz-text-subdued); }
+.moz-fitout-price b { color: var(--moz-text); }
+.moz-fitout-status { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #eef2ff; color: #3538cd; }
+.moz-fitout-status--NEW { background: #fff1e6; color: #b54708; }
+.moz-fitout-status--ORDERED { background: #ecfdf3; color: #027a48; }
+.moz-fitout-status--CLOSED { background: #f2f4f7; color: #475467; }
+.moz-fitout-props { display: grid; grid-template-columns: minmax(140px, 30%) 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 12.5px; }
+.moz-fitout-props dt { color: var(--moz-text-subdued); }
+.moz-fitout-props dd { margin: 0; word-break: break-word; }
+button.moz-period__btn { border: 0; background: none; font: inherit; font-size: 12px; cursor: pointer; }
+button.moz-period__btn.is-active { background: linear-gradient(135deg, #e0179f, #7a00ff); }

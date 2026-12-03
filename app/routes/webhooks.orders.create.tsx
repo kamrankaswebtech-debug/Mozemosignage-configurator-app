@@ -171,6 +171,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         console.error("Failed to process installation booking:", err);
     }
 
+    // Fitout Bundle quote paid (its draft order became this order): mark the quote request "ORDERED".
+    try {
+        const quoteIds = new Set<string>();
+        ((payload as any)?.line_items || []).forEach((item: any) => {
+            (Array.isArray(item?.properties) ? item.properties : []).forEach((p: any) => {
+                if (p?.name === "_fitout_quote_id" && p.value) quoteIds.add(String(p.value));
+            });
+        });
+        if (quoteIds.size) {
+            await db.fitoutQuote.updateMany({
+                where: { shop, id: { in: Array.from(quoteIds) } },
+                data: { status: "ORDERED" },
+            });
+        }
+    } catch (err) {
+        console.error("Failed to update fitout quote status:", err);
+    }
+
     try {
         const order: any = payload;
         const lineItems: any[] = Array.isArray(order.line_items) ? order.line_items : [];
