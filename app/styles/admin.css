@@ -782,3 +782,5 @@ button.moz-period__btn.is-active { background: linear-gradient(135deg, #e0179f, 
 .moz-fitout-design__noimg { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 6px; background: var(--moz-surface-subdued); font-size: 11px; color: var(--moz-text-subdued); }
 .moz-fitout-design__title { width: 100%; overflow: hidden; font-size: 11px; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
 .moz-fitout-design button { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; padding: 0; border: 1px solid #f1b8b8; border-radius: 50%; background: #fff; color: #b42318; font-size: 13px; line-height: 1; cursor: pointer; }
+.moz-fitout-iconselect { display: flex; align-items: center; gap: 8px; }
+.moz-fitout-iconselect select { flex: 1 1 auto; min-width: 0; }

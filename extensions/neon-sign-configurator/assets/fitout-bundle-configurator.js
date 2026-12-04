@@ -55,7 +55,17 @@
         star: { label: "Star / feature", svg: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>' },
         sparkle: { label: "Sparkle / other", svg: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15v4M17 17h4"/>' },
         tag: { label: "Promotion / tag", svg: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>' },
-}
+        crown: { label: "Crown / premium", svg: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/>' },
+        bolt: { label: "Lightning / fast", svg: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>' },
+        diamond: { label: "Diamond", svg: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="M9 3 7.5 9 12 21l4.5-12L15 3"/>' },
+        shield: { label: "Quality / warranty", svg: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>' },
+        headset: { label: "Support", svg: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-2.5"/>' },
+        pen: { label: "Custom design / edit", svg: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="m14.5 5.5 3 3"/>' },
+        layers: { label: "Materials / layers", svg: '<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 12.5 10 5 10-5"/><path d="m2 17 10 5 10-5"/>' },
+        tools: { label: "Tools / custom work", svg: '<path d="M14 7a4 4 0 0 1 5.4-3.7L17 5.7l1.3 1.3 2.4-2.4A4 4 0 0 1 15.3 10L7 18.3a1.8 1.8 0 0 1-2.5-2.5z"/>' },
+        laptop: { label: "Office / laptop", svg: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
+        plus: { label: "More / plus", svg: '<path d="M12 5v14M5 12h14"/>' },
+};
     var EMOJI_TO_ICON = {
         "☕": "coffee", "🍔": "restaurant", "🍸": "bar", "🏋️": "gym", "🏋": "gym", "🛍️": "retail", "🛍": "retail", "✂️": "salon", "✂": "salon",
         "🏨": "hotel", "💼": "office", "🎨": "creative", "🎧": "music", "🚗": "car", "🧽": "carwash", "🦷": "medical", "🎮": "gaming",
@@ -319,20 +329,14 @@
         return ids;
     }
 
-    // ---- Configurator ------------------------------------------------------------------------
-    function init(root, rawCfg) {
+    // ---- Shared data (builder + landing) ---------------------------------------------------
+    function normalizeData(rawCfg) {
         var S = rawCfg.settings || {};
-        // The block's @font-face rules (Admin font files) must survive the markup being replaced.
-        root.querySelectorAll('style').forEach(function (el) { document.head.appendChild(el); });
-        var productId = root.getAttribute('data-product-id') || '';
-        var storeKey = 'mzfb:' + productId;
-
         var sizes = (rawCfg.sizes || []).filter(function (s) { return s && s.cm > 0 && s.price > 0; });
         var sizeMap = {};
         sizes.forEach(function (s) { sizeMap[s.cm] = s; });
         var listPrice = function (cm) { return sizeMap[cm] ? Number(sizeMap[cm].price) || 0 : 0; };
         var sizeName = function (cm) { return sizeMap[cm] && sizeMap[cm].label ? sizeMap[cm].label : ''; };
-
         var tiers = (rawCfg.tiers || []).filter(function (t) { return t && t.enabled !== false; }).map(function (t) {
             var slots = (t.slots || []).map(function (s) {
                 var allowed = (s.sizes || []).filter(function (cm) { return listPrice(cm) > 0; });
@@ -341,6 +345,62 @@
             return Object.assign({}, t, { slots: slots, discount: Number(t.discount) || 0 });
         }).filter(function (t) { return t.slots.length; });
         var businesses = (rawCfg.businesses || []).filter(function (b) { return b && b.enabled !== false; });
+        return { S: S, sizes: sizes, sizeMap: sizeMap, listPrice: listPrice, sizeName: sizeName, tiers: tiers, businesses: businesses };
+    }
+    function tierTotals(t, listPrice) {
+        var list = t.slots.reduce(function (sum, s) { return sum + listPrice(s.def); }, 0);
+        var save = Math.round(list * t.discount) / 100;
+        return { list: list, save: save, total: round2(list - save) };
+    }
+    // Effect level 0..4: the later (bigger) the tier, the stronger the glow and animation.
+    function tierLevel(i, n) { return n <= 1 ? 3 : Math.round((i / (n - 1)) * 4); }
+    // "100cm, 80cm (x2), 60cm" from the default size of each sign.
+    function sizesSummary(t) {
+        var order = [];
+        var count = {};
+        t.slots.forEach(function (s) { if (!count[s.def]) { count[s.def] = 0; order.push(s.def); } count[s.def]++; });
+        return order.map(function (cm) { return cm + 'cm' + (count[cm] > 1 ? ' (x' + count[cm] + ')' : ''); }).join(', ');
+    }
+    var TIER_ICON_DEFAULT = { bronze: 'coffee', silver: 'gym', gold: 'crown', platinum: 'bolt', diamond: 'diamond' };
+    function tierIconKey(t) { return FITOUT_ICONS[t.icon] ? t.icon : (TIER_ICON_DEFAULT[t.key] || 'star'); }
+    var CHEVRONS = '<svg viewBox="0 0 36 14" width="36" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 5 5-5 5M14 2l5 5-5 5M26 2l5 5-5 5"/></svg>';
+    // One tier card (builder: button, landing: link). opts: level, tag, href, selected, recommended, cta.
+    function tierCardHtml(t, totals, opts) {
+        var isLink = opts.tag === 'a';
+        var feats = Array.isArray(t.features) ? t.features : [];
+        return (isLink ? '<a href="' + esc(opts.href) + '"' : '<button type="button"') +
+            ' class="mzfb-tier mzfb-tier--l' + opts.level + (opts.selected ? ' is-selected' : '') + (opts.recommended ? ' is-recommended' : '') + '" data-tier="' + esc(t.key) + '" style="--c:' + esc(t.colour || '#ff1f9d') + '">' +
+            '<span class="mzfb-tier__fx" aria-hidden="true"></span>' +
+            (t.badge ? '<span class="mzfb-tier__badge">' + svgIcon(FITOUT_ICONS.crown.svg, 13, 2) + esc(t.badge) + '</span>' : '') +
+            (opts.recommended ? '<span class="mzfb-tier__rec">' + uiIcon('star', 11, 2.2) + 'Recommended for you</span>' : '') +
+            '<span class="mzfb-tier__top"><span class="mzfb-tier__titles"><span class="mzfb-tier__name">' + esc(String(t.name).toUpperCase()) + '</span>' +
+            (t.kind ? '<span class="mzfb-tier__kind">' + esc(t.kind) + '</span>' : '') + '</span>' +
+            (t.discount > 0 ? '<span class="mzfb-tier__off">' + t.discount + '% OFF</span>' : '') + '</span>' +
+            '<span class="mzfb-tier__mid"><span class="mzfb-tier__count">' + t.slots.length + ' <small>' + (t.slots.length === 1 ? 'sign' : 'signs') + '</small></span>' +
+            '<span class="mzfb-tier__icon">' + svgIcon(FITOUT_ICONS[tierIconKey(t)].svg, 44, 1.5) + '</span></span>' +
+            (feats.length
+                ? '<span class="mzfb-tier__feats">' + feats.map(function (f) { return '<span class="mzfb-tier__feat">' + uiIcon('check', 13, 2.8) + '<span>' + esc(f) + '</span></span>'; }).join('') + '</span>'
+                : (t.description ? '<span class="mzfb-tier__desc">' + esc(t.description) + '</span>' : '')) +
+            '<span class="mzfb-tier__sizes"><b>Recommended sizes:</b> ' + esc(sizesSummary(t)) + '</span>' +
+            '<span class="mzfb-tier__prices">' + (totals.save > 0 ? '<span class="mzfb-tier__was">WAS ' + money(totals.list) + '</span>' : '') +
+            '<span class="mzfb-tier__from">From</span><span class="mzfb-tier__price">' + money(totals.total) + '</span></span>' +
+            '<span class="mzfb-tier__pick">' + opts.cta + '</span>' +
+            (isLink ? '</a>' : '</button>');
+    }
+
+    // ---- Configurator (builder) ---------------------------------------------------------------
+    function init(root, rawCfg) {
+        var S = rawCfg.settings || {};
+        // The block's @font-face rules (Admin font files) must survive the markup being replaced.
+        root.querySelectorAll('style').forEach(function (el) { document.head.appendChild(el); });
+        var productId = root.getAttribute('data-product-id') || '';
+        var storeKey = 'mzfb:' + productId;
+
+        var D = normalizeData(rawCfg);
+        var listPrice = D.listPrice;
+        var sizeName = D.sizeName;
+        var tiers = D.tiers;
+        var businesses = D.businesses;
         var extrasAll = (rawCfg.extras || []).filter(function (x) { return x && x.enabled !== false; });
         var signExtras = extrasAll.filter(function (x) { return x.scope === 'sign'; });
         var orderExtras = extrasAll.filter(function (x) { return x.scope === 'order'; });
@@ -365,14 +425,15 @@
         if (!anyDesigns) modes = modes.filter(function (m) { return m !== 'design'; });
         if (!modes.length) modes = ['text'];
 
+        // Step 1 = bundle tier AND business type on the same page, then design, then review.
         var showBizStep = S.showBusinessStep !== false && businesses.length > 0;
-        var steps = (showBizStep ? ['biz'] : []).concat(['tier', 'signs', 'review']);
+        var steps = ['select', 'signs', 'review'];
         var STEP_INFO = {
-            biz: ['Business', 'Your premises'],
-            tier: ['Bundle', tiers.length ? tiers[0].name + ' to ' + tiers[tiers.length - 1].name : 'Choose a bundle'],
+            select: [showBizStep ? 'Bundle & business' : 'Bundle', tiers.length ? tiers[0].name + ' to ' + tiers[tiers.length - 1].name : 'Choose a bundle'],
             signs: ['Design signs', 'Size, design, colour'],
             review: ['Review', 'Cart or quote']
         };
+        var landingCfg = rawCfg.landing || {};
 
         var st = { step: steps[0], biz: null, tier: null, signs: [], active: 0, orderExtras: {}, designTab: 0, quoteOpen: false, busy: false, done: null, confirms: {} };
         orderExtras.forEach(function (x) { if (x.preselected) st.orderExtras[x.id] = true; });
@@ -397,24 +458,24 @@
             }).join('') +
             '</nav>' +
             '<div class="mzfb-layout"><div class="mzfb-main">' +
-            // Business
-            '<section class="mzfb-card" data-step="biz"><h2>What type of business is the fitout for?</h2>' +
-            '<p class="mzfb-sub">We\'ll recommend a bundle, sign placements and design ideas for your premises.</p>' +
-            '<div class="mzfb-biz-grid" data-biz-grid></div><div class="mzfb-biz-info mzfb-hidden" data-biz-info></div>' +
-            '<div class="mzfb-actions"><button type="button" class="mzfb-btn mzfb-btn--ghost" data-go="tier">Skip, choose a bundle</button>' +
-            '<button type="button" class="mzfb-btn mzfb-btn--primary" data-go="tier">Continue to bundles →</button></div></section>' +
-            // Tiers
-            '<section class="mzfb-card" data-step="tier"><h2>Choose your bundle</h2>' +
-            '<p class="mzfb-sub">More signs, bigger sizes, bigger discount. Every sign is fully customisable in the next step.</p>' +
+            // Step 1: tier + business
+            '<section class="mzfb-card mzfb-select" data-step="select">' +
+            '<h2 class="mzfb-sec"><span class="mzfb-chev">' + CHEVRONS + '</span><span>' + esc(landingCfg.tiersTitle || 'Choose your neon fitout bundle') + '</span><span class="mzfb-chev is-rev">' + CHEVRONS + '</span></h2>' +
+            '<p class="mzfb-sub mzfb-center">More signs, bigger sizes, bigger discount. Every sign is fully customisable in the next step.</p>' +
             '<div class="mzfb-tiers" data-tiers></div>' +
-            '<div class="mzfb-compare"><table class="mzfb-table"><thead><tr><th>Bundle</th><th>Signs</th><th>Discount</th><th class="num">List price</th><th class="num">You save</th><th class="num">Package from</th></tr></thead><tbody data-compare></tbody></table></div>' +
-            '<div class="mzfb-actions">' + (showBizStep ? '<button type="button" class="mzfb-btn mzfb-btn--ghost" data-go="biz">← Back</button>' : '<span></span>') +
+            '<details class="mzfb-compare"><summary>Compare bundles</summary><div class="mzfb-compare__wrap"><table class="mzfb-table"><thead><tr><th>Bundle</th><th>Signs</th><th>Discount</th><th class="num">List price</th><th class="num">You save</th><th class="num">Package from</th></tr></thead><tbody data-compare></tbody></table></div></details>' +
+            (showBizStep
+                ? '<div class="mzfb-biz-block" data-biz-block><h3 class="mzfb-sec2">What type of business is it for? <small>(optional)</small></h3>' +
+                  '<p class="mzfb-sub">We\'ll suggest sign placements, wording ideas and ready-made designs for your premises.</p>' +
+                  '<div class="mzfb-biz-grid" data-biz-grid></div><div class="mzfb-biz-info mzfb-hidden" data-biz-info></div></div>'
+                : '') +
+            '<div class="mzfb-actions mzfb-actions--select"><span class="mzfb-select-note" data-select-note></span>' +
             '<button type="button" class="mzfb-btn mzfb-btn--primary" data-go="signs" data-to-signs disabled>Design my signs →</button></div></section>' +
             // Signs
             '<section class="mzfb-card" data-step="signs"><h2 data-signs-title>Design your signs</h2>' +
             '<p class="mzfb-sub">Choose each sign\'s size within your bundle allowance, then pick a ready-made design, add your wording or upload your logo.</p>' +
             '<div class="mzfb-tabs" data-tabs></div><div class="mzfb-editor" data-editor></div>' +
-            '<div class="mzfb-actions"><button type="button" class="mzfb-btn mzfb-btn--ghost" data-go="tier">← Change bundle</button>' +
+            '<div class="mzfb-actions"><button type="button" class="mzfb-btn mzfb-btn--ghost" data-go="select">← Change bundle</button>' +
             '<button type="button" class="mzfb-btn mzfb-btn--primary" data-go="review">Review my bundle →</button></div></section>' +
             // Review
             '<section class="mzfb-card" data-step="review"><div data-review></div></section>' +
@@ -444,11 +505,7 @@
             var b = bizObj();
             return b && b.ideas && b.ideas.length ? b.ideas : (S.genericIdeas || []);
         }
-        function defaultTotals(t) {
-            var list = t.slots.reduce(function (sum, s) { return sum + listPrice(s.def); }, 0);
-            var save = Math.round(list * t.discount) / 100;
-            return { list: list, save: save, total: round2(list - save) };
-        }
+        function defaultTotals(t) { return tierTotals(t, listPrice); }
         function fontName(v) { var f = fonts.find(function (x) { return x.v === v; }); return f ? f.n : familyOf(v); }
         function colourOf(s) { return s.colour >= 0 && colours[s.colour] ? colours[s.colour] : null; }
         function extraLabel(x) {
@@ -499,7 +556,8 @@
                 var prev = old[i];
                 if (prev) {
                     ['mode', 'design', 'text', 'font', 'colour', 'placement', 'placementOther', 'extras', 'notes', 'file', 'heroType'].forEach(function (k) { if (prev[k] !== undefined) s[k] = prev[k]; });
-                    if (s.sizes.indexOf(prev.size) > -1) s.size = prev.size;
+                    var picked = prev.def === undefined || prev.size !== prev.def;
+                    if (picked && s.sizes.indexOf(prev.size) > -1) s.size = prev.size;
                     if (!s.hero) s.heroType = 'led';
                     if (modes.indexOf(s.mode) < 0) s.mode = modes[0];
                     if (fonts.every(function (f) { return f.v !== s.font; })) s.font = fonts[0].v;
@@ -608,8 +666,7 @@
                 selectTier(d.tier, Array.isArray(d.signs) ? d.signs : []);
                 st.signs.forEach(function (s) { uid = Math.max(uid, s.uid || 0); });
                 st.orderExtras = d.orderExtras && typeof d.orderExtras === 'object' ? d.orderExtras : st.orderExtras;
-                st.step = steps.indexOf(d.step) > -1 ? d.step : 'signs';
-                if (st.step === 'review' && !st.tier) st.step = 'tier';
+                st.step = steps.indexOf(d.step) > -1 ? d.step : (d.step === 'biz' || d.step === 'tier' ? 'select' : 'signs');
                 return true;
             } catch (e) {
                 return false;
@@ -619,7 +676,9 @@
 
         // ---- Navigation --------------------------------------------------------------------
         function go(step, noScroll) {
-            if ((step === 'signs' || step === 'review') && !st.tier) step = 'tier';
+            if (step === 'biz' || step === 'tier') step = 'select'; // older links / drafts
+            if (steps.indexOf(step) < 0) step = 'select';
+            if ((step === 'signs' || step === 'review') && !st.tier) step = 'select';
             st.step = step;
             st.done = step === 'review' ? st.done : null;
             qa('[data-step]').forEach(function (el) { el.classList.toggle('mzfb-hidden', el.getAttribute('data-step') !== step); });
@@ -631,8 +690,9 @@
                 el.classList.toggle('is-done', i < idx);
                 el.disabled = (k === 'signs' || k === 'review') && !st.tier;
             });
-            if (step === 'biz') renderBiz();
-            if (step === 'tier') renderTiers();
+            var layout = q('.mzfb-layout');
+            if (layout) layout.classList.toggle('is-wide', step === 'select');
+            if (step === 'select') renderSelect();
             if (step === 'signs') renderSigns();
             if (step === 'review') renderReview();
             renderSummary();
@@ -666,27 +726,34 @@
         function renderTiers() {
             var b = bizObj();
             var rec = b && b.tier ? b.tier : null;
-            q('[data-tiers]').innerHTML = tiers.map(function (t) {
-                var d = defaultTotals(t);
+            q('[data-tiers]').innerHTML = tiers.map(function (t, i) {
                 var sel = st.tier === t.key;
-                return '<button type="button" class="mzfb-tier' + (sel ? ' is-selected' : '') + (rec === t.key ? ' is-recommended' : '') + '" data-tier="' + esc(t.key) + '" style="--c:' + esc(t.colour || '#ff1f9d') + '">' +
-                    (t.badge ? '<span class="mzfb-tier__badge">' + esc(t.badge) + '</span>' : '') +
-                    (rec === t.key ? '<span class="mzfb-tier__rec">' + uiIcon('star', 11, 2.2) + 'Recommended for you</span>' : '') +
-                    (t.discount > 0 ? '<span class="mzfb-tier__off">' + t.discount + '% OFF</span>' : '') +
-                    '<span class="mzfb-tier__name">' + esc(t.name.toUpperCase()) + '</span>' +
-                    (t.kind ? '<span class="mzfb-tier__kind">' + esc(t.kind) + '</span>' : '') +
-                    '<span class="mzfb-tier__count">' + t.slots.length + ' <small>signs</small></span>' +
-                    '<span class="mzfb-tier__sizes">' + t.slots.map(function (s) { return s.def + 'cm'; }).join(' · ') + '</span>' +
-                    (t.description ? '<span class="mzfb-tier__desc">' + esc(t.description) + '</span>' : '') +
-                    (d.save > 0 ? '<span class="mzfb-tier__was">WAS ' + money(d.list) + '</span>' : '') +
-                    '<span class="mzfb-tier__from">From</span><span class="mzfb-tier__price">' + money(d.total) + '</span>' +
-                    '<span class="mzfb-tier__pick">' + (sel ? uiIcon('check', 13, 2.6) + ' Selected' : 'Choose ' + esc(t.name)) + '</span></button>';
+                return tierCardHtml(t, defaultTotals(t), {
+                    level: tierLevel(i, tiers.length),
+                    selected: sel,
+                    recommended: rec === t.key,
+                    cta: sel ? uiIcon('check', 14, 2.6) + ' Selected' : 'Choose ' + esc(t.name)
+                });
             }).join('');
             q('[data-compare]').innerHTML = tiers.map(function (t) {
                 var d = defaultTotals(t);
                 return '<tr class="' + (st.tier === t.key ? 'is-selected' : '') + '"><td><b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b></td><td>' + t.slots.length + '</td><td>' + t.discount + '%</td><td class="num">' + money(d.list) + '</td><td class="num" style="color:var(--mzfb-good)">' + money(d.save) + '</td><td class="num"><b>' + money(d.total) + '</b></td></tr>';
             }).join('');
             q('[data-to-signs]').disabled = !st.tier;
+        }
+
+        // Step 1: tier cards, then the business boxes below them.
+        function renderSelect() {
+            renderTiers();
+            renderBiz();
+            var note = q('[data-select-note]');
+            var t = tierObj();
+            var b = bizObj();
+            if (note) {
+                note.innerHTML = t
+                    ? '<b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b> · ' + t.slots.length + ' signs · ' + t.discount + '% off' + (b ? ' · ' + esc(b.name) : '')
+                    : 'Choose a bundle to continue.';
+            }
         }
 
         // ---- Step: signs -------------------------------------------------------------------
@@ -1030,7 +1097,7 @@
             var nextStep = steps[steps.indexOf(st.step) + 1];
             var mbBtn = q('[data-mbar-next]');
             mbBtn.textContent = nextStep ? 'Continue →' : 'Finish ↓';
-            mbBtn.disabled = st.step === 'tier' && !st.tier;
+            mbBtn.disabled = st.step === 'select' && !st.tier;
             q('[data-restart]').classList.toggle('mzfb-hidden', !st.tier);
         }
 
@@ -1283,13 +1350,16 @@
             if (el.hasAttribute('data-biz')) {
                 var key = el.getAttribute('data-biz');
                 st.biz = st.biz === key ? null : key;
-                renderBiz();
+                renderSelect();
                 saveDraft();
                 return;
             }
             if (el.hasAttribute('data-tier')) {
                 selectTier(el.getAttribute('data-tier'));
                 go(st.step, true);
+                // Next: the business boxes below (if not chosen yet), else the Continue button.
+                var nextEl = !st.biz && q('[data-biz-block]') ? q('[data-biz-block]') : q('[data-to-signs]');
+                if (nextEl) setTimeout(function () { nextEl.scrollIntoView({ behavior: 'smooth', block: nextEl.hasAttribute('data-biz-block') ? 'start' : 'center' }); }, 60);
                 return;
             }
             if (el.hasAttribute('data-upgrade')) {
@@ -1405,7 +1475,178 @@
         }
 
         restoreDraft();
+        // Arrival from the landing page: ?tier=gold / ?biz=cafes / ?pick=business preselect step 1.
+        var params = null;
+        try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
+        var pTier = params ? params.get('tier') : null;
+        var pBiz = params ? params.get('biz') : null;
+        var pPick = params ? params.get('pick') : null;
+        var fromLink = false;
+        if (pBiz && businesses.some(function (b) { return b.key === pBiz; })) { st.biz = pBiz; fromLink = true; }
+        if (pTier && tierObj(pTier)) { selectTier(pTier); fromLink = true; }
+        if (fromLink || pPick) {
+            st.step = 'select';
+            st.done = null;
+            try {
+                ['tier', 'biz', 'pick'].forEach(function (k) { params.delete(k); });
+                var qs = params.toString();
+                window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+            } catch (e) { /* keep the URL */ }
+        }
         go(st.step, true);
+        if (fromLink || pPick) {
+            setTimeout(function () {
+                var target = (pPick === 'business' || (pTier && !pBiz)) && q('[data-biz-block]') ? q('[data-biz-block]') : root;
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 150);
+        }
+    }
+
+    // ---- Landing page (Bulk Bundles home) --------------------------------------------------
+    // Texts come from Admin > Landing Page (config.landing); these defaults cover a config saved
+    // before the landing page existed.
+    var LANDING_DEFAULTS = {
+        eyebrow: 'Commercial & business signage', title1: 'Neon Fitout', title2: 'Bundles',
+        text: 'Complete signage packages designed for your business. More signs. Bigger impact. Better value.',
+        primaryLabel: 'Get a custom quote', primaryUrl: '', secondaryLabel: 'Explore designs', secondaryUrl: '',
+        neonLine1: 'Your Brand', neonLine2: 'Your space', neonLine3: 'Your impact',
+        showPerfectFor: true, perfectForTitle: 'Perfect for', showFeatures: true,
+        features: [
+            { icon: 'tag', title: 'Bulk discounts', text: 'The more you choose, the more you save.' },
+            { icon: 'pen', title: 'Fully customisable', text: 'Your logo, colours, fonts and designs.' },
+            { icon: 'bolt', title: 'Fast turnaround', text: 'Priority production for business orders.' },
+            { icon: 'shield', title: 'Premium quality', text: 'Built to last with industry-leading materials.' }
+        ],
+        tiersTitle: 'Choose your neon fitout bundle', tierButton: 'Customise bundle',
+        showBusinesses: true, businessesTitle: 'Bundles for every business', businessCount: 9, moreLabel: 'More industries',
+        showIncluded: true, includedTitle: "What's included in every bundle",
+        included: [{ icon: 'tools', title: 'Custom designs' }, { icon: 'creative', title: 'Choice of colours' }, { icon: 'layers', title: 'Premium materials' }, { icon: 'shield', title: '1 year warranty' }],
+        showSizes: true, sizesTitle: 'LED neon sign size & price reference',
+        showHeroOptions: true, heroOptionsTitle: 'Diamond hero sign options'
+    };
+
+    function initLanding(root, rawCfg) {
+        var D = normalizeData(rawCfg);
+        var S = D.S;
+        var L = Object.assign({}, LANDING_DEFAULTS, rawCfg.landing || {});
+        var builderUrl = root.getAttribute('data-builder-url') || (routesRoot() + 'products/neon-fitout-bundle');
+        var heroImage = root.getAttribute('data-hero-image') || '';
+        var uid = root.id || 'mzfb';
+        loadGoogleFont('Pacifico');
+
+        function link(param) { return param ? builderUrl + (builderUrl.indexOf('?') > -1 ? '&' : '?') + param : builderUrl; }
+        function icon(key, size, width) { return svgIcon((FITOUT_ICONS[key] || FITOUT_ICONS.star).svg, size, width); }
+        function safeUrl(u) { return /^(\/|https:\/\/|#)/.test(String(u || '')) ? u : ''; }
+
+        function render() {
+            var html = '';
+            // Hero
+            html += '<section class="mzfl-hero">' +
+                '<div class="mzfl-hero__copy"><div class="mzfb-eyebrow">' + esc(L.eyebrow) + '</div>' +
+                '<h2 class="mzfl-title">' + esc(L.title1) + (L.title2 ? ' <span>' + esc(L.title2) + '</span>' : '') + '</h2>' +
+                (L.text ? '<p class="mzfl-text">' + esc(L.text) + '</p>' : '') +
+                '<div class="mzfl-btns">' +
+                (L.primaryLabel ? '<a class="mzfb-btn mzfb-btn--primary" href="' + esc(safeUrl(L.primaryUrl) || builderUrl) + '">' + esc(L.primaryLabel) + ' →</a>' : '') +
+                (L.secondaryLabel
+                    ? (safeUrl(L.secondaryUrl)
+                        ? '<a class="mzfb-btn mzfb-btn--ghost" href="' + esc(L.secondaryUrl) + '">' + esc(L.secondaryLabel) + '</a>'
+                        : '<button type="button" class="mzfb-btn mzfb-btn--ghost" data-scroll-tiers>' + esc(L.secondaryLabel) + '</button>')
+                    : '') +
+                '</div></div>' +
+                '<div class="mzfl-hero__visual' + (heroImage ? ' has-image' : '') + '"' + (heroImage ? ' style="background-image:url(\'' + esc(heroImage) + '\')"' : '') + '>' +
+                '<div class="mzfl-neon">' +
+                (L.neonLine1 ? '<span class="mzfl-neon__1">' + esc(L.neonLine1) + '</span>' : '') +
+                (L.neonLine2 ? '<span class="mzfl-neon__2">' + esc(L.neonLine2) + '</span>' : '') +
+                (L.neonLine3 ? '<span class="mzfl-neon__3">' + esc(L.neonLine3) + '</span>' : '') +
+                '</div></div>';
+            if (L.showPerfectFor && D.businesses.length) {
+                html += '<div class="mzfl-perfect"><h3>' + esc(L.perfectForTitle) + '</h3><ul>' +
+                    D.businesses.slice(0, 7).map(function (b) {
+                        return '<li><a href="' + esc(link('biz=' + encodeURIComponent(b.key))) + '"><span class="mzfl-perfect__ic">' + bizIconHtml(b, 18) + '</span>' + esc(b.name) + '</a></li>';
+                    }).join('') +
+                    (D.businesses.length > 7 ? '<li><a href="' + esc(link('pick=business')) + '"><span class="mzfl-perfect__ic">' + icon('heart', 18) + '</span>And more…</a></li>' : '') +
+                    '</ul></div>';
+            }
+            html += '</section>';
+
+            // Feature row
+            var features = Array.isArray(L.features) ? L.features.filter(function (f) { return f && f.title; }) : [];
+            if (L.showFeatures && features.length) {
+                html += '<div class="mzfl-features">' + features.map(function (f) {
+                    return '<div class="mzfl-feature"><span class="mzfl-feature__ic">' + icon(f.icon, 26, 1.6) + '</span><span><b>' + esc(f.title) + '</b>' + (f.text ? '<small>' + esc(f.text) + '</small>' : '') + '</span></div>';
+                }).join('') + '</div>';
+            }
+
+            // Tier cards
+            if (D.tiers.length) {
+                html += '<h2 class="mzfb-sec" id="' + esc(uid) + '-tiers"><span class="mzfb-chev">' + CHEVRONS + '</span><span>' + esc(L.tiersTitle) + '</span><span class="mzfb-chev is-rev">' + CHEVRONS + '</span></h2>' +
+                    '<div class="mzfb-tiers mzfl-tiers">' + D.tiers.map(function (t, i) {
+                        return tierCardHtml(t, tierTotals(t, D.listPrice), {
+                            tag: 'a',
+                            href: link('tier=' + encodeURIComponent(t.key)),
+                            level: tierLevel(i, D.tiers.length),
+                            cta: esc(L.tierButton || 'Customise bundle') + ' →'
+                        });
+                    }).join('') + '</div>';
+            }
+
+            // Business boxes
+            if (L.showBusinesses && D.businesses.length) {
+                var count = Math.max(1, Number(L.businessCount) || 9);
+                var shown = D.businesses.slice(0, count);
+                html += '<div class="mzfl-bizrow"><h3 class="mzfl-bizrow__title">' + esc(L.businessesTitle) + '</h3><div class="mzfl-bizgrid">' +
+                    shown.map(function (b) {
+                        return '<a class="mzfl-biz" href="' + esc(link('biz=' + encodeURIComponent(b.key))) + '"><span class="mzfl-biz__ic">' + bizIconHtml(b, 26) + '</span><span>' + esc(b.name) + '</span></a>';
+                    }).join('') +
+                    (D.businesses.length > shown.length || L.moreLabel ? '<a class="mzfl-biz mzfl-biz--more" href="' + esc(link('pick=business')) + '"><span class="mzfl-biz__ic">' + icon('plus', 26) + '</span><span>' + esc(L.moreLabel || 'More') + '</span></a>' : '') +
+                    '</div></div>';
+            }
+
+            // Bottom row: included / size price reference / hero options
+            var panels = '';
+            var included = Array.isArray(L.included) ? L.included.filter(function (x) { return x && x.title; }) : [];
+            if (L.showIncluded && included.length) {
+                panels += '<div class="mzfl-panel"><h3>' + esc(L.includedTitle) + '</h3><div class="mzfl-included">' + included.map(function (x) {
+                    return '<div class="mzfl-included__item"><span class="mzfl-included__ic">' + icon(x.icon, 30, 1.5) + '</span><span>' + esc(x.title) + '</span></div>';
+                }).join('') + '</div></div>';
+            }
+            if (L.showSizes && D.sizes.length) {
+                var code = window.MozCurrency ? window.MozCurrency.code() : '';
+                panels += '<div class="mzfl-panel"><h3>' + esc(L.sizesTitle) + (code ? ' <small>(' + esc(code) + ')</small>' : '') + '</h3><div class="mzfl-sizes">' + D.sizes.map(function (z) {
+                    return '<div class="mzfl-size"><span>' + z.cm + 'cm</span><b>' + money(z.price).replace(/\s+[A-Z]{3}$/, '').replace(/([.,])00(?!\d)/, '') + '</b></div>';
+                }).join('') + '</div></div>';
+            }
+            var heroTier = D.tiers.find(function (t) { return t.slots.some(function (x) { return x.hero; }); });
+            if (L.showHeroOptions && heroTier) {
+                var tierHref = esc(link('tier=' + encodeURIComponent(heroTier.key)));
+                panels += '<div class="mzfl-panel mzfl-panel--hero"><h3>' + icon('crown', 22, 1.8) + ' ' + esc(L.heroOptionsTitle) + '</h3><div class="mzfl-heroopts">' +
+                    '<a class="mzfl-heroopt" href="' + tierHref + '"><span class="mzfl-heroopt__art mzfl-heroopt__art--led">LED Neon</span><b>' + esc(S.heroLedLabel || 'Option A: Oversized LED Neon') + '</b><small>' + esc(S.heroLedText || '') + '</small></a>' +
+                    (S.hero3dEnabled !== false ? '<a class="mzfl-heroopt" href="' + tierHref + '"><span class="mzfl-heroopt__art mzfl-heroopt__art--3d">3D SIGN</span><b>' + esc(S.hero3dLabel || 'Option B: 3D Illuminated Storefront') + '</b><small>' + esc(S.hero3dText || '') + '</small></a>' : '') +
+                    '</div></div>';
+            }
+            if (panels) html += '<div class="mzfl-bottom">' + panels + '</div>';
+            root.innerHTML = html;
+        }
+
+        root.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-scroll-tiers]');
+            if (!b) return;
+            var target = document.getElementById(uid + '-tiers');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        render();
+        // Prices in the customer's currency once moz-currency.js has loaded.
+        if (!window.MozCurrency) {
+            var waited = 0;
+            var timer = setInterval(function () {
+                waited += 200;
+                if (window.MozCurrency || waited > 4000) {
+                    clearInterval(timer);
+                    if (window.MozCurrency) render();
+                }
+            }, 200);
+        }
     }
 
     async function boot(root) {
@@ -1418,7 +1659,8 @@
             return;
         }
         try {
-            init(root, cfg);
+            if (root.getAttribute('data-layout') === 'landing') initLanding(root, cfg);
+            else init(root, cfg);
         } catch (err) {
             console.error('Fitout Bundle Configurator: init failed', err);
             root.innerHTML = '<div class="mzfb-card"><h2>Something went wrong</h2><p class="mzfb-sub">Please refresh the page.</p></div>';

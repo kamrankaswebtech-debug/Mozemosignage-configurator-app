@@ -5,7 +5,7 @@
 // (AppInstallation, namespace "mozemo_fitout", key "config"). The theme block reads it in Liquid
 // through the `app` object; the app proxy (/apps/neon-pricing/fitout-config) serves the same data
 // as a fallback. No metaobject definition is used (the store is at the 32-definition cap).
-import { resolveFitoutIcon } from "./fitout-icons";
+import { FITOUT_ICONS, resolveFitoutIcon } from "./fitout-icons";
 
 export type FitoutSize = { cm: number; label: string; price: number };
 export type FitoutSlot = { role: string; sizes: number[]; def: number; hero: boolean };
@@ -19,6 +19,8 @@ export type FitoutTier = {
     description: string;
     enabled: boolean;
     slots: FitoutSlot[];
+    icon: string; // line-icon key shown on the tier card
+    features: string[]; // bullet points on the tier card
 };
 export type FitoutBusiness = {
     key: string;
@@ -80,6 +82,38 @@ export type FitoutSettings = {
     quoteSuccess: string;
     confirmations: string[];
 };
+export type FitoutLandingItem = { icon: string; title: string; text: string };
+// Texts / lists of the Bulk Bundles landing page (block layout "Landing page").
+export type FitoutLanding = {
+    eyebrow: string;
+    title1: string;
+    title2: string;
+    text: string;
+    primaryLabel: string;
+    primaryUrl: string;
+    secondaryLabel: string;
+    secondaryUrl: string;
+    neonLine1: string;
+    neonLine2: string;
+    neonLine3: string;
+    showPerfectFor: boolean;
+    perfectForTitle: string;
+    showFeatures: boolean;
+    features: FitoutLandingItem[];
+    tiersTitle: string;
+    tierButton: string;
+    showBusinesses: boolean;
+    businessesTitle: string;
+    businessCount: number;
+    moreLabel: string;
+    showIncluded: boolean;
+    includedTitle: string;
+    included: FitoutLandingItem[];
+    showSizes: boolean;
+    sizesTitle: string;
+    showHeroOptions: boolean;
+    heroOptionsTitle: string;
+};
 export type FitoutConfig = {
     version: number;
     settings: FitoutSettings;
@@ -87,8 +121,9 @@ export type FitoutConfig = {
     tiers: FitoutTier[];
     businesses: FitoutBusiness[];
     extras: FitoutExtra[];
+    landing: FitoutLanding;
 };
-export type FitoutSection = "settings" | "sizes" | "tiers" | "businesses" | "extras";
+export type FitoutSection = "settings" | "sizes" | "tiers" | "businesses" | "extras" | "landing";
 
 // ---- Defaults: the supplied pricing guide (AUD) --------------------------------------------
 
@@ -107,7 +142,7 @@ const DEFAULT_SIZES: FitoutSize[] = [
 
 const slot = (role: string, sizes: number[], def: number, hero = false): FitoutSlot => ({ role, sizes, def, hero });
 
-const DEFAULT_TIERS: FitoutTier[] = [
+const BASE_TIERS: Omit<FitoutTier, "icon" | "features">[] = [
     {
         key: "bronze", name: "Bronze", kind: "Starter", colour: "#e08a4f", discount: 5, badge: "", enabled: true,
         description: "A main logo plus a feature sign — perfect for small shops and studios.",
@@ -152,6 +187,15 @@ const DEFAULT_TIERS: FitoutTier[] = [
         ],
     },
 ];
+
+const TIER_CARD: Record<string, { icon: string; features: string[] }> = {
+    bronze: { icon: "coffee", features: ["Ideal for small businesses", "Logo + feature sign"] },
+    silver: { icon: "gym", features: ["Enhanced brand presence", "Logo + feature + promotional"] },
+    gold: { icon: "crown", features: ["A complete branded atmosphere", "Logo + 3 feature signs"] },
+    platinum: { icon: "bolt", features: ["Multi-area signage fitout", "Main logo + 4 feature signs"] },
+    diamond: { icon: "diamond", features: ["Full commercial branding solution", "Includes a hero statement sign"] },
+};
+const DEFAULT_TIERS: FitoutTier[] = BASE_TIERS.map((t) => ({ ...t, ...(TIER_CARD[t.key] || { icon: "star", features: [] }) }));
 
 const biz = (icon: string, name: string, tier: string, typical: string, placements: string[], ideas: string[]): FitoutBusiness => ({
     key: slugify(name),
@@ -235,6 +279,47 @@ const DEFAULT_SETTINGS: FitoutSettings = {
     ],
 };
 
+const item = (icon: string, title: string, text = ""): FitoutLandingItem => ({ icon, title, text });
+const DEFAULT_LANDING: FitoutLanding = {
+    eyebrow: "Commercial & business signage",
+    title1: "Neon Fitout",
+    title2: "Bundles",
+    text: "Complete signage packages designed for your business. More signs. Bigger impact. Better value.",
+    primaryLabel: "Get a custom quote",
+    primaryUrl: "",
+    secondaryLabel: "Explore designs",
+    secondaryUrl: "",
+    neonLine1: "Your Brand",
+    neonLine2: "Your space",
+    neonLine3: "Your impact",
+    showPerfectFor: true,
+    perfectForTitle: "Perfect for",
+    showFeatures: true,
+    features: [
+        item("tag", "Bulk discounts", "The more you choose, the more you save."),
+        item("pen", "Fully customisable", "Your logo, colours, fonts and designs."),
+        item("bolt", "Fast turnaround", "Priority production for business orders."),
+        item("shield", "Premium quality", "Built to last with industry-leading materials."),
+        item("headset", "24/7 customer support", "Always here to help."),
+        item("star", "5 star business", "Trusted by Australian businesses."),
+        item("trophy", "Award winning", "Recognised for quality and service."),
+        item("heart", "Passion & pride", "We take passion and pride in every sign we create."),
+    ],
+    tiersTitle: "Choose your neon fitout bundle",
+    tierButton: "Customise bundle",
+    showBusinesses: true,
+    businessesTitle: "Bundles for every business",
+    businessCount: 9,
+    moreLabel: "More industries",
+    showIncluded: true,
+    includedTitle: "What's included in every bundle",
+    included: [item("tools", "Custom designs"), item("creative", "Choice of colours"), item("layers", "Premium materials"), item("shield", "1 year warranty")],
+    showSizes: true,
+    sizesTitle: "LED neon sign size & price reference",
+    showHeroOptions: true,
+    heroOptionsTitle: "Diamond hero sign options",
+};
+
 export const DEFAULT_FITOUT_CONFIG: FitoutConfig = {
     version: 1,
     settings: DEFAULT_SETTINGS,
@@ -242,6 +327,7 @@ export const DEFAULT_FITOUT_CONFIG: FitoutConfig = {
     tiers: DEFAULT_TIERS,
     businesses: DEFAULT_BUSINESSES,
     extras: DEFAULT_EXTRAS,
+    landing: DEFAULT_LANDING,
 };
 
 export function defaultSection<K extends FitoutSection>(section: K): FitoutConfig[K] {
@@ -381,6 +467,8 @@ export function normalizeTiers(raw: any): FitoutTier[] {
             description: str(t?.description, "", 300),
             enabled: bool(t?.enabled, true),
             slots,
+            icon: FITOUT_ICONS[str(t?.icon, "", 40)] ? str(t?.icon, "", 40) : (TIER_CARD[slugify(name)]?.icon || "star"),
+            features: Array.isArray(t?.features) ? strList(t.features, [], 6, 80) : (TIER_CARD[slugify(name)]?.features || []).slice(),
         };
     });
 }
@@ -425,6 +513,59 @@ export function normalizeExtras(raw: any): FitoutExtra[] {
     });
 }
 
+function normalizeItems(raw: any, fallback: FitoutLandingItem[], max: number): FitoutLandingItem[] {
+    if (!Array.isArray(raw)) return clone(fallback);
+    return raw
+        .map((x: any) => ({
+            icon: FITOUT_ICONS[str(x?.icon, "", 40)] ? str(x?.icon, "", 40) : "star",
+            title: str(x?.title, "", 60),
+            text: str(x?.text, "", 160),
+        }))
+        .filter((x: FitoutLandingItem) => x.title)
+        .slice(0, max);
+}
+
+// Links: a store path ("/pages/...") or an https URL; anything else is dropped.
+const link = (v: unknown) => {
+    const u = str(v, "", 500);
+    return u.startsWith("/") || u.startsWith("https://") || u.startsWith("#") ? u : "";
+};
+
+export function normalizeLanding(raw: any): FitoutLanding {
+    const d = DEFAULT_LANDING;
+    const r = raw && typeof raw === "object" ? raw : {};
+    return {
+        eyebrow: str(r.eyebrow, d.eyebrow, 80),
+        title1: str(r.title1, d.title1, 60),
+        title2: str(r.title2, d.title2, 60),
+        text: str(r.text, d.text, 300),
+        primaryLabel: str(r.primaryLabel, d.primaryLabel, 40),
+        primaryUrl: link(r.primaryUrl),
+        secondaryLabel: str(r.secondaryLabel, d.secondaryLabel, 40),
+        secondaryUrl: link(r.secondaryUrl),
+        neonLine1: str(r.neonLine1, d.neonLine1, 40),
+        neonLine2: str(r.neonLine2, d.neonLine2, 40),
+        neonLine3: str(r.neonLine3, d.neonLine3, 40),
+        showPerfectFor: bool(r.showPerfectFor, d.showPerfectFor),
+        perfectForTitle: str(r.perfectForTitle, d.perfectForTitle, 40),
+        showFeatures: bool(r.showFeatures, d.showFeatures),
+        features: normalizeItems(r.features, d.features, 12),
+        tiersTitle: str(r.tiersTitle, d.tiersTitle, 80),
+        tierButton: str(r.tierButton, d.tierButton, 40),
+        showBusinesses: bool(r.showBusinesses, d.showBusinesses),
+        businessesTitle: str(r.businessesTitle, d.businessesTitle, 60),
+        businessCount: Math.round(num(r.businessCount, d.businessCount, 1, 30)),
+        moreLabel: str(r.moreLabel, d.moreLabel, 40),
+        showIncluded: bool(r.showIncluded, d.showIncluded),
+        includedTitle: str(r.includedTitle, d.includedTitle, 60),
+        included: normalizeItems(r.included, d.included, 8),
+        showSizes: bool(r.showSizes, d.showSizes),
+        sizesTitle: str(r.sizesTitle, d.sizesTitle, 80),
+        showHeroOptions: bool(r.showHeroOptions, d.showHeroOptions),
+        heroOptionsTitle: str(r.heroOptionsTitle, d.heroOptionsTitle, 60),
+    };
+}
+
 export function normalizeFitoutConfig(raw: any): FitoutConfig {
     const r = raw && typeof raw === "object" ? raw : {};
     return {
@@ -434,6 +575,7 @@ export function normalizeFitoutConfig(raw: any): FitoutConfig {
         tiers: normalizeTiers(r.tiers),
         businesses: normalizeBusinesses(r.businesses),
         extras: normalizeExtras(r.extras),
+        landing: normalizeLanding(r.landing),
     };
 }
 
@@ -444,6 +586,7 @@ export function normalizeSection(section: FitoutSection, raw: any): any {
         case "tiers": return normalizeTiers(raw);
         case "businesses": return normalizeBusinesses(raw);
         case "extras": return normalizeExtras(raw);
+        case "landing": return normalizeLanding(raw);
     }
 }
 

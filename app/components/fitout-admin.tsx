@@ -11,6 +11,7 @@ export const FITOUT_PAGES = [
     { path: "/app/bundle-deals/fitout-businesses", title: "Business Types", description: "Business types, recommended bundle, placements, wording ideas and ready-made design collections." },
     { path: "/app/bundle-deals/fitout-extras", title: "Extras", description: "Remote, backboard, outdoor, installation, delivery — per sign or per order." },
     { path: "/app/bundle-deals/fitout-settings", title: "Designs, Texts & Quotes", description: "Design options, design library collections, page texts, hero sign and quote settings." },
+    { path: "/app/bundle-deals/fitout-landing", title: "Landing Page", description: "The Bulk Bundles home page: hero, features, tier cards, business boxes, what's included and price reference." },
     { path: "/app/bundle-deals/fitout-quotes", title: "Quote Requests", description: "Quote requests sent from the storefront, with status and draft order links." },
 ];
 
@@ -198,5 +199,17 @@ export function DesignProductPicker({ value, onChange }: { value: FitoutDesign[]
                 {value.length ? <s-button variant="tertiary" tone="critical" onClick={() => onChange([])}>Clear all</s-button> : null}
             </s-stack>
         </div>
+    );
+}
+
+// Compact icon chooser (dropdown + preview) for lists.
+export function IconSelect({ value, onChange }: { value: string; onChange: (key: string) => void }) {
+    return (
+        <span className="moz-fitout-iconselect">
+            <span className="moz-fitout-icon" dangerouslySetInnerHTML={{ __html: fitoutIconSvg(value, 20) }} />
+            <select value={value} onChange={(e) => onChange(e.target.value)}>
+                {FITOUT_ICON_KEYS.map((key) => <option key={key} value={key}>{FITOUT_ICONS[key].label}</option>)}
+            </select>
+        </span>
     );
 }

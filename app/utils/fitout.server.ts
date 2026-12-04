@@ -105,7 +105,7 @@ export async function handleFitoutSave(admin: AdminClient, request: Request) {
     } catch {
         return { error: "Invalid data" };
     }
-    const allowed: FitoutSection[] = ["settings", "sizes", "tiers", "businesses", "extras"];
+    const allowed: FitoutSection[] = ["settings", "sizes", "tiers", "businesses", "extras", "landing"];
     const clean: Partial<Record<FitoutSection, unknown>> = {};
     allowed.forEach((key) => { if (patch && key in patch) clean[key] = patch[key]; });
     if (!Object.keys(clean).length) return { error: "Nothing to save" };

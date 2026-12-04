@@ -4,7 +4,7 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 import { handleFitoutSave, loadFitoutConfig } from "../utils/fitout.server";
 import { defaultSection, slugify, type FitoutSize, type FitoutTier } from "../utils/fitout-config";
-import { FitoutNav, SaveBar, SizeChips, aud, moveItem, useFitoutSave } from "../components/fitout-admin";
+import { FitoutNav, IconSelect, LinesInput, SaveBar, SizeChips, aud, moveItem, useFitoutSave } from "../components/fitout-admin";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
     const { admin } = await authenticate.admin(request);
@@ -44,7 +44,7 @@ export default function FitoutTiersPage() {
 
     const addTier = () => {
         const key = "bundle-" + Date.now().toString(36);
-        setTiers([...tiers, { key, name: "New bundle", kind: "", colour: "#ff1f9d", discount: 10, badge: "", description: "", enabled: true, slots: [{ role: "Main logo", sizes: [data.sizes[0]?.cm || 60], def: data.sizes[0]?.cm || 60, hero: false }] }]);
+        setTiers([...tiers, { key, name: "New bundle", kind: "", colour: "#ff1f9d", discount: 10, badge: "", description: "", enabled: true, icon: "star", features: [], slots: [{ role: "Main logo", sizes: [data.sizes[0]?.cm || 60], def: data.sizes[0]?.cm || 60, hero: false }] }]);
         setOpen(key);
     };
 
@@ -91,6 +91,17 @@ export default function FitoutTiersPage() {
                                         <label className="moz-fitout-check"><input type="checkbox" checked={tier.enabled} onChange={(e) => update(i, { enabled: e.target.checked })} /> Show on store</label>
                                     </div>
                                     <label>Short description<input value={tier.description} onChange={(e) => update(i, { description: e.target.value })} /></label>
+                                    <div className="moz-fitout-grid">
+                                        <label>
+                                            Card icon
+                                            <IconSelect value={tier.icon} onChange={(icon) => update(i, { icon })} />
+                                        </label>
+                                        <label>
+                                            Card bullet points (one per line, max 6)
+                                            <LinesInput rows={3} value={tier.features} onChange={(features) => update(i, { features })} placeholder="e.g. Ideal for small businesses" />
+                                        </label>
+                                    </div>
+                                    <small>The tier cards get more eye-catching from the first to the last bundle (glow, animated border). Order the bundles from smallest to largest.</small>
                                     <table className="moz-fitout-table">
                                         <thead>
                                             <tr><th>#</th><th>Sign role</th><th>Allowed sizes</th><th>Default size</th><th>Hero</th><th></th></tr>

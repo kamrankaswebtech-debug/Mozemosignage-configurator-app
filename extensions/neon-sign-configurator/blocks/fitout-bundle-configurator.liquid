@@ -1,19 +1,31 @@
-{%- comment -%}Mozemo Signage - Fitout Bundle Configurator. Data: app Admin > Bulk & Bundle Deals (app-data metafield mozemo_fitout.config); fonts/colours: Neon Signs Admin. UI built by fitout-bundle-configurator.js.{%- endcomment -%}
-<div class="mzfb mzfb--{{ block.settings.style }}" id="mzfb-{{ block.id }}" data-mzfb data-product-id="{{ product.id }}" data-product-title="{{ product.title | escape }}" style="--mzfb-accent:{{ block.settings.accent }};--mzfb-accent-2:{{ block.settings.accent_2 }}">
-<div class="mzfb__boot">Loading the fitout configurator…</div>
+{%- comment -%}Mozemo Signage - Fitout Bundle Configurator. Layout "builder" (bundle product page) or "landing" (Bulk Bundles page, links to the builder). Data: app Admin > Bulk & Bundle Deals (app-data metafield mozemo_fitout.config); fonts/colours: Neon Signs Admin. UI built by fitout-bundle-configurator.js.{%- endcomment -%}
+{%- liquid
+  assign fb_landing = false
+  if block.settings.layout == 'landing'
+    assign fb_landing = true
+  endif
+  assign fb_p = block.settings.bundle_product | default: product
+-%}
+<div class="mzfb mzfb--{{ block.settings.style }}{% if fb_landing %} mzfb--landing{% endif %}" id="mzfb-{{ block.id }}" data-mzfb data-layout="{% if fb_landing %}landing{% else %}builder{% endif %}" data-product-id="{% unless fb_landing %}{{ product.id }}{% endunless %}" data-builder-url="{{ fb_p.url }}"{% if block.settings.hero_image %} data-hero-image="{{ block.settings.hero_image | image_url: width: 1600 }}"{% endif %} style="--mzfb-accent:{{ block.settings.accent }};--mzfb-accent-2:{{ block.settings.accent_2 }}">
+<div class="mzfb__boot">Loading…</div>
 <script type="application/json" data-mzfb-config>{{ app.metafields.mozemo_fitout.config.value | json }}</script>
+{%- unless fb_landing -%}
 <script type="application/json" data-mzfb-fonts>[{%- assign fb_n = 0 -%}{%- for f in metaobjects["app--418838118401--neon_font"].values -%}{%- if f.visibility.value == "3d_only" -%}{%- continue -%}{%- endif -%}{%- if f.font_file.value.url -%}{%- assign fv = "moz-font-" | append: f.system.handle -%}{%- else -%}{%- assign fv = f.css_font_family.value -%}{%- endif -%}{%- if fb_n > 0 -%},{%- endif -%}{"v":{{ fv | json }},"n":{{ f.name.value | json }},"o":{{ f.sort_order.value | default: 999 }},"so":{{ f.show_on.value | default: "" | json }},"file":{% if f.font_file.value.url %}true{% else %}false{% endif %}}{%- assign fb_n = fb_n | plus: 1 -%}{%- endfor -%}]</script>
 <script type="application/json" data-mzfb-colours>[{%- assign fb_n = 0 -%}{%- for c in metaobjects["app--418838118401--neon_colour"].values -%}{%- if fb_n > 0 -%},{%- endif -%}{"h":{{ c.hex_code.value | json }},"n":{{ c.name.value | json }},"p":{{ c.extra_price_decimal.value | default: 0 }},"o":{{ c.sort_order.value | default: 999 }},"so":{{ c.show_on.value | default: "" | json }}}{%- assign fb_n = fb_n | plus: 1 -%}{%- endfor -%}]</script>
 <style>{%- for f in metaobjects["app--418838118401--neon_font"].values -%}{%- if f.font_file.value.url -%}@font-face{font-family:"moz-font-{{ f.system.handle }}";src:url("{{ f.font_file.value.url }}");font-display:swap}{%- endif -%}{%- endfor -%}</style>
+{%- endunless -%}
 </div>
 {{ 'fitout-bundle-configurator.css' | asset_url | stylesheet_tag }}
-{%- render 'moz-currency', product: product -%}
+{%- render 'moz-currency', product: fb_p -%}
 <script src="{{ 'fitout-bundle-configurator.js' | asset_url }}" defer></script>
 {% schema %}
 {
   "name": "Fitout Bundle Config.",
   "target": "section",
   "settings": [
+    { "type": "select", "id": "layout", "label": "Layout", "options": [{ "value": "builder", "label": "Builder (bundle product page)" }, { "value": "landing", "label": "Landing page (Bulk Bundles)" }], "default": "builder" },
+    { "type": "product", "id": "bundle_product", "label": "Bundle product", "info": "Landing page: the bundle product whose page has the Builder. Tier and business clicks open it." },
+    { "type": "image_picker", "id": "hero_image", "label": "Landing hero image" },
     { "type": "select", "id": "style", "label": "Style", "options": [{ "value": "dark", "label": "Dark neon" }, { "value": "light", "label": "Light" }], "default": "dark" },
     { "type": "color", "id": "accent", "label": "Accent colour", "default": "#ff1f9d" },
     { "type": "color", "id": "accent_2", "label": "Accent colour 2", "default": "#c63bff" }
