@@ -7,9 +7,14 @@
   assign fb_p = block.settings.bundle_product | default: product
   assign fb_bg = block.settings.bg_image
   assign fb_bgm = block.settings.bg_image_mobile
+  if block.settings.style == 'light'
+    assign fb_pal = '--mzfb-bg:#f6f5fb;--mzfb-panel:#fff;--mzfb-panel-2:#f3f1f9;--mzfb-border:#e2deef;--mzfb-text:#16131f;--mzfb-muted:#6b6680;--mzfb-label:#7a2bb8;--mzfb-good:#0d9d58;--mzfb-info:#0a8fb3;--mzfb-gold:#b07800;--mzfb-wall:#1a1824'
+  else
+    assign fb_pal = '--mzfb-bg:#07060d;--mzfb-panel:#12101c;--mzfb-panel-2:#1a1727;--mzfb-border:#2c2840;--mzfb-text:#fff;--mzfb-muted:#a7a3b8;--mzfb-label:#e9b6ff;--mzfb-good:#2bd67b;--mzfb-info:#39e0ff;--mzfb-gold:#ffc23a;--mzfb-wall:#15131d'
+  endif
 -%}
-{%- if fb_bg -%}<div class="mzfb-bg mzfb-bg--{{ block.settings.bg_size }}{% if fb_bgm %} has-m{% endif %}" style="--mzfb-bg-c:{{ block.settings.bg_color }};--mzfb-bg-o:{{ block.settings.bg_overlay | divided_by: 100.0 }};--mzfb-bg-d:url('{{ fb_bg | image_url: width: 2400 }}');--mzfb-bg-r:{{ fb_bg.aspect_ratio | default: 1.5 }}{% if fb_bgm %};--mzfb-bg-m:url('{{ fb_bgm | image_url: width: 1000 }}');--mzfb-bg-rm:{{ fb_bgm.aspect_ratio | default: 1 }}{% endif %}">{%- endif -%}
-<div class="mzfbmzfb--{{ block.settings.style }}{% if fb_landing %} mzfb--landing{% endif %}" id="mzfb-{{ block.id }}" data-mzfb data-layout="{% if fb_landing %}landing{% else %}builder{% endif %}" data-product-id="{% unless fb_landing %}{{ product.id }}{% endunless %}" data-builder-url="{{ fb_p.url }}"{% if block.settings.hero_image %} data-hero-image="{{ block.settings.hero_image | image_url: width: 1600 }}"{% endif %} style="--mzfb-accent:{{ block.settings.accent }};--mzfb-accent-2:{{ block.settings.accent_2 }}">
+{%- if fb_bg -%}<div class="mzfb-bg mzfb-bg--{{ block.settings.bg_size }}{% if fb_bgm %} has-m{% endif %}" id="mzfb-bg-{{ block.id }}"{% if block.settings.bg_full %} data-full{% endif %} style="--mzfb-bg-c:{{ block.settings.bg_color }};--mzfb-bg-o:{{ block.settings.bg_overlay | divided_by: 100.0 }};--mzfb-bg-d:url('{{ fb_bg | image_url: width: 2400 }}');--mzfb-bg-r:{{ fb_bg.aspect_ratio | default: 1.5 }}{% if fb_bgm %};--mzfb-bg-m:url('{{ fb_bgm | image_url: width: 1000 }}');--mzfb-bg-rm:{{ fb_bgm.aspect_ratio | default: 1 }}{% endif %}">{%- endif -%}
+<div class="mzfbmzfb--{{ block.settings.style }}{% if fb_landing %} mzfb--landing{% endif %}" id="mzfb-{{ block.id }}" data-mzfb data-layout="{% if fb_landing %}landing{% else %}builder{% endif %}" data-product-id="{% unless fb_landing %}{{ product.id }}{% endunless %}" data-builder-url="{{ fb_p.url }}"{% if block.settings.hero_image %} data-hero-image="{{ block.settings.hero_image | image_url: width: 1600 }}"{% endif %} style="{{ fb_pal }};--mzfb-radius:14px;color:var(--mzfb-text);--mzfb-accent:{{ block.settings.accent }};--mzfb-accent-2:{{ block.settings.accent_2 }}">
 <div class="mzfb__boot">Loading…</div>
 <script type="application/json" data-mzfb-config>{{ app.metafields.mozemo_fitout.config.value | json }}</script>
 {%- unless fb_landing -%}
@@ -18,7 +23,7 @@
 <style>{%- for f in metaobjects["app--418838118401--neon_font"].values -%}{%- if f.font_file.value.url -%}@font-face{font-family:"moz-font-{{ f.system.handle }}";src:url("{{ f.font_file.value.url }}");font-display:swap}{%- endif -%}{%- endfor -%}</style>
 {%- endunless -%}
 </div>
-{%- if fb_bg -%}</div>{%- endif -%}
+{%- if fb_bg -%}</div>{%- if block.settings.bg_full -%}<script>(function(w){if(!w)return;var r=w.getBoundingClientRect();w.style.marginLeft=-r.left+'px';w.style.width=document.documentElement.clientWidth+'px';})(document.getElementById('mzfb-bg-{{ block.id }}'));</script>{%- endif -%}{%- endif -%}
 {{ 'fitout-bundle-configurator.css' | asset_url | stylesheet_tag }}
 {%- render 'moz-currency', product: fb_p -%}
 <script src="{{ 'fitout-bundle-configurator.js' | asset_url }}" defer></script>
@@ -32,6 +37,7 @@
     { "type": "image_picker", "id": "hero_image", "label": "Landing hero image" },
     { "type": "header", "content": "Section background" },
     { "type": "image_picker", "id": "bg_image", "label": "Background image", "info": "Fills the whole section behind the configurator. Each block (Bulk Bundles page / bundle product page) has its own image. Leave empty for the default dark background." },
+    { "type": "checkbox", "id": "bg_full", "label": "Full width (edge to edge)", "info": "Stretches the background to the full screen width, even inside a page-width section.", "default": true },
     { "type": "image_picker", "id": "bg_image_mobile", "label": "Mobile background image", "info": "Optional. Used on screens under 750px." },
     { "type": "select", "id": "bg_size", "label": "Image fit", "options": [{ "value": "top", "label": "Full width, top (fades into colour)" }, { "value": "cover", "label": "Cover whole section" }, { "value": "fixed", "label": "Cover, fixed (parallax)" }], "default": "top" },
     { "type": "range", "id": "bg_overlay", "label": "Image darkness", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 20 },

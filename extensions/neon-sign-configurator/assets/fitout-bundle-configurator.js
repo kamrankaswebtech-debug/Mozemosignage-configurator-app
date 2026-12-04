@@ -1667,7 +1667,24 @@
         }
     }
 
-    function bootAll() { document.querySelectorAll('[data-mzfb]').forEach(boot); }
+    // Section background "Full width": stretch the wrapper to the viewport, even inside a page-width section.
+    function fitBleed() {
+        var cw = document.documentElement.clientWidth;
+        document.querySelectorAll('.mzfb-bg[data-full]').forEach(function (w) {
+            w.style.marginLeft = '';
+            w.style.width = '';
+            var left = w.getBoundingClientRect().left;
+            w.style.marginLeft = (-left) + 'px';
+            w.style.width = cw + 'px';
+        });
+    }
+    var bleedTimer = null;
+    function queueBleed() { clearTimeout(bleedTimer); bleedTimer = setTimeout(fitBleed, 80); }
+    window.addEventListener('resize', queueBleed);
+    window.addEventListener('load', fitBleed);
+    if (window.ResizeObserver) { try { new ResizeObserver(queueBleed).observe(document.documentElement); } catch (e) { } }
+
+    function bootAll() { fitBleed(); document.querySelectorAll('[data-mzfb]').forEach(boot); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAll);
     else bootAll();
     document.addEventListener('shopify:section:load', bootAll);
