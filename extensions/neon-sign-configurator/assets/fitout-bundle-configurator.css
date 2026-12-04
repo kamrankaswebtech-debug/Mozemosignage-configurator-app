@@ -1,6 +1,4 @@
 /* Mozemo Signage - Fitout Bundle Configurator. Everything is scoped to .mzfb (no theme conflicts). */
-/* Guard rule: if anything is ever prepended to this file, it is absorbed here instead of dropping the base rule. */
-.mzfb-css-guard { display: block; }
 .mzfb, [data-mzfb] {
   --mzfb-accent: #ff1f9d;
   --mzfb-accent-2: #c63bff;
@@ -412,7 +410,7 @@
   .mzfb-bg.has-m::before { aspect-ratio: var(--mzfb-bg-rm, 1); }
   .mzfb-bg--cover.has-m::before, .mzfb-bg--fixed.has-m::before { aspect-ratio: auto; }
 }
-.mzfb-bg > .mzfb { background: transparent; border-radius: 0; }
+.mzfb-bg > .mzfb, .mzfb-bg > [data-mzfb] { background: transparent; border-radius: 0; }
 .mzfb-bg[data-full] { max-width: none; }
 /* With a section background, the hero neon floats on the image (no box), like the reference design. */
 .mzfb-bg .mzfl-hero__visual:not(.has-image) { background: none; border-color: transparent; overflow: visible; }
