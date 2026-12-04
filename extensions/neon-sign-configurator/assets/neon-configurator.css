@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Pacifico&family=Sacramento&family=Yellowtail&display=swap');
 
+/* The theme section can centre its blocks (flex, align-items: center). Then the app-block wrapper
+   shrinks/grows to the configurator's content width; with a 100vh-tall preview that content can be
+   wider than the screen and push the options panel off the right edge. Always fill the section. */
+.shopify-app-block:has(> .neon-configurator) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-self: stretch;
+}
+
 .neon-configurator {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
