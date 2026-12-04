@@ -394,6 +394,24 @@
 .mzfl-heroopt__art--led { font-family: Pacifico, 'Brush Script MT', cursive; font-size: 26px; color: #fff; text-shadow: 0 0 4px #fff, 0 0 12px var(--mzfb-accent), 0 0 26px var(--mzfb-accent); }
 .mzfl-heroopt__art--3d { font-family: Impact, 'Arial Narrow Bold', sans-serif; font-size: 30px; letter-spacing: 2px; color: #f6e7c8; text-shadow: 1px 1px 0 #c79a4a, 2px 2px 0 #a27a32, 3px 3px 0 #7a5820, 0 0 22px rgba(255,200,120,.55); background: linear-gradient(180deg, #2a2118, #0f0b07); }
 
+/* ---------------- Section background image (block setting) ----------------
+   The wrapper spans the whole section; the configurator inside becomes transparent.
+   ::before = darkness overlay; in "top" mode it matches the image height and fades into the colour. */
+.mzfb-bg { position: relative; overflow: clip; width: 100%; background-color: var(--mzfb-bg-c, #07060d); background-image: var(--mzfb-bg-d); background-repeat: no-repeat; background-position: center top; background-size: 100% auto; }
+.mzfb-bg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; aspect-ratio: var(--mzfb-bg-r, 1.5); background: linear-gradient(180deg, rgba(0,0,0,var(--mzfb-bg-o, 0)) 0%, rgba(0,0,0,var(--mzfb-bg-o, 0)) 62%, var(--mzfb-bg-c, #07060d) 100%); pointer-events: none; }
+.mzfb-bg--cover, .mzfb-bg--fixed { background-size: cover; background-position: center; }
+.mzfb-bg--cover::before, .mzfb-bg--fixed::before { bottom: 0; aspect-ratio: auto; background: rgba(0,0,0,var(--mzfb-bg-o, 0)); }
+.mzfb-bg--fixed { background-attachment: fixed; }
+@media (hover: none) { .mzfb-bg--fixed { background-attachment: scroll; } }
+@media (max-width: 749px) {
+  .mzfb-bg--top:not(.has-m) { background-size: auto 620px; }
+  .mzfb-bg--top:not(.has-m)::before { aspect-ratio: auto; height: 620px; }
+  .mzfb-bg.has-m { background-image: var(--mzfb-bg-m); }
+  .mzfb-bg.has-m::before { aspect-ratio: var(--mzfb-bg-rm, 1); }
+  .mzfb-bg--cover.has-m::before, .mzfb-bg--fixed.has-m::before { aspect-ratio: auto; }
+}
+.mzfb-bg > .mzfb { background: transparent; border-radius: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .mzfb-tier, .mzfb-tier__icon, .mzfb-tier__fx::before, .mzfl-neon__1 { animation: none !important; }
 }
