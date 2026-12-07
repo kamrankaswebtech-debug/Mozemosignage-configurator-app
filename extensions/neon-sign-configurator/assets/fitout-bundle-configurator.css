@@ -368,6 +368,15 @@
 .mzfl-bizrow__title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 46px; height: 3px; border-radius: 3px; background: var(--mzfb-accent); box-shadow: 0 0 10px var(--mzfb-accent); }
 .mzfl-bizgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
 .mzfl-biz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 92px; padding: 12px 8px; border-radius: 12px; border: 1px solid var(--mzfb-border); background: var(--mzfb-panel); color: var(--mzfb-text) !important; font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none !important; transition: transform .2s, border-color .2s, box-shadow .2s; }
+/* Long words (e.g. "accommodation") stay inside the box: desktop widens that box; on narrow grids the JS shrinks the label font to fit (fitBizLabels). */
+.mzfl-biz { min-width: 0; }
+.mzfl-biz > span:last-child { display: block; align-self: stretch; }
+/* Desktop: one flexible row; a box with a long word ("accommodation") gets a little wider, the others share the rest. */
+@media (min-width: 761px) {
+  .mzfl-bizgrid { display: flex; flex-wrap: wrap; }
+  .mzfl-bizgrid > .mzfl-biz { flex: 1 1 0; min-width: auto; max-width: 170px; }
+}
+.mzfl-biz > span:last-child.is-tight { overflow-wrap: anywhere; }
 .mzfl-biz:hover { transform: translateY(-3px); border-color: var(--mzfb-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--mzfb-accent) 30%, transparent); }
 .mzfl-biz__ic { display: inline-flex; color: var(--mzfb-accent); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mzfb-accent) 60%, transparent)); }
 .mzfl-biz__ic img { width: 26px; height: 26px; object-fit: contain; }
@@ -381,8 +390,9 @@
 .mzfl-included { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; }
 .mzfl-included__item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; text-align: center; color: var(--mzfb-text); }
 .mzfl-included__ic { color: var(--mzfb-accent); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mzfb-accent) 60%, transparent)); }
-.mzfl-sizes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.mzfl-size { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--mzfb-accent) 40%, transparent); background: color-mix(in srgb, var(--mzfb-accent) 6%, transparent); }
+/* At most 5 columns; never narrower than the longest price (--mzfl-cell, set by the JS from the formatted prices). */
+.mzfl-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--mzfl-cell, 64px), calc((100% - 32px) / 5))), 1fr)); gap: 8px; }
+.mzfl-size { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--mzfb-accent) 40%, transparent); background: color-mix(in srgb, var(--mzfb-accent) 6%, transparent); }
 .mzfl-size span { font-size: 12px; color: var(--mzfb-text); }
 .mzfl-size b { font-size: 14px; white-space: nowrap; font-weight: 800; color: var(--mzfb-accent); text-shadow: 0 0 10px color-mix(in srgb, var(--mzfb-accent) 50%, transparent); }
 .mzfl-heroopts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -422,6 +432,7 @@
 @media (max-width: 1100px) {
   .mzfl-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .mzfl-perfect { grid-column: 1 / -1; }
+  .mzfl-bizrow { grid-template-columns: minmax(0, 1fr); }
   .mzfl-perfect ul { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -430,7 +441,6 @@
   .mzfl-bizrow { grid-template-columns: minmax(0, 1fr); }
   .mzfl-feature { border-right: 0; }
   .mzfl-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mzfl-sizes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mzfl-heroopts { grid-template-columns: minmax(0, 1fr); }
   .mzfb-tiers { grid-template-columns: minmax(0, 1fr); }
   .mzfb-sec { gap: 8px; letter-spacing: 1px; }

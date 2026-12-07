@@ -1612,8 +1612,11 @@
             }
             if (L.showSizes && D.sizes.length) {
                 var code = window.MozCurrency ? window.MozCurrency.code() : '';
-                panels += '<div class="mzfl-panel"><h3>' + esc(L.sizesTitle) + (code ? ' <small>(' + esc(code) + ')</small>' : '') + '</h3><div class="mzfl-sizes">' + D.sizes.map(function (z) {
-                    return '<div class="mzfl-size"><span>' + z.cm + 'cm</span><b>' + money(z.price).replace(/\s+[A-Z]{3}$/, '').replace(/([.,])00(?!\d)/, '') + '</b></div>';
+                // Column width follows the longest price, so long currency formats (e.g. "Dh 12,336.28") never overflow.
+                var sizeLabels = D.sizes.map(function (z) { return money(z.price).replace(/\s+[A-Z]{3}$/, '').replace(/([.,])00(?!\d)/, ''); });
+                var longest = sizeLabels.reduce(function (n, s) { return Math.max(n, s.length); }, 4);
+                panels += '<div class="mzfl-panel"><h3>' + esc(L.sizesTitle) + (code ? ' <small>(' + esc(code) + ')</small>' : '') + '</h3><div class="mzfl-sizes" style="--mzfl-cell:' + Math.round(longest * 8.8 + 18) + 'px">' + D.sizes.map(function (z, zi) {
+                    return '<div class="mzfl-size"><span>' + z.cm + 'cm</span><b>' + esc(sizeLabels[zi]) + '</b></div>';
                 }).join('') + '</div></div>';
             }
             var heroTier = D.tiers.find(function (t) { return t.slots.some(function (x) { return x.hero; }); });
@@ -1626,7 +1629,33 @@
             }
             if (panels) html += '<div class="mzfl-bottom">' + panels + '</div>';
             root.innerHTML = html;
+            fitBizLabels();
         }
+
+        // Business box labels: shrink the font (down to 9.5px) until the longest word fits the box,
+        // so names like "accommodation" never spill out or break mid-word. Works for any font / name.
+        function fitBizLabels() {
+            root.querySelectorAll('.mzfl-biz > span:last-child').forEach(function (s) {
+                s.style.fontSize = '';
+                s.classList.remove('is-tight');
+                var size = parseFloat(getComputedStyle(s).fontSize) || 12.5;
+                while (s.scrollWidth > s.clientWidth + 1 && size > 9.5) {
+                    size -= 0.5;
+                    s.style.fontSize = size + 'px';
+                }
+                if (s.scrollWidth > s.clientWidth + 1) s.classList.add('is-tight');
+            });
+            // Size & price grid: column width = the widest rendered price (real font), so no price overflows its box.
+            var sizes = root.querySelector('.mzfl-sizes');
+            if (sizes) {
+                var widest = 0;
+                sizes.querySelectorAll('.mzfl-size b').forEach(function (b) { widest = Math.max(widest, b.getBoundingClientRect().width); });
+                if (widest > 0) sizes.style.setProperty('--mzfl-cell', Math.ceil(widest + 16) + 'px');
+            }
+        }
+        var fitTimer = null;
+        window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitBizLabels, 120); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBizLabels);
 
         root.addEventListener('click', function (e) {
             var b = e.target.closest('[data-scroll-tiers]');

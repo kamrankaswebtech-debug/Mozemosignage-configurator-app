@@ -2836,29 +2836,6 @@ function initSign3dConfigurator(root) {
         return applicable;
     }
 
-    // Stacked shadow layers simulate real acrylic/letter depth — more depth (mm) = more
-    // visible extruded "steps" behind the front face. Works for both text (text-shadow)
-    // and the uploaded logo image (drop-shadow filter, built separately below).
-    function buildExtrusionShadow(depthMm) {
-        const steps = Math.max(3, Math.min(14, Math.round((depthMm || 10) / 1.5)));
-        const layers = [];
-        for (let i = 1; i <= steps; i++) {
-            const alpha = (0.28 + (i / steps) * 0.3).toFixed(2);
-            layers.push(i + 'px ' + i + 'px 0 rgba(0,0,0,' + alpha + ')');
-        }
-        return layers.join(', ');
-    }
-
-    function buildExtrusionFilter(depthMm) {
-        const steps = Math.max(3, Math.min(14, Math.round((depthMm || 10) / 1.5)));
-        const layers = [];
-        for (let i = 1; i <= steps; i++) {
-            const alpha = (0.3 + (i / steps) * 0.3).toFixed(2);
-            layers.push('drop-shadow(' + i + 'px ' + i + 'px 0 rgba(0,0,0,' + alpha + '))');
-        }
-        return layers.join(' ');
-    }
-
     function updateDepthVisual() {
         const depthOption = depthSelect ? depthSelect.options[depthSelect.selectedIndex] : null;
         const depthMm = parseFloat(depthOption?.value) || 10;
@@ -6777,12 +6754,6 @@ function initSign3dConfigurator(root) {
         const span = (Number(maxCm) || 120) / lo;
         const p = span > 1.2 ? Math.log(Math.pow(4, 0.38)) / Math.log(span) : 0.38;
         return 255 * Math.pow(Math.max(10, Number(cm) || lo) / lo, p);
-    }
-    // Wall Mount: true scale on the wooden panel — the largest size offered fills ~76% of the panel's
-    // width, every other size in exact proportion (so every size sits fully on the wood).
-    function lbxMountPxPerCm() {
-        const largest = Math.max(60, lbSizes.reduce((m, r) => Math.max(m, r.w), 0), Number(getWidthCm()) || 0);
-        return ((LBX_WALL.panelR - LBX_WALL.panelL) * 0.76) / largest;
     }
     // Wall Mount box width in photo pixels for a size in cm: the largest size fills ~86% of the
     // panel's width (client: a bit larger, never wider than the brown wall, side return included);

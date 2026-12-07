@@ -1152,13 +1152,6 @@ function initConfigurator(root) {
         }
     }
 
-    function refreshAllLetterTransforms() {
-        if (!textFlex) return;
-        textFlex.querySelectorAll('.neon-configurator__letter').forEach((span) => {
-            applyLetterTransform(span, Number(span.dataset.letterIndex));
-        });
-    }
-
     function hideSelectionBox() {
         if (selectionBox) selectionBox.hidden = true;
         if (textFlex) {
@@ -1209,13 +1202,6 @@ function initConfigurator(root) {
         span.style.transform = 'translate(' + off.x + 'px, ' + off.y + 'px) scale(' + scale + ')';
     }
 
-    function refreshAllIconTransforms() {
-        if (!iconsContainer) return;
-        iconsContainer.querySelectorAll('.neon-configurator__preview-icon').forEach((span) => {
-            applyIconTransform(span, Number(span.dataset.iconIndex));
-        });
-    }
-
     function updateIconsContainerTransform() {
         if (!iconsContainer) return;
         iconsContainer.style.transform = 'rotate(' + textRotation + 'deg) scale(' + iconGroupScale + ')';
@@ -1230,13 +1216,6 @@ function initConfigurator(root) {
         });
         const target = iconsContainer.querySelector('[data-icon-index="' + index + '"]');
         showSelectionBoxAround(target);
-    }
-
-    function selectIconGroup() {
-        hideSelectionBox();
-        activeSelectionKind = 'icon';
-        selectedIconIndex = null;
-        showSelectionBoxAround(iconsContainer);
     }
 
 

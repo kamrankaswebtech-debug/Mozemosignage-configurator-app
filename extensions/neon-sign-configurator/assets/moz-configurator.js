@@ -1167,15 +1167,6 @@
     function designUrl(ctx) {
         return ctx.logo.url || (ctx.logo.name ? 'Upload not finished — customer to resend' : 'Not uploaded — customer to supply artwork');
     }
-    function swatchItems(list) {
-        return bySort(list).map((c) => ({ name: c.n || c.l, hex: c.h || c.hc || '#ffffff', price: c.p }));
-    }
-    function cardItems(list, extra) {
-        return bySort(list).map((o) => Object.assign({ label: o.l, price: o.p, src: o }, extra ? extra(o) : {}));
-    }
-    function addonItems(list) {
-        return bySort(list).map((a) => ({ label: a.l, price: a.p, free: !!a.f, src: a }));
-    }
     function metalVisual(label) {
         return (v) => {
             const s = el('span', 'moz-cfg__metal');
