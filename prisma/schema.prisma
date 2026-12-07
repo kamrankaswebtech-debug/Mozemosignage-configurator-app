@@ -117,3 +117,20 @@ model FitoutQuote {
 
   @@index([shop])
 }
+
+// One row = one "Configuration = Config-<price>" variant that the pricing proxy handed to a
+// storefront customer (any configurator or bundle). lastUsedAt is refreshed every time the same
+// variant is handed out again. The automatic variant cleanup only ever deletes variants that
+// have not been used for several days, so a variant sitting in a live cart is never removed.
+model ConfigVariantUsage {
+  id         String   @id @default(cuid())
+  shop       String
+  productId  String // gid://shopify/Product/...
+  variantId  String // gid://shopify/ProductVariant/...
+  price      String
+  lastUsedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@unique([shop, variantId])
+  @@index([shop, productId])
+}

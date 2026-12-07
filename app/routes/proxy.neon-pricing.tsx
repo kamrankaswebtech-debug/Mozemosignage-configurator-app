@@ -1,8 +1,9 @@
 import type { ActionFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
+import { beginPricingRequest, freeVariantRoom, recordVariantUse, scheduleVariantCleanup } from "../utils/config-variants.server";
 
 export async function action({ request }: ActionFunctionArgs) {
-    const { admin } = await authenticate.public.appProxy(request);
+    const { admin, session } = await authenticate.public.appProxy(request);
 
     if (!admin) {
         return Response.json({ error: "Unauthorized or app not installed on this shop" }, { status: 401 });
@@ -20,14 +21,14 @@ export async function action({ request }: ActionFunctionArgs) {
     // Any unexpected failure (Shopify API throttling, network) answers with JSON, so the storefront
     // can retry instead of failing on an HTML error page.
     try {
-        return await handlePricing(request, admin);
+        return await handlePricing(request, admin, session?.shop);
     } catch (err) {
         console.error("Neon Pricing Proxy: unexpected error", err);
         return Response.json({ error: "Pricing temporarily unavailable — please try again", retry: true }, { status: 503 });
     }
 }
 
-async function handlePricing(request: Request, admin: any) {
+async function handlePricing(request: Request, admin: any, shop: string | undefined) {
     const body = await request.json();
     const { productId, price } = body;
 
@@ -39,6 +40,28 @@ async function handlePricing(request: Request, admin: any) {
     const optionValue = `Config-${priceString}`;
     const gid = `gid://shopify/Product/${productId}`;
 
+    // Registers this request so the automatic variant cleanup never deletes a variant while it
+    // is being handed to a customer (see app/utils/config-variants.server.ts).
+    const release = await beginPricingRequest(shop, gid);
+    try {
+        const response = await resolveConfigVariant(admin, shop, gid, priceString, optionValue);
+        if (response.ok) {
+            const data = await response.clone().json().catch(() => null);
+            if (data?.variantId) {
+                await recordVariantUse(shop, gid, `gid://shopify/ProductVariant/${data.variantId}`, priceString);
+                // A new variant was created: keep the product's variant count in check (background).
+                if (data.reused === false) scheduleVariantCleanup(admin, shop, gid);
+            }
+        }
+        return response;
+    } finally {
+        release();
+    }
+}
+
+// Finds or creates the "Configuration = Config-<price>" variant for the configured price.
+// (Unchanged pricing logic; only the last-resort retry near Shopify's variant limit is new.)
+async function resolveConfigVariant(admin: any, shop: string | undefined, gid: string, priceString: string, optionValue: string) {
     // Step 1: Look at the product's current options AND existing variants in one call
     const stateResponse = await admin.graphql(
         `#graphql
@@ -157,35 +180,38 @@ async function handlePricing(request: Request, admin: any) {
     }
 
     // Step 4: No matching variant found — create a new one for this exact price.
-    const response = await admin.graphql(
-        `#graphql
+    const createVariant = async () => {
+        const response = await admin.graphql(
+            `#graphql
     mutation createConfiguredVariant($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
       productVariantsBulkCreate(productId: $productId, variants: $variants) {
         productVariants { id price }
         userErrors { field message }
       }
     }`,
-        {
-            variables: {
-                productId: gid,
-                variants: [
-                    {
-                        price: priceString,
-                        inventoryPolicy: "CONTINUE",
-                        optionValues: [
-                            {
-                                optionName: "Configuration",
-                                name: optionValue,
-                            },
-                        ],
-                    },
-                ],
-            },
-        }
-    );
+            {
+                variables: {
+                    productId: gid,
+                    variants: [
+                        {
+                            price: priceString,
+                            inventoryPolicy: "CONTINUE",
+                            optionValues: [
+                                {
+                                    optionName: "Configuration",
+                                    name: optionValue,
+                                },
+                            ],
+                        },
+                    ],
+                },
+            }
+        );
+        const data = await response.json();
+        return data.data?.productVariantsBulkCreate;
+    };
 
-    const data = await response.json();
-    const result = data.data?.productVariantsBulkCreate;
+    let result = await createVariant();
 
     if (result?.userErrors?.length > 0) {
         // Usually "already exists": another request created this price at the same moment.
@@ -195,8 +221,15 @@ async function handlePricing(request: Request, admin: any) {
         if (verified) {
             return Response.json({ variantId: verified.id.split("/").pop(), price: verified.price, reused: true, fixed: !!verified.fixed });
         }
-        console.error("Neon Pricing Proxy: userErrors", result.userErrors);
-        return Response.json({ error: result.userErrors[0].message }, { status: 422 });
+        // Last resort: the product is close to Shopify's 2048-variant limit — free room by
+        // removing long-unused variants, then try once more.
+        if (await freeVariantRoom(admin, shop, gid)) {
+            result = await createVariant();
+        }
+        if (!result || result.userErrors?.length > 0) {
+            console.error("Neon Pricing Proxy: userErrors", result?.userErrors);
+            return Response.json({ error: result?.userErrors?.[0]?.message || "Variant creation failed" }, { status: 422 });
+        }
     }
 
     const newVariant = result?.productVariants?.[0];
