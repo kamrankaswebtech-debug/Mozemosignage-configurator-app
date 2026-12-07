@@ -846,6 +846,9 @@ function initConfigurator(root) {
     const shapeSource = root.querySelector('[data-shape-source]');
     const backboardDefs = root.querySelector('[data-backboard-defs]');
     let shapeFilterValue = 'none';
+    // State for applyShapeFilter() (declared up here so any early call is safe).
+    let shapeFilterFlip = false;
+    let shapeFilterSignature = '';
     const textWrap = root.querySelector('[data-text-wrap]');
     const BACKBOARD_SOLID_SHAPES = ['rectangle', 'open-box', 'acrylic-stand-middle'];
     const previewStage = root.querySelector('[data-preview-stage]');
@@ -1411,26 +1414,38 @@ function initConfigurator(root) {
     }
 
     // Re-applies the SVG filter so the browser recomputes it against the current layout.
+    // Some browsers cache an SVG filter's region against the element's PREVIOUS size, so
+    // whenever the backboard box, the filter or its definitions change, the `filter` value
+    // is switched between two visually identical forms (`url(#id)` and
+    // `url(#id) opacity(1)`). A changed value forces a fresh filter computation in the SAME
+    // frame. The old approach (filter -> 'none', then re-apply on the next frame) painted
+    // frames with no backboard at all and rendered the heavy filter twice per change,
+    // which made size changes blink and lag. Nothing relevant changed -> nothing is done,
+    // so unrelated updates (price, options, etc.) never re-run the filter.
     function applyShapeFilter() {
         if (!shapeSource) return;
-        shapeSource.style.filter = 'none';
-        void shapeSource.offsetHeight;
-        requestAnimationFrame(() => {
-            shapeSource.style.filter = shapeFilterValue;
-        });
+        if (shapeFilterValue === 'none') {
+            shapeSource.style.filter = 'none';
+            shapeFilterSignature = '';
+            return;
+        }
+        const signature = shapeFilterValue + '|' + (backboardDefs ? backboardDefs.dataset.key : '') +
+            '|' + shapeSource.style.width + '|' + shapeSource.offsetHeight;
+        if (signature === shapeFilterSignature && shapeSource.style.filter) return;
+        shapeFilterSignature = signature;
+        shapeFilterFlip = !shapeFilterFlip;
+        shapeSource.style.filter = shapeFilterFlip ? shapeFilterValue + ' opacity(1)' : shapeFilterValue;
     }
 
+    // ResizeObserver callbacks run after layout but BEFORE paint, so re-syncing the
+    // backboard box here lands in the same frame as the text change (no one-frame lag and
+    // no extra filter render). shape-source is absolutely positioned, so resizing it can
+    // never resize contentFlex again (no observer loop).
     function setupShapeSourceObserver() {
         if (!contentFlex || typeof ResizeObserver === 'undefined') return;
-        let queued = false;
         const ro = new ResizeObserver(() => {
-            if (queued) return;
-            queued = true;
-            requestAnimationFrame(() => {
-                queued = false;
-                syncShapeSourceBox();
-                applyShapeFilter();
-            });
+            syncShapeSourceBox();
+            applyShapeFilter();
         });
         ro.observe(contentFlex);
     }

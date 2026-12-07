@@ -95,7 +95,10 @@
     align-items: center;
     justify-content: center;
     max-width: 100%;
-    transition: background-color 0.3s ease, padding 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    /* No `padding` transition on purpose: an animated padding changes the box size on every
+       frame, which forces the SVG backboard filter (Cut Around / Cut to Letter / Acrylic
+       Stand) to be recomputed on every frame and made size/style changes lag and flicker. */
+    transition: background-color 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
     position: relative;
 }
 
@@ -636,7 +639,10 @@
     color: #ffffff;
     text-align: center;
     word-break: break-word;
-    transition: font-size 0.25s ease, color 0.25s ease;
+    /* No `font-size` transition on purpose: the backboard copy (shape-source) switches size
+       instantly, so an animated text size made the text and its backboard drift apart, and
+       every animation frame re-ran the heavy SVG backboard filter (size-change lag). */
+    transition: color 0.25s ease;
 }
 
 .neon-configurator__letter {
