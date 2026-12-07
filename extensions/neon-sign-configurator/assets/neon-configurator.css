@@ -115,6 +115,15 @@
     justify-items: center;
     align-items: center;
     max-width: 100%;
+    /* Gives the sign (text + SVG backboard filter) its own compositing layer. Without it the
+       sign is painted into the large sticky preview layer, and every unrelated repaint of that
+       layer while the page scrolls re-runs the very expensive feMorphology backboard filter.
+       Raster then falls behind the scroll and the browser shows missing (dark / blank) tiles
+       over the preview and the panel. With its own layer the filter is rasterised once per
+       real change (text, size, colour, style) and simply reused while scrolling.
+       The filtered element itself must NOT be promoted (would re-apply the filter every
+       frame in the compositor) — only this wrapper. */
+    will-change: transform;
 }
 
 .neon-configurator__shape-source {
