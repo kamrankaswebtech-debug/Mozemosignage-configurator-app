@@ -87,8 +87,79 @@
         checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
         mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
         gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/>',
-        star: FITOUT_ICONS.star.svg
+        star: FITOUT_ICONS.star.svg,
+        bulb: FITOUT_ICONS.bulb.svg,
+        chain: '<path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
     };
+    // Built-in neon symbols for the live preview. Same set as app/utils/fitout-symbols.ts — keep in sync.
+    var SYMBOL_OWN = {
+        bean: ['Coffee bean', '<path d="M15.9 4.4c2.9 1.7 3.4 6.4 1 10.5s-6.8 6-9.8 4.3-3.4-6.4-1-10.5 6.8-6 9.8-4.3z"/><path d="M15.9 4.4c-1.5 2.6.3 5.3-1.6 8.5s-5.2 3.4-7.2 6.8"/>'],
+        cupcake: ['Cupcake', '<path d="M6 12h12l-1.6 8H7.6z"/><path d="M6 12a3 3 0 0 1 1.5-5.6 4.5 4.5 0 0 1 9 0A3 3 0 0 1 18 12"/><path d="M10 12l.5 8M14 12l-.5 8"/>'],
+        cake: ['Cake', '<path d="M4 21h16M5 21v-7h14v7"/><path d="M5 17c1.5 1 2.5 1 3.5 0s2.5-1 3.5 0 2.5 1 3.5 0 2.5-1 3.5 0"/><path d="M8 14v-3M12 14v-3M16 14v-3"/><path d="M8 8.5c-.6-.7 0-1.5 0-2.5M12 8.5c-.6-.7 0-1.5 0-2.5M16 8.5c-.6-.7 0-1.5 0-2.5"/>'],
+        donut: ['Donut', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M7 8.5l1 .6M15.5 6.8l-.4 1M17 13.5l-1 .3M9 16.5l.6-.8"/>'],
+        icecream: ['Ice cream', '<path d="M8 11l4 10 4-10"/><path d="M7.5 11a4.5 4.5 0 1 1 9 0z"/>'],
+        pizza: ['Pizza slice', '<path d="M12 21 3.5 5.5a15 15 0 0 1 17 0z"/><path d="M5 8.2a12 12 0 0 1 14 0"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="13.5" r="1"/><circle cx="12" cy="17" r=".8"/>'],
+        burger: ['Burger', '<path d="M4 10c0-3.3 3.6-6 8-6s8 2.7 8 6z"/><path d="M3 13.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/><path d="M4 17h16v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>'],
+        beer: ['Beer mug', '<path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M6 8a2.5 2.5 0 0 1 1.5-4.5 3 3 0 0 1 5.3-.5A2.5 2.5 0 0 1 16 5.5V8"/><path d="M9.5 12v5M12.5 12v5"/>'],
+        wine: ['Wine glass', '<path d="M8 3h8v5a4 4 0 0 1-8 0z"/><path d="M12 12v9M8.5 21h7"/><path d="M8 6.5h8"/>'],
+        flag: ['Chequered flag', '<path d="M5 21V3"/><path d="M5 4h14v10H5"/><path d="M9.7 4v10M14.3 4v10M5 9h14"/><path d="M5 4h4.7v5H5zM14.3 4H19v5h-4.7zM9.7 9h4.6v5H9.7z"/>'],
+        wheel: ['Wheel', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 6.5v4M12 13.5v4M6.5 12h4M13.5 12h4"/>'],
+        speedo: ['Speedometer', '<path d="M4.2 17a9 9 0 1 1 15.6 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/><path d="M6 12h1M12 6v1M18 12h-1M7.8 7.8l.7.7"/>'],
+        kettlebell: ['Kettlebell', '<path d="M8.5 9.5V7a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="14.5" r="6.5"/>'],
+        pulse: ['Heartbeat', '<path d="M3 12h4l2-5 4 10 2-5h6"/>'],
+        comb: ['Comb', '<path d="M4 9h16v3H4z"/><path d="M6 12v6M9 12v6M12 12v6M15 12v6M18 12v6"/>'],
+        mustache: ['Moustache', '<path d="M12 12c-1.5-2-4-3-6-1.5-1 .8-1.5 2-2.5 2 1 2 4 3 6 1.5 1-.8 2-1.3 2.5-2zM12 12c1.5-2 4-3 6-1.5 1 .8 1.5 2 2.5 2-1 2-4 3-6 1.5-1-.8-2-1.3-2.5-2z"/>'],
+        lips: ['Lips', '<path d="M3 12c2-3 4.5-4.5 6.5-3.2.9.6 1.7.6 2.5.1.8.5 1.6.5 2.5-.1C16.5 7.5 19 9 21 12c-2.5 3.5-5.5 5-9 5s-6.5-1.5-9-5z"/><path d="M3 12h18"/>'],
+        hanger: ['Clothes hanger', '<path d="M12 7.5a2 2 0 1 1 2-2c0 1.2-2 1.5-2 3L3 15a1.2 1.2 0 0 0 .7 2h16.6a1.2 1.2 0 0 0 .7-2l-9-6.5"/>'],
+        headphones: ['Headphones', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],
+        mic: ['Microphone', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'],
+        key: ['Key', '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l2 2M18.5 4.5l2 2"/>'],
+        tooth: ['Tooth', '<path d="M7 3.5c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7.5.4 2.6 1 5 2.5 5s1.7-3 2.5-5c.4-1 1.6-1 2 0 .8 2 1 5 2.5 5s2.1-2.4 2.5-5c.5-3 2-4.5 2-7.5 0-2.5-1.5-4.5-4-4.5-2 0-3 1-5 1s-3-1-5-1z"/>'],
+        paw: ['Paw print', '<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="10.5" r="1.8"/><path d="M8 17.5c0-2.5 2-5 4.5-5s4.5 2.5 4.5 4.5c0 2-1.5 3-3 2.5-1-.3-2-.3-3 0-1.5.5-3 0-3-2z"/>'],
+        smile: ['Smiley', '<circle cx="12" cy="12" r="9"/><path d="M8 14.5a5 5 0 0 0 8 0"/><path d="M9 9.5v.5M15 9.5v.5"/>'],
+        sun: ['Sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'],
+        moon: ['Moon', '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'],
+        arrow: ['Arrow', '<path d="M3 12h16M14 6l6 6-6 6"/>'],
+        book: ['Book', '<path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>'],
+        ball: ['Ball', '<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M16 10.4l4.5-1.5M14.5 15.1l2.8 3.8M9.5 15.1l-2.8 3.8M8 10.4 3.5 8.9"/>']
+    };
+    var SYMBOL_FROM_ICONS = {
+        coffee: 'Coffee cup', restaurant: 'Knife & fork', bar: 'Cocktail', gym: 'Dumbbell', retail: 'Shopping bag',
+        salon: 'Scissors', hotel: 'Bed', creative: 'Paint palette', music: 'Music note', car: 'Car', carwash: 'Water drop',
+        medical: 'Medical cross', wellness: 'Leaf', gaming: 'Game controller', rings: 'Rings', celebration: 'Party popper',
+        house: 'House', school: 'Graduation cap', flower: 'Flower', trophy: 'Trophy', camera: 'Camera', bulb: 'Light bulb',
+        heart: 'Heart', star: 'Star', sparkle: 'Sparkle', tag: 'Price tag', crown: 'Crown', bolt: 'Lightning bolt',
+        diamond: 'Diamond', tools: 'Wrench', laptop: 'Laptop', pen: 'Pencil'
+    };
+    var NEON_SYMBOLS = {};
+    Object.keys(SYMBOL_FROM_ICONS).forEach(function (k) { if (FITOUT_ICONS[k]) NEON_SYMBOLS[k] = { label: SYMBOL_FROM_ICONS[k], svg: FITOUT_ICONS[k].svg }; });
+    Object.keys(SYMBOL_OWN).forEach(function (k) { NEON_SYMBOLS[k] = { label: SYMBOL_OWN[k][0], svg: SYMBOL_OWN[k][1] }; });
+    var SYMBOLS_BY_ICON = {
+        coffee: ['coffee', 'bean', 'cupcake', 'cake', 'donut', 'heart'],
+        restaurant: ['restaurant', 'burger', 'pizza', 'wine', 'heart', 'star'],
+        bar: ['bar', 'beer', 'wine', 'music', 'star', 'moon'],
+        gym: ['gym', 'kettlebell', 'bolt', 'pulse', 'trophy', 'star'],
+        retail: ['retail', 'hanger', 'tag', 'heart', 'sparkle', 'star'],
+        store: ['star', 'heart', 'sparkle', 'arrow', 'bolt', 'smile'],
+        salon: ['salon', 'comb', 'lips', 'mustache', 'heart', 'sparkle'],
+        hotel: ['hotel', 'key', 'moon', 'star', 'crown', 'wine'],
+        office: ['bulb', 'laptop', 'bolt', 'star', 'arrow', 'sparkle'],
+        creative: ['creative', 'pen', 'heart', 'star', 'sparkle', 'crown'],
+        music: ['music', 'headphones', 'mic', 'star', 'bolt', 'moon'],
+        car: ['car', 'flag', 'wheel', 'tools', 'speedo', 'bolt'],
+        carwash: ['carwash', 'car', 'sparkle', 'wheel', 'flag', 'star'],
+        medical: ['medical', 'tooth', 'heart', 'pulse', 'smile', 'wellness'],
+        wellness: ['wellness', 'heart', 'moon', 'sun', 'sparkle', 'smile'],
+        gaming: ['gaming', 'bolt', 'headphones', 'star', 'crown', 'trophy'],
+        rings: ['rings', 'heart', 'sparkle', 'wine', 'celebration', 'diamond'],
+        celebration: ['celebration', 'star', 'heart', 'wine', 'music', 'sparkle'],
+        house: ['house', 'key', 'heart', 'star', 'sun', 'sparkle'],
+        school: ['school', 'book', 'bulb', 'pen', 'star', 'trophy'],
+        flower: ['flower', 'heart', 'wellness', 'sparkle', 'sun', 'star'],
+        trophy: ['trophy', 'ball', 'star', 'flag', 'bolt', 'crown'],
+        building: ['star', 'arrow', 'key', 'sparkle', 'crown', 'bolt']
+    };
+    var DEFAULT_SYMBOLS = ['star', 'heart', 'sparkle', 'bolt', 'crown', 'arrow'];
     function svgIcon(inner, size, width) {
         return '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="' + (width || 1.7) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
     }
@@ -154,6 +225,29 @@
         }
     }
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    // Backboard shape_type (Neon Signs Admin) -> preview style.
+    function boardShape(v) {
+        var t = String(v || '').toLowerCase();
+        if (/naked|none/.test(t)) return 'naked';
+        if (/stand/.test(t)) return 'stand';
+        if (/open/.test(t)) return 'openbox';
+        if (/letter/.test(t)) return 'letter';
+        if (/cut|contour|around/.test(t)) return 'around';
+        return 'rect';
+    }
+    function boardFill(c) {
+        if (!c || c.clear) return 'rgba(255,255,255,.16)';
+        var h = String(c.h || '').trim();
+        if (/^(#|rgb|hsl)/i.test(h)) return h;
+        return '#e8e8e8';
+    }
+    // A neon symbol: built-in line art (stroke) or a Quick Symbol image used as a mask (same as the Neon configurator).
+    function symbolHtml(sym) {
+        if (!sym) return '';
+        if (sym.svg) return '<span class="mzfb-sym" aria-hidden="true">' + svgIcon(sym.svg, 24, 1.9) + '</span>';
+        var u = 'url(' + JSON.stringify(sym.u) + ')';
+        return '<span class="mzfb-sym mzfb-sym--mask" aria-hidden="true" style="' + esc('-webkit-mask-image:' + u + ';mask-image:' + u) + '"></span>';
+    }
 
     async function loadConfig(root) {
         var cfg = readJson(root, '[data-mzfb-config]');
@@ -415,6 +509,36 @@
             .sort(function (a, b) { return (a.o || 0) - (b.o || 0); });
         if (!colours.length) colours = FALLBACK_COLOURS.slice();
 
+        // Live preview data shared with the Neon configurator (block JSON [data-mzfb-look]):
+        // w = wallpapers [url, label], s = backboard styles [label, price, shape, sort, image, showOn],
+        // c = backboard colours [label, price, hex, isClear, finish, sort, showOn], q = quick symbols [url, label, showOn].
+        var look = readJson(root, '[data-mzfb-look]') || {};
+        function lookRows(a) { return (Array.isArray(a) ? a : []).filter(Array.isArray); }
+        function byOrder(a, b) { return (a.o || 0) - (b.o || 0); }
+        var wallpapers = S.previewWallpapers === false ? [] : lookRows(look.w).filter(function (r) { return r[0]; })
+            .map(function (r) { return { url: String(r[0]), n: String(r[1] || 'Wallpaper') }; });
+        var boardOn = S.backboardOptions !== false;
+        var boardStyles = boardOn ? lookRows(look.s).filter(function (r) { return r[0] && showOn(r[5]); }).map(function (r) {
+            return { n: String(r[0]), p: Number(r[1]) || 0, shape: boardShape(r[2]), o: Number(r[3]) || 0, img: r[4] ? String(r[4]) : '' };
+        }).sort(byOrder) : [];
+        var boardColours = boardOn ? lookRows(look.c).filter(function (r) { return r[0] && showOn(r[6]); }).map(function (r) {
+            return { n: String(r[0]), p: Number(r[1]) || 0, h: String(r[2] || '#e8e8e8'), clear: r[3] === true, shiny: /shin|gloss|mirror|metal/i.test(String(r[4] || '') + ' ' + String(r[0])), o: Number(r[5]) || 0 };
+        }).sort(byOrder) : [];
+        var boardPricing = S.backboardPricing !== false;
+        var symOn = S.symbolsEnabled !== false;
+        var storeSyms = symOn && S.storeSymbols !== false ? lookRows(look.q).filter(function (r) { return r[0] && showOn(r[2]); })
+            .map(function (r) { return { u: String(r[0]), n: String(r[1] || 'Symbol') }; }) : [];
+
+        // OPEN / CLOSED sign on a metal chain: every bundle, smallest priced size unless Admin picked a priced size.
+        var hangSize = listPrice(Number(S.hangingSize)) > 0 ? Number(S.hangingSize)
+            : (D.sizes.map(function (z) { return z.cm; }).sort(function (a, b) { return a - b; })[0] || 0);
+        var hangMax = S.hangingMax == null ? 2 : Math.max(0, Math.round(Number(S.hangingMax) || 0));
+        var hangEnabled = S.hangingEnabled !== false && hangSize > 0 && hangMax > 0;
+        var hangLabel = String(S.hangingLabel || 'OPEN / CLOSED hanging sign');
+        var hangWords = (Array.isArray(S.hangingWordings) && S.hangingWordings.length ? S.hangingWordings : ['OPEN', 'CLOSED', "WE'RE OPEN", "COME IN, WE'RE OPEN"]).map(String);
+        var hangText = S.hangingText == null ? 'Hangs on a metal chain in your front window or door. Made in our smallest size.' : String(S.hangingText);
+        var HANG_PLACES = ['Front window', 'Front door', 'Counter', 'Other (tell us)'];
+
         var modes = [];
         if (S.allowReadyMade !== false) modes.push('design');
         if (S.allowText !== false) modes.push('text');
@@ -435,7 +559,7 @@
         };
         var landingCfg = rawCfg.landing || {};
 
-        var st = { step: steps[0], biz: null, tier: null, signs: [], active: 0, orderExtras: {}, designTab: 0, quoteOpen: false, busy: false, done: null, confirms: {} };
+        var st = { step: steps[0], biz: null, tier: null, signs: [], active: 0, orderExtras: {}, designTab: 0, quoteOpen: false, busy: false, done: null, confirms: {}, wall: wallpapers.length ? 0 : -1, wallPicked: false, lightsOff: false, symMore: false };
         orderExtras.forEach(function (x) { if (x.preselected) st.orderExtras[x.id] = true; });
         var uid = 0;
 
@@ -496,6 +620,7 @@
             if (S.extraSignsDiscount === 'custom') return Number(S.extraSignsPercent) || 0;
             return 0;
         }
+        function placementsFor(s) { return s && s.hang ? HANG_PLACES : placements(); }
         function placements() {
             var b = bizObj();
             var list = b && b.placements && b.placements.length ? b.placements : (S.genericPlacements || []);
@@ -506,6 +631,60 @@
             return b && b.ideas && b.ideas.length ? b.ideas : (S.genericIdeas || []);
         }
         function defaultTotals(t) { return tierTotals(t, listPrice); }
+        // Neon symbols: the business's picks (Admin), else the automatic set for its icon.
+        function recSymbols() {
+            var b = bizObj();
+            var list = b && Array.isArray(b.symbols) && b.symbols.length ? b.symbols : (b ? SYMBOLS_BY_ICON[bizIconKey(b)] : null) || DEFAULT_SYMBOLS;
+            return list.filter(function (k) { return NEON_SYMBOLS[k]; });
+        }
+        // Wallpaper matching the business (Cafe wallpaper for cafés…) until the customer picks one.
+        var WALL_HINTS = { coffee: /caf|coffee|bak/i, restaurant: /restaurant|dining|caf|food/i, bar: /bar|pub|disco|club/i, music: /disco|club|bar|stage/i, gym: /fit|gym|workout/i, hotel: /hotel|bed|living/i, house: /living|home|bed/i, office: /office|work ?space/i, salon: /salon|beauty|spa/i, wellness: /spa|wellness|living/i, gaming: /gam|disco/i };
+        function autoWall() {
+            if (st.wallPicked || !wallpapers.length) return;
+            var b = bizObj();
+            var hint = b ? WALL_HINTS[bizIconKey(b)] : null;
+            var hit = hint ? wallpapers.findIndex(function (w) { return hint.test(w.n); }) : -1;
+            st.wall = hit > -1 ? hit : 0;
+        }
+        function pairedSymbol(i) { var r = recSymbols(); return symOn && r.length ? r[i % r.length] : ''; }
+        function symbolOf(s) {
+            if (!symOn || !s || !s.symbol) return null;
+            if (s.symbol.k && NEON_SYMBOLS[s.symbol.k]) return { svg: NEON_SYMBOLS[s.symbol.k].svg, n: NEON_SYMBOLS[s.symbol.k].label };
+            if (s.symbol.u && storeSyms.some(function (x) { return x.u === s.symbol.u; })) return { u: s.symbol.u, n: s.symbol.n || 'Symbol' };
+            return null;
+        }
+        function showsSymbol(s) { return !is3d(s) && s.mode === 'text' && !!symbolOf(s); }
+        // Backboard: style + colour by name (Neon Signs Admin), first free one by default.
+        function defaultStyle(hang) {
+            if (!boardStyles.length) return null;
+            var free = boardStyles.filter(function (x) { return !(x.p > 0); });
+            var pool = free.length ? free : boardStyles;
+            return (hang ? pool.find(function (x) { return x.shape === 'rect'; }) : null) || pool[0];
+        }
+        function defaultBoardColour() {
+            if (!boardColours.length) return null;
+            var free = boardColours.filter(function (x) { return !(x.p > 0); });
+            var pool = free.length ? free : boardColours;
+            return pool.find(function (x) { return x.clear; }) || pool[0];
+        }
+        function styleOf(s) { return boardStyles.find(function (x) { return x.n === s.board; }) || defaultStyle(s.hang); }
+        function boardColourOf(s) {
+            var stl = styleOf(s);
+            if (stl && stl.shape === 'naked') return null;
+            return boardColours.find(function (x) { return x.n === s.boardColour; }) || defaultBoardColour();
+        }
+        function boardPrice(s) {
+            if (!boardPricing || is3d(s)) return 0;
+            var stl = styleOf(s);
+            var col = boardColourOf(s);
+            return (stl && stl.p > 0 ? stl.p : 0) + (col && col.p > 0 ? col.p : 0);
+        }
+        function boardText(s) {
+            var stl = styleOf(s);
+            if (!stl) return '';
+            var col = boardColourOf(s);
+            return 'Backboard: ' + stl.n + (col ? ' · ' + col.n : '');
+        }
         function fontName(v) { var f = fonts.find(function (x) { return x.v === v; }); return f ? f.n : familyOf(v); }
         function colourOf(s) { return s.colour >= 0 && colours[s.colour] ? colours[s.colour] : null; }
         function extraLabel(x) {
@@ -540,8 +719,37 @@
                 placementOther: '',
                 extras: signExtras.reduce(function (o, x) { if (x.preselected) o[x.id] = true; return o; }, {}),
                 notes: '',
-                file: null
+                file: null,
+                hang: false,
+                symbol: null,
+                symbolPos: 'left',
+                board: defaultStyle(false) ? defaultStyle(false).n : '',
+                boardColour: defaultBoardColour() ? defaultBoardColour().n : ''
             };
+        }
+        // OPEN / CLOSED hanging sign: an extra sign with one fixed size and wording only.
+        function newHang(n) {
+            var s = newSign(null, true, 1);
+            s.hang = true;
+            s.role = hangName(n);
+            s.sizes = [hangSize];
+            s.def = hangSize;
+            s.size = hangSize;
+            s.mode = 'text';
+            s.text = hangWords[0] || 'OPEN';
+            s.placement = HANG_PLACES[0];
+            s.board = defaultStyle(true) ? defaultStyle(true).n : '';
+            return s;
+        }
+        function hangName(n) { return 'Hanging sign' + (n > 1 ? ' ' + n : ''); }
+        function countOf(kind) { return st.signs.filter(function (x) { return kind === 'hang' ? x.hang : x.extra && !x.hang; }).length; }
+        function renumberExtras() {
+            var k = 0;
+            var h = 0;
+            st.signs.forEach(function (x) {
+                if (x.hang) x.role = hangName(++h);
+                else if (x.extra) x.role = 'Extra sign ' + (++k);
+            });
         }
 
         // Changing the bundle keeps what the customer already designed for the signs that still exist.
@@ -549,13 +757,14 @@
             var t = tierObj(key);
             if (!t) return;
             var old = (previous || st.signs).filter(function (s) { return !s.extra; });
-            var oldExtras = (previous || st.signs).filter(function (s) { return s.extra; });
+            var oldExtras = (previous || st.signs).filter(function (s) { return s.extra && !s.hang; });
+            var oldHangs = (previous || st.signs).filter(function (s) { return s && s.hang; });
             st.tier = t.key;
             st.signs = t.slots.map(function (slot, i) {
                 var s = newSign(slot, false);
                 var prev = old[i];
                 if (prev) {
-                    ['mode', 'design', 'text', 'font', 'colour', 'placement', 'placementOther', 'extras', 'notes', 'file', 'heroType'].forEach(function (k) { if (prev[k] !== undefined) s[k] = prev[k]; });
+                    ['mode', 'design', 'text', 'font', 'colour', 'placement', 'placementOther', 'extras', 'notes', 'file', 'heroType', 'symbol', 'symbolPos', 'board', 'boardColour'].forEach(function (k) { if (prev[k] !== undefined) s[k] = prev[k]; });
                     var picked = prev.def === undefined || prev.size !== prev.def;
                     if (picked && s.sizes.indexOf(prev.size) > -1) s.size = prev.size;
                     if (!s.hero) s.heroType = 'led';
@@ -573,7 +782,16 @@
                     st.signs.push(s);
                 });
             }
-            st.active = Math.min(st.active, st.signs.length - 1);
+            if (hangEnabled) {
+                oldHangs.slice(0, hangMax).forEach(function (prev, i) {
+                    var s = newHang(i + 1);
+                    Object.keys(prev).forEach(function (k) { if (['uid', 'sizes', 'def', 'size', 'hero', 'extra', 'role', 'hang', 'mode', 'design', 'file'].indexOf(k) < 0) s[k] = prev[k]; });
+                    if (fonts.every(function (f) { return f.v !== s.font; })) s.font = fonts[0].v;
+                    if (s.colour < 0 || s.colour >= colours.length) s.colour = 0;
+                    st.signs.push(s);
+                });
+            }
+            st.active = Math.max(0, Math.min(st.active, st.signs.length - 1));
         }
 
         function isReady(s) {
@@ -614,6 +832,8 @@
                     row.list += base;
                     var c = colourOf(s);
                     if (S.colourSurcharge && c && Number(c.p) > 0) { add(Number(c.p), 0); row.list += Number(c.p); }
+                    var bp = boardPrice(s);
+                    if (bp > 0) { add(bp, 0); row.list += bp; }
                     signExtras.forEach(function (x) {
                         if (!s.extras[x.id]) return;
                         row.extras.push(x);
@@ -654,7 +874,7 @@
                         if (c.file) c.file = c.file.status === 'done' ? { name: c.file.name, url: c.file.url, status: 'done', image: c.file.image } : null;
                         return c;
                     });
-                    localStorage.setItem(storeKey, JSON.stringify({ v: 1, at: Date.now(), biz: st.biz, tier: st.tier, signs: signs, orderExtras: st.orderExtras, step: st.step }));
+                    localStorage.setItem(storeKey, JSON.stringify({ v: 1, at: Date.now(), biz: st.biz, tier: st.tier, signs: signs, orderExtras: st.orderExtras, step: st.step, wall: st.wallPicked ? st.wall : null, off: st.lightsOff }));
                 } catch (e) { /* storage unavailable */ }
             }, 300);
         }
@@ -666,6 +886,8 @@
                 selectTier(d.tier, Array.isArray(d.signs) ? d.signs : []);
                 st.signs.forEach(function (s) { uid = Math.max(uid, s.uid || 0); });
                 st.orderExtras = d.orderExtras && typeof d.orderExtras === 'object' ? d.orderExtras : st.orderExtras;
+                if (typeof d.wall === 'number' && d.wall < wallpapers.length) { st.wall = d.wall; st.wallPicked = true; }
+                st.lightsOff = d.off === true;
                 st.step = steps.indexOf(d.step) > -1 ? d.step : (d.step === 'biz' || d.step === 'tier' ? 'select' : 'signs');
                 return true;
             } catch (e) {
@@ -691,9 +913,9 @@
                 el.disabled = (k === 'signs' || k === 'review') && !st.tier;
             });
             var layout = q('.mzfb-layout');
-            if (layout) layout.classList.toggle('is-wide', step === 'select');
+            if (layout) { layout.classList.toggle('is-wide', step === 'select'); layout.classList.toggle('is-studio', step === 'signs'); }
             if (step === 'select') renderSelect();
-            if (step === 'signs') renderSigns();
+            if (step === 'signs') { autoWall(); renderSigns(); }
             if (step === 'review') renderReview();
             renderSummary();
             saveDraft();
@@ -718,7 +940,7 @@
             info.innerHTML =
                 '<div class="mzfb-box"><h3>Recommended placements</h3><ul>' + (b.placements || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
                 '<p class="mzfb-note">' + (b.typical ? 'Typical fitout: <b>' + esc(b.typical) + '</b>' : '') + (rec ? (b.typical ? ' · ' : '') + 'Recommended: <span class="mzfb-tag">' + esc(rec.name) + '</span>' : '') + '</p></div>' +
-                '<div class="mzfb-box"><h3>Popular designs</h3><div class="mzfb-chips">' + (b.ideas || []).map(function (x) { return '<span class="mzfb-chip">' + esc(x) + '</span>'; }).join('') + '</div>' +
+                '<div class="mzfb-box"><h3>Popular designs</h3><div class="mzfb-chips">' + (b.ideas || []).map(function (x, i) { var k = pairedSymbol(i); return '<span class="mzfb-chip' + (k ? ' mzfb-chip--sym' : '') + '">' + (k ? svgIcon(NEON_SYMBOLS[k].svg, 14, 2) : '') + esc(x) + '</span>'; }).join('') + '</div>' +
                 '<p class="mzfb-note">' + (hasDesigns(b) && modes.indexOf('design') > -1 ? 'Ready-made ' + esc(b.name.toLowerCase()) + ' designs are available for every sign in step ' + (steps.indexOf('signs') + 1) + '.' : 'Use these ideas on any sign in step ' + (steps.indexOf('signs') + 1) + '.') + '</p></div>';
         }
 
@@ -760,14 +982,16 @@
         function renderSigns() {
             var t = tierObj();
             if (!t) return;
-            var extraCount = st.signs.filter(function (s) { return s.extra; }).length;
+            var extraCount = countOf('extra');
+            var hangCount = countOf('hang');
             q('[data-signs-title]').textContent = 'Design your ' + st.signs.length + ' ' + t.name + ' signs';
             q('[data-tabs]').innerHTML = st.signs.map(function (s, i) {
                 return '<button type="button" class="mzfb-tab' + (i === st.active ? ' is-active' : '') + (isReady(s) ? ' is-ready' : '') + (s.hero ? ' is-hero' : '') + '" data-sign="' + i + '">' +
-                    '<span class="mzfb-tab__a"><span class="mzfb-tab__dot"></span>Sign ' + (i + 1) + (s.hero ? ' · HERO' : '') + (s.extra ? ' · EXTRA' : '') + '</span>' +
+                    '<span class="mzfb-tab__a"><span class="mzfb-tab__dot"></span>Sign ' + (i + 1) + (s.hero ? ' · HERO' : '') + (s.hang ? ' · HANGING' : s.extra ? ' · EXTRA' : '') + '</span>' +
                     '<span class="mzfb-tab__b">' + esc(s.role) + ' · ' + (is3d(s) ? '3D' : s.size + 'cm') + '</span></button>';
             }).join('') +
-                (extraEnabled && extraCount < S.extraSignsMax ? '<button type="button" class="mzfb-tab mzfb-tab--add" data-add-extra>+ Add extra sign<span class="mzfb-tab__a">' + extraDiscountText(t) + '</span></button>' : '');
+                (extraEnabled && extraCount < S.extraSignsMax ? '<button type="button" class="mzfb-tab mzfb-tab--add" data-add-extra>+ Add extra sign<span class="mzfb-tab__a">' + extraDiscountText(t) + '</span></button>' : '') +
+                (hangEnabled && hangCount < hangMax ? '<button type="button" class="mzfb-tab mzfb-tab--add mzfb-tab--hang" data-add-hang>+ Add ' + esc(hangLabel) + '<span class="mzfb-tab__a">' + hangSize + ' cm · metal chain · ' + extraDiscountText(t) + '</span></button>' : '');
             renderEditor();
         }
         function extraDiscountText(t) {
@@ -779,12 +1003,19 @@
             var s = st.signs[st.active];
             if (!s) return;
             var threeD = is3d(s);
-            var curModes = threeD ? modes.filter(function (m) { return m !== 'design'; }) : modes;
+            var curModes = s.hang ? ['text'] : threeD ? modes.filter(function (m) { return m !== 'design'; }) : modes;
             if (!curModes.length) curModes = ['text'];
             if (curModes.indexOf(s.mode) < 0) s.mode = curModes[0];
             var c = colourOf(s);
             var html = '<div class="mzfb-preview-col"><div class="mzfb-preview" data-preview></div>' +
+                (wallpapers.length ? '<div class="mzfb-walls"><span class="mzfb-walls__l">Wall</span>' +
+                    '<button type="button" class="mzfb-wall mzfb-wall--plain' + (st.wall < 0 ? ' is-on' : '') + '" data-wall="-1" title="Plain dark wall" aria-label="Plain dark wall"></button>' +
+                    wallpapers.map(function (w, i) { return '<button type="button" class="mzfb-wall' + (i === st.wall ? ' is-on' : '') + '" data-wall="' + i + '" title="' + esc(w.n) + '" aria-label="' + esc(w.n) + '" style="background-image:url(\'' + esc(imgUrl(w.url, 160)) + '\')"></button>'; }).join('') + '</div>' : '') +
+                '<div class="mzfb-live" data-live></div>' +
                 '<p class="mzfb-note">Mock-up for a visual estimate only. Final artwork is sent to you for approval before manufacturing.</p></div><div data-form>';
+            if (s.hang) {
+                html += '<div class="mzfb-hang-info">' + uiIcon('chain', 18, 2) + '<span><b>' + esc(hangLabel) + '</b>' + (hangText ? '<small>' + esc(hangText) + '</small>' : '') + '</span></div>';
+            }
 
             if (s.hero && S.hero3dEnabled !== false) {
                 html += '<div class="mzfb-field"><span class="mzfb-lbl">Hero sign</span><div class="mzfb-hero-opts">' +
@@ -813,11 +1044,16 @@
                 var max = S.maxTextLength || 40;
                 html += '<div class="mzfb-field"><label class="mzfb-lbl" for="mzfb-text-' + s.uid + '">' + (threeD ? 'Business name / lettering' : 'Wording') + ' <span class="mzfb-counter" data-counter>' + s.text.length + '/' + max + '</span></label>' +
                     '<input type="text" id="mzfb-text-' + s.uid + '" data-text maxlength="' + max + '" value="' + esc(s.text) + '" placeholder="e.g. ' + esc(ideas()[st.active % Math.max(1, ideas().length)] || 'Your Text') + '">' +
-                    (ideas().length && !threeD ? '<div class="mzfb-chips" style="margin-top:8px">' + ideas().map(function (x) { return '<button type="button" class="mzfb-chip" data-idea="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') +
+                    (s.hang ? '<div class="mzfb-chips" style="margin-top:8px">' + hangWords.map(function (x) { return '<button type="button" class="mzfb-chip' + (x === s.text ? ' is-on' : '') + '" data-idea="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>'
+                        : ideas().length && !threeD ? '<div class="mzfb-chips" style="margin-top:8px">' + ideas().map(function (x, i) {
+                            var k = pairedSymbol(i);
+                            return '<button type="button" class="mzfb-chip' + (k ? ' mzfb-chip--sym' : '') + '" data-idea="' + esc(x) + '"' + (k ? ' data-idea-sym="' + k + '" title="' + esc(x + ' + ' + NEON_SYMBOLS[k].label) + '"' : '') + '>' + (k ? svgIcon(NEON_SYMBOLS[k].svg, 14, 2) : '') + esc(x) + '</button>';
+                        }).join('') + '</div>' : '') +
                     '</div>';
                 if (!threeD) {
                     html += '<div class="mzfb-field"><label class="mzfb-lbl" for="mzfb-font-' + s.uid + '">Font</label><select id="mzfb-font-' + s.uid + '" data-font>' +
                         fonts.map(function (f) { return '<option value="' + esc(f.v) + '"' + (f.v === s.font ? ' selected' : '') + '>' + esc(f.n) + '</option>'; }).join('') + '</select></div>';
+                    if (symOn && !s.hang) html += symbolField(s);
                 }
             }
             if (s.mode === 'logo' || threeD) {
@@ -834,9 +1070,10 @@
                     (s.mode === 'design' ? '<button type="button" class="mzfb-sw mzfb-sw--asis' + (s.colour < 0 ? ' is-on' : '') + '" data-colour="-1">As shown</button>' : '') +
                     colours.map(function (col, i) { return '<button type="button" class="mzfb-sw' + (i === s.colour ? ' is-on' : '') + '" data-colour="' + i + '" title="' + esc(col.n) + '" aria-label="' + esc(col.n) + '" style="--c:' + esc(col.h) + '"></button>'; }).join('') +
                     '</div></div>';
+                if (boardStyles.length) html += boardField(s);
             }
-            var pl = placements();
-            if (!s.placement) s.placement = pl[Math.min(st.active, Math.max(0, pl.length - 2))];
+            var pl = placementsFor(s);
+            if (!s.placement || pl.indexOf(s.placement) < 0) s.placement = s.hang ? pl[0] : pl[Math.min(st.active, Math.max(0, pl.length - 2))];
             html += '<div class="mzfb-field"><label class="mzfb-lbl" for="mzfb-place-' + s.uid + '">Placement</label><select id="mzfb-place-' + s.uid + '" data-placement>' +
                 pl.map(function (x) { return '<option' + (x === s.placement ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' +
                 (s.placement === 'Other (tell us)' ? '<input type="text" style="margin-top:8px" data-placement-other maxlength="80" placeholder="Where will this sign go?" value="' + esc(s.placementOther) + '">' : '') + '</div>';
@@ -854,6 +1091,60 @@
             q('[data-editor]').innerHTML = html;
             if (s.mode === 'design' && !threeD) renderDesigns();
             renderPreview();
+            renderLive();
+        }
+
+        // Symbol picker: "None", the business's recommended symbols, then all symbols + Quick Symbols.
+        function symbolField(s) {
+            var rec = recSymbols();
+            var cur = s.symbol || {};
+            var btn = function (val, inner, title, on) {
+                return '<button type="button" class="mzfb-symbtn' + (on ? ' is-on' : '') + '" data-sym="' + esc(val) + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">' + inner + '</button>';
+            };
+            var builtIn = function (k) { return btn('b:' + k, svgIcon(NEON_SYMBOLS[k].svg, 22, 1.8), NEON_SYMBOLS[k].label, cur.k === k); };
+            var sym = symbolOf(s);
+            var html = '<div class="mzfb-field"><span class="mzfb-lbl">Neon symbol <small>(optional, no extra cost' + (sym ? ' · ' + esc(sym.n) : '') + ')</small></span><div class="mzfb-syms">' +
+                '<button type="button" class="mzfb-symbtn mzfb-symbtn--none' + (!sym ? ' is-on' : '') + '" data-sym="">None</button>' +
+                rec.map(builtIn).join('') +
+                '<button type="button" class="mzfb-symbtn mzfb-symbtn--more" data-sym-more aria-expanded="' + (st.symMore ? 'true' : 'false') + '">' + (st.symMore ? 'Fewer' : 'More symbols') + '</button></div>';
+            if (st.symMore) {
+                html += '<div class="mzfb-syms mzfb-syms--all">' + Object.keys(NEON_SYMBOLS).filter(function (k) { return rec.indexOf(k) < 0; }).map(builtIn).join('') +
+                    storeSyms.map(function (x, i) { return btn('q:' + i, symbolHtml(x), x.n, cur.u === x.u); }).join('') + '</div>';
+            }
+            if (sym) {
+                var pos = s.symbolPos || 'left';
+                html += '<div class="mzfb-seg mzfb-seg--mini" style="margin-top:8px">' + [['left', 'Left of text'], ['right', 'Right of text'], ['above', 'Above text']].map(function (o) {
+                    return '<button type="button" data-sympos="' + o[0] + '" class="' + (pos === o[0] ? 'is-on' : '') + '">' + o[1] + '</button>';
+                }).join('') + '</div>';
+            }
+            return html + '</div>';
+        }
+
+        // Backboard style cards + colour swatches (Neon Signs Admin entries).
+        function boardField(s) {
+            var stl = styleOf(s);
+            var col = boardColourOf(s);
+            var price = function (p) { return boardPricing && p > 0 ? money(p, true) : 'Included'; };
+            var html = '<div class="mzfb-field"><span class="mzfb-lbl">Backboard style <small>' + esc(stl ? stl.n : '') + '</small></span><div class="mzfb-boards">' +
+                boardStyles.map(function (x, i) {
+                    return '<button type="button" class="mzfb-board' + (stl === x ? ' is-on' : '') + '" data-board="' + i + '">' +
+                        (x.img ? '<img src="' + esc(imgUrl(x.img, 160)) + '" alt="" loading="lazy">' : '<span class="mzfb-board__shape mzfb-board__shape--' + x.shape + '"></span>') +
+                        '<b>' + esc(x.n) + '</b><small>' + price(x.p) + '</small></button>';
+                }).join('') + '</div></div>';
+            if (col && boardColours.length) {
+                html += '<div class="mzfb-field"><span class="mzfb-lbl">Backboard colour <small>' + esc(col.n) + (boardPricing && col.p > 0 ? ' (' + money(col.p, true) + ')' : '') + '</small></span><div class="mzfb-swatches">' +
+                    boardColours.map(function (x, i) {
+                        return '<button type="button" class="mzfb-bsw' + (x === col ? ' is-on' : '') + (x.clear ? ' is-clear' : '') + (x.shiny ? ' is-shiny' : '') + '" data-bcolour="' + i + '" title="' + esc(x.n + (boardPricing && x.p > 0 ? ' (' + money(x.p, true) + ')' : '')) + '" aria-label="' + esc(x.n) + '" style="--c:' + esc(boardFill(x)) + '"></button>';
+                    }).join('') + '</div></div>';
+            }
+            return html;
+        }
+
+        function renderLive() {
+            var el = q('[data-live]');
+            if (!el) return;
+            var p = calc();
+            el.innerHTML = '<span>Bundle total</span><b>' + money(p.total) + '</b>' + (p.discount > 0 ? '<span class="mzfb-live__save">You save ' + money(p.discount) + '</span>' : '');
         }
 
         function renderPreview() {
@@ -863,26 +1154,60 @@
             var threeD = is3d(s);
             var c = colourOf(s);
             var glow = c ? c.h : '#ff1f9d';
+            var off = !!st.lightsOff;
+            var wall = st.wall >= 0 ? wallpapers[st.wall] : null;
             var place = s.placement === 'Other (tell us)' ? (s.placementOther || 'Your placement') : (s.placement || 'Placement');
+            box.classList.toggle('has-wall', !!wall);
+            box.classList.toggle('is-off', off);
+            box.style.backgroundImage = wall ? 'linear-gradient(rgba(6,5,12,' + (off ? '.08' : '.42') + '),rgba(6,5,12,' + (off ? '.18' : '.58') + ')),url("' + imgUrl(wall.url, 1600).replace(/"/g, '%22') + '")' : '';
+            // Sign width on the wall follows the chosen size (40 cm small ... 150 cm+ almost full width).
+            var W = Math.max(240, (box.clientWidth || 640) - 48);
+            var H = Math.max(260, box.clientHeight || 420);
+            var frac = Math.min(0.86, 0.3 + Math.max(0, s.size - 40) / 210);
+            if (W < 520) frac = Math.min(0.92, frac * 1.35); // small screens: show the sign bigger
+            var stl = threeD ? null : styleOf(s);
+            var shape = stl ? stl.shape : (boardOn ? 'naked' : 'rect');
+            var bcol = threeD ? null : boardColourOf(s);
+            var signCls = 'mzfb-sign mzfb-sign--' + shape + (bcol && bcol.clear || !bcol ? ' is-clear' : '') + (bcol && bcol.shiny ? ' is-shiny' : '') + (s.hang ? ' is-hang' : '');
+            var vars = '--glow:' + glow + ';--bb:' + boardFill(bcol);
             var inner = '';
             if (threeD) {
                 inner = '<div class="mzfb-preview__3d">' + esc((s.text || 'YOUR BRAND').toUpperCase()) + '</div>';
-            } else if (s.mode === 'design' && s.design) {
-                inner = '<img class="mzfb-preview__img' + (c ? '' : ' is-plain') + '" style="--glow:' + esc(glow) + '" src="' + esc(imgUrl(s.design.image, 600)) + '" alt="' + esc(s.design.title) + '">';
-            } else if (s.mode === 'logo' && s.file && (s.file.preview || s.file.image)) {
-                inner = '<img class="mzfb-preview__img" style="--glow:' + esc(glow) + '" src="' + esc(s.file.preview || s.file.url) + '" alt="Your logo">';
+            } else if ((s.mode === 'design' && s.design) || (s.mode === 'logo' && s.file && (s.file.preview || s.file.image))) {
+                var src = s.mode === 'design' ? imgUrl(s.design.image, 800) : (s.file.preview || s.file.url);
+                var imgShape = shape === 'around' || shape === 'letter' ? 'rect is-round' : shape;
+                inner = signHtml('mzfb-sign mzfb-sign--' + imgShape + signCls.replace(/^mzfb-sign mzfb-sign--\S+/, ''), vars + ';font-size:26px',
+                    '<img class="mzfb-preview__img' + (c || s.mode === 'logo' ? '' : ' is-plain') + '" style="width:' + Math.round(frac * W) + 'px;max-height:' + Math.round(H * 0.6) + 'px" src="' + esc(src) + '" alt="' + esc(s.mode === 'design' ? s.design.title : 'Your logo') + '">', '', s);
             } else if (s.mode === 'logo') {
                 inner = '<div class="mzfb-preview__file">' + (s.file ? esc(s.file.name) : 'Your logo here') + '</div>';
             } else if (s.mode === 'design') {
                 inner = '<div class="mzfb-preview__file">Choose a ready-made design</div>';
             } else {
-                var label = s.text || ideas()[st.active % Math.max(1, ideas().length)] || 'Your Text';
-                var base = 22 + Math.min(40, (s.size - 40) / 6);
-                var px = Math.max(18, base - Math.max(0, label.length - 12) * 0.9);
-                inner = '<div class="mzfb-neon" style="font-family:' + esc(cssFamily(s.font)) + ';font-size:' + px.toFixed(1) + 'px;text-shadow:0 0 4px #fff,0 0 10px ' + esc(glow) + ',0 0 22px ' + esc(glow) + ',0 0 42px ' + esc(glow) + ',0 0 80px ' + esc(glow) + '">' + esc(label) + '</div>';
+                var label = s.text || (s.hang ? hangWords[0] : ideas()[st.active % Math.max(1, ideas().length)]) || 'Your Text';
+                var sym = showsSymbol(s) ? symbolOf(s) : null;
+                var pos = sym ? (s.symbolPos || 'left') : '';
+                var longest = String(label).split(/\n/).reduce(function (m, l) { return Math.max(m, l.length); }, 1);
+                var eff = longest + (sym && pos !== 'above' ? 1.9 : 0);
+                var px = Math.min((frac * W) / Math.max(3.2, eff * 0.56), H * (sym && pos === 'above' ? 0.15 : 0.2));
+                px = Math.max(14, px);
+                var body = '<div class="mzfb-sign__body' + (pos ? ' is-' + pos : '') + '">' + (sym && pos !== 'right' ? symbolHtml(sym) : '') +
+                    '<span class="mzfb-neon">' + esc(label) + '</span>' + (sym && pos === 'right' ? symbolHtml(sym) : '') + '</div>';
+                inner = signHtml(signCls, vars + ';font-size:' + px.toFixed(1) + 'px;font-family:' + cssFamily(s.font), body,
+                    shape === 'around' || shape === 'letter' ? '<div class="mzfb-sign__under" aria-hidden="true">' + body + '</div>' : '', s);
             }
-            box.innerHTML = '<span class="mzfb-preview__wall">' + esc(place) + '</span>' + inner +
-                '<span class="mzfb-preview__size">' + (threeD ? '3D storefront · custom size' : s.size + ' cm wide') + '</span>';
+            box.innerHTML = '<span class="mzfb-preview__wall">' + esc(place) + '</span>' +
+                '<button type="button" class="mzfb-lights' + (off ? '' : ' is-on') + '" data-lights aria-pressed="' + (off ? 'false' : 'true') + '">' + uiIcon('bulb', 15, 2) + '<span>' + (off ? 'LEDs off' : 'LEDs on') + '</span></button>' +
+                inner +
+                '<span class="mzfb-preview__size">' + (threeD ? '3D storefront · custom size' : s.size + ' cm wide' + (stl ? ' · ' + esc(stl.n) : '')) + '</span>';
+        }
+        // One sign on the wall: optional chain, board / cut-out underlay, the neon itself, stand and width line.
+        function signHtml(cls, style, body, under, s) {
+            return '<div class="' + cls + '" style="' + esc(style) + '">' +
+                '<div class="mzfb-sign__face">' +
+                (s.hang ? '<svg class="mzfb-sign__chain" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 40 50 2 94 40" fill="none" stroke="#c9c7d3" stroke-width="2.4" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg><i class="mzfb-sign__hook"></i>' : '') +
+                '<i class="mzfb-sign__board"></i>' + under + body + '</div>' +
+                '<i class="mzfb-sign__stand"></i>' +
+                '<span class="mzfb-sign__dim"><span>' + s.size + ' cm</span></span></div>';
         }
 
         // Ready-made designs: products of the business collection + the design library collections.
@@ -989,7 +1314,8 @@
             if (is3d(s)) return '3D storefront: ' + esc(s.text || (s.file && s.file.name) || 'artwork to follow');
             if (s.mode === 'design') return s.design ? 'Ready-made: ' + esc(s.design.title) : '<span class="mzfb-missing">design not chosen yet</span>';
             if (s.mode === 'logo') return s.file && s.file.status === 'done' ? 'Logo: ' + esc(s.file.name) : '<span class="mzfb-missing">logo not uploaded yet</span>';
-            return s.text.trim() ? '“' + esc(s.text) + '” · ' + esc(fontName(s.font)) : '<span class="mzfb-missing">wording not added yet</span>';
+            var sym = showsSymbol(s) ? symbolOf(s) : null;
+            return s.text.trim() ? '“' + esc(s.text) + '” · ' + esc(fontName(s.font)) + (sym ? ' · symbol: ' + esc(sym.n) : '') : '<span class="mzfb-missing">wording not added yet</span>';
         }
         function colourText(s) {
             var c = colourOf(s);
@@ -1013,8 +1339,8 @@
                 p.rows.map(function (r) {
                     var s = r.s;
                     var extras = r.extras.map(function (x) { return esc(x.label); }).join(', ');
-                    return '<tr><td>' + (r.i + 1) + '</td><td><b>' + esc(s.role) + '</b><div class="mzfb-review-sub">' + (is3d(s) ? '3D illuminated storefront' : s.size + ' cm' + (sizeName(s.size) ? ' ' + esc(sizeName(s.size)) : '') + ' LED neon') + (s.extra ? ' · extra' : '') + '</div></td>' +
-                        '<td>' + designText(s) + (is3d(s) ? '' : '<div class="mzfb-review-sub">' + colourText(s) + (extras ? ' · ' + extras : '') + '</div>') + '</td>' +
+                    return '<tr><td>' + (r.i + 1) + '</td><td><b>' + esc(s.role) + '</b><div class="mzfb-review-sub">' + (is3d(s) ? '3D illuminated storefront' : s.size + ' cm' + (sizeName(s.size) ? ' ' + esc(sizeName(s.size)) : '') + ' LED neon') + (s.hang ? ' · hanging on metal chain' : s.extra ? ' · extra' : '') + '</div></td>' +
+                        '<td>' + designText(s) + (is3d(s) ? '' : '<div class="mzfb-review-sub">' + colourText(s) + (boardText(s) ? ' · ' + esc(boardText(s)) : '') + (extras ? ' · ' + extras : '') + '</div>') + '</td>' +
                         '<td>' + esc(placeText(s)) + '</td><td class="num">' + (r.quote ? 'Quote' : money(r.list)) + '</td></tr>';
                 }).join('') + '</tbody></table></div>';
 
@@ -1099,6 +1425,7 @@
             mbBtn.textContent = nextStep ? 'Continue →' : 'Finish ↓';
             mbBtn.disabled = st.step === 'select' && !st.tier;
             q('[data-restart]').classList.toggle('mzfb-hidden', !st.tier);
+            renderLive();
         }
 
         // ---- Upload ------------------------------------------------------------------------
@@ -1150,8 +1477,12 @@
                 if (s.mode === 'design' && s.design) parts.push('Ready-made design: ' + s.design.title);
                 else if (s.mode === 'logo' && s.file) parts.push('Logo: ' + s.file.name);
                 else parts.push('Wording: "' + s.text + '" · Font: ' + fontName(s.font));
+                var sym = showsSymbol(s) ? symbolOf(s) : null;
+                if (sym) parts.push('Symbol: ' + sym.n + ' (' + ({ left: 'left of text', right: 'right of text', above: 'above text' }[s.symbolPos] || 'left of text') + ')');
                 var c = colourOf(s);
                 parts.push('Colour: ' + (c ? c.n : 'as shown'));
+                if (boardText(s)) parts.push(boardText(s) + (boardPrice(s) > 0 ? ' (' + money(boardPrice(s)) + ')' : ''));
+                if (s.hang) parts.push('Hanging on a metal chain');
                 var ex = signExtras.filter(function (x) { return s.extras[x.id]; }).map(function (x) { return x.label; });
                 if (ex.length) parts.push('Options: ' + ex.join(', '));
             }
@@ -1164,8 +1495,9 @@
             var b = bizObj();
             var props = {};
             var slotCount = st.signs.filter(function (s) { return !s.extra; }).length;
-            var extraCount = st.signs.length - slotCount;
-            props['Bundle'] = t.name + ' · ' + slotCount + ' signs' + (extraCount ? ' + ' + extraCount + ' extra' : '') + ' · ' + t.discount + '% off';
+            var hangCount = countOf('hang');
+            var extraCount = st.signs.length - slotCount - hangCount;
+            props['Bundle'] = t.name + ' · ' + slotCount + ' signs' + (extraCount ? ' + ' + extraCount + ' extra' : '') + (hangCount ? ' + ' + hangCount + ' hanging' : '') + ' · ' + t.discount + '% off';
             if (b) props['Business Type'] = b.name;
             st.signs.forEach(function (s, i) {
                 if (only3d && !is3d(s)) return;
@@ -1335,6 +1667,7 @@
             st.done = null;
             st.quoteOpen = false;
             st.orderExtras = {};
+            st.wallPicked = false;
             orderExtras.forEach(function (x) { if (x.preselected) st.orderExtras[x.id] = true; });
             go(steps[0]);
         }
@@ -1369,16 +1702,32 @@
             }
             if (el.hasAttribute('data-sign')) { st.active = Number(el.getAttribute('data-sign')); renderSigns(); return; }
             if (el.hasAttribute('data-add-extra')) {
-                var n = st.signs.filter(function (x) { return x.extra; }).length + 1;
+                if (countOf('extra') >= S.extraSignsMax) return;
+                var n = countOf('extra') + 1;
                 st.signs.push(newSign(null, true, n));
                 st.active = st.signs.length - 1;
                 renderSigns(); renderSummary(); saveDraft();
                 return;
             }
+            if (el.hasAttribute('data-add-hang')) {
+                if (countOf('hang') >= hangMax) return;
+                st.signs.push(newHang(countOf('hang') + 1));
+                st.active = st.signs.length - 1;
+                renderSigns(); renderSummary(); saveDraft();
+                return;
+            }
+            if (el.hasAttribute('data-wall')) {
+                st.wall = Number(el.getAttribute('data-wall'));
+                st.wallPicked = true;
+                qa('[data-wall]').forEach(function (b) { b.classList.toggle('is-on', b === el); });
+                renderPreview(); saveDraft();
+                return;
+            }
+            if (el.hasAttribute('data-lights')) { st.lightsOff = !st.lightsOff; renderPreview(); saveDraft(); return; }
+            if (el.hasAttribute('data-sym-more')) { st.symMore = !st.symMore; renderEditor(); return; }
             if (el.hasAttribute('data-remove-extra') && s && s.extra) {
                 st.signs.splice(st.active, 1);
-                var k = 0;
-                st.signs.forEach(function (x) { if (x.extra) x.role = 'Extra sign ' + (++k); });
+                renumberExtras();
                 st.active = Math.max(0, st.active - 1);
                 renderSigns(); renderSummary(); saveDraft();
                 return;
@@ -1418,7 +1767,24 @@
             }
             if (el.hasAttribute('data-colour')) { s.colour = Number(el.getAttribute('data-colour')); s._colourTouched = true; changed = true; }
             if (el.hasAttribute('data-hero')) { s.heroType = el.getAttribute('data-hero'); changed = true; }
-            if (el.hasAttribute('data-idea')) { s.text = el.getAttribute('data-idea').slice(0, S.maxTextLength || 40); s.mode = 'text'; if (s.colour < 0) s.colour = 0; changed = true; }
+            if (el.hasAttribute('data-idea')) {
+                s.text = el.getAttribute('data-idea').slice(0, S.maxTextLength || 40);
+                s.mode = 'text';
+                if (s.colour < 0) s.colour = 0;
+                var ik = el.getAttribute('data-idea-sym');
+                if (ik && NEON_SYMBOLS[ik]) s.symbol = { k: ik };
+                changed = true;
+            }
+            if (el.hasAttribute('data-sym')) {
+                var sv = el.getAttribute('data-sym');
+                if (!sv) s.symbol = null;
+                else if (sv.indexOf('b:') === 0 && NEON_SYMBOLS[sv.slice(2)]) s.symbol = { k: sv.slice(2) };
+                else if (sv.indexOf('q:') === 0 && storeSyms[Number(sv.slice(2))]) s.symbol = { u: storeSyms[Number(sv.slice(2))].u, n: storeSyms[Number(sv.slice(2))].n };
+                changed = true;
+            }
+            if (el.hasAttribute('data-sympos')) { s.symbolPos = el.getAttribute('data-sympos'); changed = true; }
+            if (el.hasAttribute('data-board')) { var bs = boardStyles[Number(el.getAttribute('data-board'))]; if (bs) { s.board = bs.n; changed = true; } }
+            if (el.hasAttribute('data-bcolour')) { var bc = boardColours[Number(el.getAttribute('data-bcolour'))]; if (bc) { s.boardColour = bc.n; changed = true; } }
             if (changed) { renderSigns(); renderSummary(); saveDraft(); }
         });
 
@@ -1473,6 +1839,13 @@
                 }
             }, 200);
         }
+
+        // The preview sizes the sign from its own width: redraw after the window is resized.
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () { if (st.step === 'signs') renderPreview(); }, 150);
+        });
 
         restoreDraft();
         // Arrival from the landing page: ?tier=gold / ?biz=cafes / ?pick=business preselect step 1.

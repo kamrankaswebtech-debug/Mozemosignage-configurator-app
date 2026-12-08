@@ -6,6 +6,7 @@
 // through the `app` object; the app proxy (/apps/neon-pricing/fitout-config) serves the same data
 // as a fallback. No metaobject definition is used (the store is at the 32-definition cap).
 import { FITOUT_ICONS, resolveFitoutIcon } from "./fitout-icons";
+import { normalizeSymbolKeys } from "./fitout-symbols";
 
 export type FitoutSize = { cm: number; label: string; price: number };
 export type FitoutSlot = { role: string; sizes: number[]; def: number; hero: boolean };
@@ -31,6 +32,7 @@ export type FitoutBusiness = {
     tier: string;
     placements: string[];
     ideas: string[];
+    symbols: string[]; // neon symbol keys (fitout-symbols.ts) suggested next to the wording; empty = automatic
     collection: string;
     designs: FitoutDesign[];
     enabled: boolean;
@@ -81,6 +83,19 @@ export type FitoutSettings = {
     customerEmail: boolean;
     quoteSuccess: string;
     confirmations: string[];
+    // Live preview + sign options (same data as the Neon configurator: Neon Signs Admin)
+    previewWallpapers: boolean;
+    backboardOptions: boolean;
+    backboardPricing: boolean;
+    symbolsEnabled: boolean;
+    storeSymbols: boolean;
+    // OPEN / CLOSED sign hanging on a metal chain, available with every bundle
+    hangingEnabled: boolean;
+    hangingLabel: string;
+    hangingText: string;
+    hangingSize: number;
+    hangingMax: number;
+    hangingWordings: string[];
 };
 export type FitoutLandingItem = { icon: string; title: string; text: string };
 // Texts / lists of the Bulk Bundles landing page (block layout "Landing page").
@@ -206,6 +221,7 @@ const biz = (icon: string, name: string, tier: string, typical: string, placemen
     tier,
     placements,
     ideas,
+    symbols: [],
     collection: "",
     designs: [],
     enabled: true,
@@ -277,6 +293,17 @@ const DEFAULT_SETTINGS: FitoutSettings = {
     confirmations: [
         "I understand final artwork, sizes and colours are confirmed with me before manufacturing.",
     ],
+    previewWallpapers: true,
+    backboardOptions: true,
+    backboardPricing: true,
+    symbolsEnabled: true,
+    storeSymbols: true,
+    hangingEnabled: true,
+    hangingLabel: "OPEN / CLOSED hanging sign",
+    hangingText: "Hangs on a metal chain in your front window or door. Made in our smallest size.",
+    hangingSize: 40,
+    hangingMax: 2,
+    hangingWordings: ["OPEN", "CLOSED", "WE'RE OPEN", "COME IN, WE'RE OPEN"],
 };
 
 const item = (icon: string, title: string, text = ""): FitoutLandingItem => ({ icon, title, text });
@@ -429,6 +456,17 @@ export function normalizeSettings(raw: any): FitoutSettings {
         customerEmail: bool(r.customerEmail, d.customerEmail),
         quoteSuccess: str(r.quoteSuccess, d.quoteSuccess, 500),
         confirmations: strList(r.confirmations, d.confirmations, 5, 300),
+        previewWallpapers: bool(r.previewWallpapers, d.previewWallpapers),
+        backboardOptions: bool(r.backboardOptions, d.backboardOptions),
+        backboardPricing: bool(r.backboardPricing, d.backboardPricing),
+        symbolsEnabled: bool(r.symbolsEnabled, d.symbolsEnabled),
+        storeSymbols: bool(r.storeSymbols, d.storeSymbols),
+        hangingEnabled: bool(r.hangingEnabled, d.hangingEnabled),
+        hangingLabel: str(r.hangingLabel, d.hangingLabel, 80) || d.hangingLabel,
+        hangingText: str(r.hangingText, d.hangingText, 300),
+        hangingSize: Math.round(num(r.hangingSize, d.hangingSize, 1, 10000)),
+        hangingMax: Math.round(num(r.hangingMax, d.hangingMax, 0, 6)),
+        hangingWordings: strList(r.hangingWordings, d.hangingWordings, 8, 40),
     };
 }
 
@@ -487,6 +525,7 @@ export function normalizeBusinesses(raw: any): FitoutBusiness[] {
             tier: str(b?.tier, "", 40),
             placements: strList(b?.placements, [], 12, 80),
             ideas: strList(b?.ideas, [], 20, 60),
+            symbols: normalizeSymbolKeys(b?.symbols),
             collection: str(b?.collection, "", 255).toLowerCase(),
             designs: normalizeDesigns(b?.designs),
             enabled: bool(b?.enabled, true),

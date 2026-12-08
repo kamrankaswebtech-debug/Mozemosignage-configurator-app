@@ -4,7 +4,8 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 import { handleFitoutSave, listCollections, loadFitoutConfig } from "../utils/fitout.server";
 import { defaultSection, type FitoutBusiness, type FitoutSettings } from "../utils/fitout-config";
-import { DesignProductPicker, FitoutIcon, FitoutNav, IconPicker, LinesInput, SaveBar, moveItem, useFitoutSave } from "../components/fitout-admin";
+import { DesignProductPicker, FitoutIcon, FitoutNav, IconPicker, LinesInput, SaveBar, SymbolPicker, moveItem, useFitoutSave } from "../components/fitout-admin";
+import { defaultSymbolsFor } from "../utils/fitout-symbols";
 
 type BizSettings = Pick<FitoutSettings, "showBusinessStep" | "genericPlacements" | "genericIdeas">;
 const pick = (s: FitoutSettings): BizSettings => ({ showBusinessStep: s.showBusinessStep, genericPlacements: s.genericPlacements, genericIdeas: s.genericIdeas });
@@ -122,6 +123,11 @@ export default function FitoutBusinessesPage() {
                                         </label>
                                         <small>Use your own SVG/PNG icon: upload it in Shopify Admin → Content → Files, copy its link and paste it here. Leave empty to use the icon picked above.</small>
                                     </div>
+                                    <div>
+                                        <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Recommended neon symbols</div>
+                                        <SymbolPicker value={b.symbols || []} auto={defaultSymbolsFor(b.icon)} onChange={(symbols) => update(i, { symbols })} />
+                                        <small>Shown first in the symbol picker of the live preview (e.g. coffee cup and coffee bean for cafés) and paired with the wording ideas. Leave none picked to use the automatic set (dashed) for the icon above.</small>
+                                    </div>
                                     <div className="moz-fitout-grid">
                                         <label>Recommended placements (one per line)<LinesInput rows={6} value={b.placements} onChange={(v) => update(i, { placements: v })} /></label>
                                         <label>Wording ideas (one per line)<LinesInput rows={6} value={b.ideas} onChange={(v) => update(i, { ideas: v })} /></label>
@@ -138,7 +144,7 @@ export default function FitoutBusinessesPage() {
                 })}
                 <s-button
                     onClick={() => {
-                        setList([...list, { key: "", name: "New business type", icon: "store", iconUrl: "", typical: "", tier: "", placements: [], ideas: [], collection: "", designs: [], enabled: true }]);
+                        setList([...list, { key: "", name: "New business type", icon: "store", iconUrl: "", typical: "", tier: "", placements: [], ideas: [], symbols: [], collection: "", designs: [], enabled: true }]);
                         setOpen(list.length);
                     }}
                 >

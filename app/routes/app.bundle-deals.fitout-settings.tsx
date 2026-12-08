@@ -17,7 +17,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return handleFitoutSave(admin, request);
 };
 
-const TEXT_KEYS = ["heading", "subheading", "allowReadyMade", "allowText", "allowUpload", "maxTextLength", "designLibraries", "heroLedLabel", "heroLedText", "hero3dEnabled", "hero3dLabel", "hero3dText", "heroQuoteMode", "quoteForAll", "quoteButtonLabel", "createDraftOrder", "notifyEmail", "customerEmail", "quoteSuccess", "confirmations"] as const;
+const TEXT_KEYS = ["heading", "subheading", "allowReadyMade", "allowText", "allowUpload", "maxTextLength", "designLibraries", "heroLedLabel", "heroLedText", "hero3dEnabled", "hero3dLabel", "hero3dText", "heroQuoteMode", "quoteForAll", "quoteButtonLabel", "createDraftOrder", "notifyEmail", "customerEmail", "quoteSuccess", "confirmations", "previewWallpapers", "backboardOptions", "backboardPricing", "symbolsEnabled", "storeSymbols"] as const;
 type PageSettings = Pick<FitoutSettings, (typeof TEXT_KEYS)[number]>;
 const pick = (s: FitoutSettings): PageSettings => Object.fromEntries(TEXT_KEYS.map((k) => [k, s[k]])) as PageSettings;
 
@@ -49,6 +49,20 @@ export default function FitoutSettingsPage() {
                     <label>Max characters for wording<input type="number" min={5} max={200} value={s.maxTextLength} onChange={(e) => set({ maxTextLength: Number(e.target.value) })} /></label>
                 </div>
                 <small>Fonts and neon colours come from Neon Signs → Fonts / Colours (entries whose “Show On” is empty or includes “neon”).</small>
+            </s-section>
+
+            <s-section heading="Live preview & sign styling">
+                <div className="moz-fitout-grid">
+                    <label className="moz-fitout-check"><input type="checkbox" checked={s.previewWallpapers} onChange={(e) => set({ previewWallpapers: e.target.checked })} /> Wallpapers behind the live preview</label>
+                    <label className="moz-fitout-check"><input type="checkbox" checked={s.backboardOptions} onChange={(e) => set({ backboardOptions: e.target.checked })} /> Backboard style &amp; backboard colour options</label>
+                    <label className="moz-fitout-check"><input type="checkbox" checked={s.backboardPricing} disabled={!s.backboardOptions} onChange={(e) => set({ backboardPricing: e.target.checked })} /> Charge the backboard style / colour extra prices (not discounted)</label>
+                    <label className="moz-fitout-check"><input type="checkbox" checked={s.symbolsEnabled} onChange={(e) => set({ symbolsEnabled: e.target.checked })} /> Neon symbols next to the wording (coffee cup, chequered flag…)</label>
+                    <label className="moz-fitout-check"><input type="checkbox" checked={s.storeSymbols} disabled={!s.symbolsEnabled} onChange={(e) => set({ storeSymbols: e.target.checked })} /> Also offer the Quick Symbols from Neon Signs Admin (“More symbols”)</label>
+                </div>
+                <small>
+                    Wallpapers, backboard styles and backboard colours are the same entries as the Neon configurator (Neon Signs → Wallpapers / Backboard Styles / Backboard Colours; entries whose “Show On” is empty or includes “neon”).
+                    Recommended symbols per business are set on <b>Business Types</b>. If you use these backboard options, keep the “Coloured / black backboard” extra (Extras page) switched off so it isn&apos;t offered twice.
+                </small>
             </s-section>
 
             <s-section heading="Ready-made design library (all businesses)">

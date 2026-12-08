@@ -775,6 +775,8 @@ button.moz-period__btn.is-active { background: linear-gradient(135deg, #e0179f, 
 .moz-fitout-icons { display: flex; flex-wrap: wrap; gap: 6px; }
 .moz-fitout-iconpick { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--moz-border-strong); border-radius: 10px; background: var(--moz-surface); color: var(--moz-text); cursor: pointer; }
 .moz-fitout-iconpick:hover { border-color: var(--moz-accent); color: var(--moz-accent); }
+.moz-fitout-iconpick.is-auto { border-style: dashed; border-color: var(--moz-accent); color: var(--moz-accent); }
+.moz-fitout-linkbtn { padding: 0; border: 0; background: none; color: var(--moz-accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .moz-fitout-iconpick.is-on { border-color: var(--moz-accent); background: #fdf0f9; color: var(--moz-accent); box-shadow: 0 0 0 1px var(--moz-accent); }
 .moz-fitout-designs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .moz-fitout-design { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 96px; padding: 6px; border: 1px solid var(--moz-border); border-radius: 10px; background: var(--moz-surface); }

@@ -4,9 +4,9 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 import { handleFitoutSave, loadFitoutConfig } from "../utils/fitout.server";
 import { defaultSection, type FitoutSettings, type FitoutSize } from "../utils/fitout-config";
-import { FitoutNav, SaveBar, SizeChips, useFitoutSave } from "../components/fitout-admin";
+import { FitoutNav, LinesInput, SaveBar, SizeChips, useFitoutSave } from "../components/fitout-admin";
 
-type PricingSettings = Pick<FitoutSettings, "discountOnUpgrades" | "colourSurcharge" | "extraSignsEnabled" | "extraSignsMax" | "extraSignsDiscount" | "extraSignsPercent" | "extraSignSizes" | "priceNote">;
+type PricingSettings = Pick<FitoutSettings, "discountOnUpgrades" | "colourSurcharge" | "extraSignsEnabled" | "extraSignsMax" | "extraSignsDiscount" | "extraSignsPercent" | "extraSignSizes" | "priceNote" | "hangingEnabled" | "hangingLabel" | "hangingText" | "hangingSize" | "hangingMax" | "hangingWordings">;
 const pick = (s: FitoutSettings): PricingSettings => ({
     discountOnUpgrades: s.discountOnUpgrades,
     colourSurcharge: s.colourSurcharge,
@@ -16,6 +16,12 @@ const pick = (s: FitoutSettings): PricingSettings => ({
     extraSignsPercent: s.extraSignsPercent,
     extraSignSizes: s.extraSignSizes,
     priceNote: s.priceNote,
+    hangingEnabled: s.hangingEnabled,
+    hangingLabel: s.hangingLabel,
+    hangingText: s.hangingText,
+    hangingSize: s.hangingSize,
+    hangingMax: s.hangingMax,
+    hangingWordings: s.hangingWordings,
 });
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -115,6 +121,31 @@ export default function FitoutPricingPage() {
                 <div style={{ marginTop: 12 }}>
                     <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Sizes allowed for extra signs</div>
                     <SizeChips sizes={sizes} value={settings.extraSignSizes} onChange={(v) => set({ extraSignSizes: v })} />
+                </div>
+            </s-section>
+
+            <s-section heading="OPEN / CLOSED hanging sign (every bundle)">
+                <p className="moz-section-hint">
+                    A small sign hanging on a metal chain (front window / door). Customers add it from the sign tabs with any bundle. It is priced from the size list above with the extra-sign discount rule, and does not count towards the maximum extra signs.
+                </p>
+                <div className="moz-fitout-grid">
+                    <label className="moz-fitout-check">
+                        <input type="checkbox" checked={settings.hangingEnabled} onChange={(e) => set({ hangingEnabled: e.target.checked })} />
+                        Offer the hanging sign
+                    </label>
+                    <label>
+                        Size
+                        <select value={settings.hangingSize} onChange={(e) => set({ hangingSize: Number(e.target.value) })}>
+                            {sizes.some((z) => z.cm === settings.hangingSize) ? null : <option value={settings.hangingSize}>{settings.hangingSize} cm (not in the price list: smallest priced size is used)</option>}
+                            {sizes.map((z) => (
+                                <option key={z.cm} value={z.cm}>{z.cm} cm{z.price > 0 ? "" : " (no price)"}</option>
+                            ))}
+                        </select>
+                    </label>
+                    <label>Maximum per bundle<input type="number" min={0} max={6} value={settings.hangingMax} onChange={(e) => set({ hangingMax: Number(e.target.value) })} /></label>
+                    <label>Button / sign name<input value={settings.hangingLabel} maxLength={80} onChange={(e) => set({ hangingLabel: e.target.value })} /></label>
+                    <label>Short description<input value={settings.hangingText} maxLength={300} onChange={(e) => set({ hangingText: e.target.value })} /></label>
+                    <label>Wording options (one per line)<LinesInput rows={4} value={settings.hangingWordings} onChange={(v) => set({ hangingWordings: v })} /></label>
                 </div>
             </s-section>
         </s-page>

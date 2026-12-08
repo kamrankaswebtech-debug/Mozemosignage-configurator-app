@@ -4,6 +4,7 @@ import { Link, useFetcher } from "react-router";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import type { FitoutConfig, FitoutDesign, FitoutSection } from "../utils/fitout-config";
 import { FITOUT_ICONS, FITOUT_ICON_KEYS, fitoutIconSvg } from "../utils/fitout-icons";
+import { NEON_SYMBOLS, NEON_SYMBOL_KEYS, neonSymbolSvg } from "../utils/fitout-symbols";
 
 export const FITOUT_PAGES = [
     { path: "/app/bundle-deals/fitout-tiers", title: "Bundle Tiers", description: "Bronze to Diamond: discount %, number of signs and the sizes each sign may use." },
@@ -151,6 +152,43 @@ export function IconPicker({ value, onChange }: { value: string; onChange: (key:
                 />
             ))}
         </span>
+    );
+}
+
+// Multi-select of the built-in neon symbols (order = order of clicks). Empty = automatic list.
+export function SymbolPicker({ value, auto, onChange }: { value: string[]; auto: string[]; onChange: (keys: string[]) => void }) {
+    const shown = value.length ? value : auto;
+    const toggle = (key: string) => {
+        const base = value.length ? value : [];
+        onChange(base.includes(key) ? base.filter((k) => k !== key) : [...base, key].slice(0, 12));
+    };
+    return (
+        <div>
+            <span className="moz-fitout-icons">
+                {NEON_SYMBOL_KEYS.map((key) => (
+                    <button
+                        type="button"
+                        key={key}
+                        title={NEON_SYMBOLS[key].label}
+                        aria-label={NEON_SYMBOLS[key].label}
+                        aria-pressed={value.includes(key)}
+                        className={"moz-fitout-iconpick" + (value.includes(key) ? " is-on" : !value.length && auto.includes(key) ? " is-auto" : "")}
+                        onClick={() => toggle(key)}
+                        dangerouslySetInnerHTML={{ __html: neonSymbolSvg(key, 22) }}
+                    />
+                ))}
+            </span>
+            <small style={{ display: "block", marginTop: 6 }}>
+                {value.length ? "Picked: " : "Automatic (from the icon): "}
+                {shown.map((k) => NEON_SYMBOLS[k]?.label).filter(Boolean).join(", ")}
+                {value.length ? (
+                    <>
+                        {" · "}
+                        <button type="button" className="moz-fitout-linkbtn" onClick={() => onChange([])}>Use automatic</button>
+                    </>
+                ) : null}
+            </small>
+        </div>
     );
 }
 
