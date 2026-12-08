@@ -167,11 +167,41 @@
 .mzfb-dtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .mzfb-dtab { padding: 5px 11px !important; border-radius: 999px; border: 1px solid var(--mzfb-border) !important; background: var(--mzfb-panel-2) !important; font-size: 12px; font-weight: 600; cursor: pointer; }
 .mzfb-dtab.is-on { border-color: var(--mzfb-accent) !important; color: var(--mzfb-accent); }
-.mzfb-designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; max-height: 330px; overflow-y: auto; padding: 2px; }
-.mzfb-design { display: flex; flex-direction: column; gap: 4px; padding: 6px !important; border-radius: 10px; border: 1px solid var(--mzfb-border) !important; background: #0f0d17 !important; cursor: pointer; text-align: center; color: #fff; }
-.mzfb-design img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 6px; background: #0b0a11; }
-.mzfb-design span { font-size: 11px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.mzfb-design.is-on { border-color: var(--mzfb-accent) !important; box-shadow: 0 0 0 1px var(--mzfb-accent); }
+.mzfb-designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; max-height: 420px; overflow-y: auto; padding: 2px; }
+.mzfb-dhint { margin: -2px 0 9px; font-size: 12px; line-height: 1.45; color: var(--mzfb-muted); }
+/* Ready-made design card: select button + "View product" link */
+.mzfb-design { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--mzfb-border); background: #0f0d17; color: #fff; overflow: hidden; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.mzfb-design:hover { border-color: color-mix(in srgb, var(--mzfb-accent) 55%, var(--mzfb-border)); transform: translateY(-1px); }
+.mzfb-design.is-on { border-color: var(--mzfb-accent); box-shadow: 0 0 0 1px var(--mzfb-accent), 0 6px 18px color-mix(in srgb, var(--mzfb-accent) 22%, transparent); }
+.mzfb-design__pick { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 0; padding: 7px 7px 8px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: inherit !important; cursor: pointer; text-align: left; font: inherit; box-shadow: none !important; }
+.mzfb-design__img { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #0b0a11; }
+.mzfb-design__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mzfb-design__badge { position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 3px; max-width: calc(100% - 12px); padding: 3px 7px 3px 5px; border-radius: 999px; background: rgba(8,7,14,.82); border: 1px solid color-mix(in srgb, var(--mzfb-good) 55%, transparent); color: var(--mzfb-good); font-size: 10px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(3px); }
+.mzfb-design__t { font-size: 12.5px; font-weight: 700; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.5em; }
+.mzfb-design__sel { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--mzfb-border); background: var(--mzfb-panel-2); font-size: 11.5px; font-weight: 700; color: var(--mzfb-text); }
+.mzfb-design.is-on .mzfb-design__sel { border-color: transparent; background: linear-gradient(90deg, var(--mzfb-accent), var(--mzfb-accent-2)); color: #fff; }
+.mzfb-design__view { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 6px; border-top: 1px solid var(--mzfb-border); font-size: 11.5px; font-weight: 700; color: var(--mzfb-info) !important; text-decoration: none !important; }
+.mzfb-design__view:hover { background: rgba(255,255,255,.04); text-decoration: underline !important; }
+/* Preview of a ready-made design: design card on the wall instead of a fake mock-up */
+.mzfb-preview.is-rmd { padding: 46px 18px 22px; }
+.mzfb-rmd { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 20px; width: min(100%, 680px); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.16); background: rgba(10,9,18,.78); box-shadow: 0 18px 50px rgba(0,0,0,.5); backdrop-filter: blur(6px); color: #fff; }
+.mzfb-rmd__img { display: block; border-radius: 12px; overflow: hidden; background: #0b0a11; aspect-ratio: 1; }
+.mzfb-rmd__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.mzfb-rmd__img:hover img { transform: scale(1.03); }
+.mzfb-rmd__info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mzfb-rmd__kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mzfb-label); }
+.mzfb-rmd__t { font-size: clamp(17px, 1.6vw, 22px); line-height: 1.2; }
+.mzfb-rmd ul { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 4px; padding: 0; list-style: none; }
+.mzfb-rmd li { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.35; color: #e4e0f0; }
+.mzfb-rmd li svg { flex: 0 0 auto; margin-top: 2px; color: var(--mzfb-good); }
+.mzfb-rmd__view { display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: flex-start; padding: 9px 14px; border-radius: 999px; background: linear-gradient(90deg, var(--mzfb-accent), var(--mzfb-accent-2)); color: #fff !important; font-size: 12.5px; font-weight: 700; text-decoration: none !important; }
+.mzfb-rmd__view:hover { filter: brightness(1.08); }
+@media (max-width: 560px) {
+  .mzfb-rmd { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+  .mzfb-rmd__img { aspect-ratio: 4 / 3; }
+  .mzfb-rmd__view { align-self: stretch; }
+  .mzfb-designs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .mzfb-empty { padding: 14px; border-radius: 10px; border: 1px dashed var(--mzfb-border); color: var(--mzfb-muted); font-size: 12.5px; text-align: center; }
 
 /* Review */

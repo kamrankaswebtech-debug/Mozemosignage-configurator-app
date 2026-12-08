@@ -84,6 +84,7 @@
     var UI_ICONS = {
         upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
         check: '<path d="M20 6 9 17l-5-5"/>',
+        external: '<path d="M14 4h6v6"/><path d="M20 4 10.5 13.5"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
         checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
         mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
         gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/>',
@@ -180,6 +181,7 @@
 
     // ---- Small helpers -----------------------------------------------------------------------
     function routesRoot() { return (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/'; }
+    function productUrl(handle) { return routesRoot() + 'products/' + encodeURIComponent(handle); }
     function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
     function money(v, plus) {
         if (window.MozCurrency) return window.MozCurrency.money(v, plus);
@@ -1093,7 +1095,8 @@
                     '</div></div>';
             }
             if (s.mode === 'design' && !threeD) {
-                html += '<div class="mzfb-field"><span class="mzfb-lbl">Choose a design' + (s.design ? ' <small>· selected: ' + esc(s.design.title) + '</small>' : '') + '</span><div data-designs></div></div>';
+                html += '<div class="mzfb-field"><span class="mzfb-lbl">Choose a design' + (s.design ? ' <small>· selected: ' + esc(s.design.title) + '</small>' : '') + '</span>' +
+                    '<p class="mzfb-dhint">Select a design for this sign. We make it at your chosen size, included in your bundle. “View product” opens the full design in a new tab.</p><div data-designs></div></div>';
             }
             if (s.mode === 'text' || threeD) {
                 var max = S.maxTextLength || 40;
@@ -1227,13 +1230,27 @@
             var signCls = 'mzfb-sign mzfb-sign--' + shape + (bcol && bcol.clear || !bcol ? ' is-clear' : '') + (bcol && bcol.shiny ? ' is-shiny' : '') + (s.hang ? ' is-hang' : '');
             var vars = '--glow:' + glow + ';--bb:' + boardFill(bcol);
             var inner = '';
+            var readyMade = !threeD && s.mode === 'design' && !!s.design;
             if (threeD) {
                 inner = '<div class="mzfb-preview__3d">' + esc((s.text || 'YOUR BRAND').toUpperCase()) + '</div>';
-            } else if ((s.mode === 'design' && s.design) || (s.mode === 'logo' && s.file && (s.file.preview || s.file.image))) {
-                var src = s.mode === 'design' ? imgUrl(s.design.image, 800) : (s.file.preview || s.file.url);
+            } else if (readyMade) {
+                // A ready-made design is a product photo, not a wall mock-up: show it as a design card
+                // with what this sign includes and a link to the full product page.
+                var t = tierObj();
+                var facts = [s.size + ' cm wide' + (sizeName(s.size) ? ' · ' + sizeName(s.size) : ''), c ? 'Neon colour: ' + c.n : 'Colours as shown in the design'];
+                if (boardText(s)) facts.push(boardText(s));
+                if (t) facts.push('Included in your ' + t.name + ' bundle');
+                facts.push('Artwork proof sent for your approval');
+                inner = '<div class="mzfb-rmd">' +
+                    '<a class="mzfb-rmd__img" href="' + esc(productUrl(s.design.handle)) + '" target="_blank" rel="noopener" title="View product"><img src="' + esc(imgUrl(s.design.image, 800)) + '" alt="' + esc(s.design.title) + '"></a>' +
+                    '<div class="mzfb-rmd__info"><span class="mzfb-rmd__kicker">Ready-made design</span><b class="mzfb-rmd__t">' + esc(s.design.title) + '</b>' +
+                    '<ul>' + facts.map(function (f) { return '<li>' + uiIcon('check', 12, 3) + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>' +
+                    '<a class="mzfb-rmd__view" href="' + esc(productUrl(s.design.handle)) + '" target="_blank" rel="noopener">View full product ' + uiIcon('external', 13, 2.2) + '</a></div></div>';
+            } else if (s.mode === 'logo' && s.file && (s.file.preview || s.file.image)) {
+                var src = s.file.preview || s.file.url;
                 var imgShape = shape === 'around' || shape === 'letter' ? 'rect is-round' : shape;
                 inner = signHtml('mzfb-sign mzfb-sign--' + imgShape + signCls.replace(/^mzfb-sign mzfb-sign--\S+/, ''), vars + ';font-size:26px',
-                    '<img class="mzfb-preview__img' + (c || s.mode === 'logo' ? '' : ' is-plain') + '" style="width:' + Math.round(frac * W) + 'px;max-height:' + Math.round(H * 0.6) + 'px" src="' + esc(src) + '" alt="' + esc(s.mode === 'design' ? s.design.title : 'Your logo') + '">', '', s);
+                    '<img class="mzfb-preview__img" style="width:' + Math.round(frac * W) + 'px;max-height:' + Math.round(H * 0.6) + 'px" src="' + esc(src) + '" alt="Your logo">', '', s);
             } else if (s.mode === 'logo') {
                 inner = '<div class="mzfb-preview__file">' + (s.file ? esc(s.file.name) : 'Your logo here') + '</div>';
             } else if (s.mode === 'design') {
@@ -1251,10 +1268,11 @@
                 inner = signHtml(signCls, vars + ';font-size:' + px.toFixed(1) + 'px;font-family:' + cssFamily(s.font), body,
                     shape === 'around' || shape === 'letter' ? '<div class="mzfb-sign__under" aria-hidden="true">' + body + '</div>' : '', s);
             }
+            box.classList.toggle('is-rmd', readyMade);
             box.innerHTML = '<span class="mzfb-preview__wall">' + esc(place) + '</span>' +
-                '<button type="button" class="mzfb-lights' + (off ? '' : ' is-on') + '" data-lights aria-pressed="' + (off ? 'false' : 'true') + '">' + uiIcon('bulb', 15, 2) + '<span>' + (off ? 'LEDs off' : 'LEDs on') + '</span></button>' +
+                (readyMade ? '' : '<button type="button" class="mzfb-lights' + (off ? '' : ' is-on') + '" data-lights aria-pressed="' + (off ? 'false' : 'true') + '">' + uiIcon('bulb', 15, 2) + '<span>' + (off ? 'LEDs off' : 'LEDs on') + '</span></button>') +
                 inner +
-                '<span class="mzfb-preview__size">' + (threeD ? '3D storefront · custom size' : s.size + ' cm wide' + (stl ? ' · ' + esc(stl.n) : '')) + '</span>';
+                (readyMade ? '' : '<span class="mzfb-preview__size">' + (threeD ? '3D storefront · custom size' : s.size + ' cm wide' + (stl ? ' · ' + esc(stl.n) : '')) + '</span>');
         }
         // One sign on the wall: optional chain, board / cut-out underlay, the neon itself, stand and width line.
         function signHtml(cls, style, body, under, s) {
@@ -1353,8 +1371,17 @@
                 var search = '';
                 function draw() {
                     var shown = items.filter(function (p) { return !search || p.title.toLowerCase().indexOf(search) > -1; });
+                    var t = tierObj();
                     list.querySelector('[data-design-grid]').innerHTML = shown.length ? shown.map(function (p) {
-                        return '<button type="button" class="mzfb-design' + (s.design && s.design.handle === p.handle ? ' is-on' : '') + '" data-design="' + esc(p.handle) + '"><img loading="lazy" src="' + esc(imgUrl(p.image, 240)) + '" alt=""><span>' + esc(p.title) + '</span></button>';
+                        var on = !!(s.design && s.design.handle === p.handle);
+                        // Card = select button + a separate "View product" link (opens the product page in a new tab).
+                        return '<div class="mzfb-design' + (on ? ' is-on' : '') + '">' +
+                            '<button type="button" class="mzfb-design__pick" data-design="' + esc(p.handle) + '" aria-pressed="' + on + '">' +
+                            '<span class="mzfb-design__img"><img loading="lazy" src="' + esc(imgUrl(p.image, 320)) + '" alt="">' +
+                            (t ? '<span class="mzfb-design__badge">' + uiIcon('check', 11, 3) + 'Included in ' + esc(t.name) + '</span>' : '') + '</span>' +
+                            '<span class="mzfb-design__t">' + esc(p.title) + '</span>' +
+                            '<span class="mzfb-design__sel">' + (on ? uiIcon('checkCircle', 13, 2.2) + 'Selected' : 'Select design') + '</span></button>' +
+                            '<a class="mzfb-design__view" href="' + esc(productUrl(p.handle)) + '" target="_blank" rel="noopener">View product ' + uiIcon('external', 12, 2.2) + '</a></div>';
                     }).join('') : '<div class="mzfb-empty">No designs found.</div>';
                 }
                 list.innerHTML = (items.length > 12 ? '<input type="text" data-design-search placeholder="Search designs" style="margin-bottom:8px">' : '') + '<div class="mzfb-designs" data-design-grid></div>';
