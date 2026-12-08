@@ -77,23 +77,16 @@
         return (value < 0 ? '-' : '') + whole + (fmt.decimals > 0 ? fmt.dec + parts[1] : '');
     }
 
-    // Finds the rate (and the Markets price-rounding rule, if any) Shopify uses for this customer
-    // currency, from Shopify's own converted prices of this product's "Config-<price>" variants.
-    // The rate comes from those prices, so it already includes the currency conversion fee and any
-    // Markets price adjustment. window.Shopify.currency.rate (with or without the conversion fee)
-    // is used when it reproduces them.
-    function findRate(pairs, precision, code) {
-        var list = (pairs || []).map(function (p) {
-            return { store: parseFloat(p && p[0]), local: Number(p && p[1]) / 100 }; // Liquid prices are x100.
+    // [["858.10", 583700], ...] (store price text, customer-currency price x100) -> [{ store, local }].
+    function parsePairs(pairs) {
+        return (pairs || []).map(function (p) {
+            return { store: parseFloat(p && p[0]), local: Number(p && p[1]) / 100 }; // Liquid / .js prices are x100.
         }).filter(function (p) { return p.store > 0 && p.local > 0; });
-        var shop = window.Shopify && window.Shopify.currency;
-        var shopRate = shop && String(shop.active || '').toUpperCase() === code ? Number(shop.rate) : NaN;
-        if (!list.length) {
-            // No known Shopify price on this page yet: Shopify's rate alone (no rounding known).
-            return shopRate > 0 ? { rate: shopRate, exact: true } : { rate: 0, exact: false };
-        }
-        // Shopify's rate (with / without the conversion fee), then the same with a whole-percent
-        // Markets catalog price adjustment (-50% ... +100%).
+    }
+
+    // Shopify's rate (with / without the conversion fee), then the same with a whole-percent
+    // Markets catalog price adjustment (-50% ... +100%).
+    function rateCandidates(shopRate) {
         var candidates = [];
         if (shopRate > 0) {
             [1, 1.02, 1.015].forEach(function (fee) { candidates.push(shopRate * fee); });
@@ -102,6 +95,24 @@
                 [1, 1.02, 1.015].forEach(function (fee) { candidates.push(shopRate * fee * (1 + k / 100)); });
             }
         }
+        return candidates;
+    }
+
+    // Finds the rate (and the Markets price-rounding rule, if any) Shopify uses for this customer
+    // currency, from Shopify's own converted prices of this product's "Config-<price>" variants.
+    // The rate comes from those prices, so it already includes the currency conversion fee and any
+    // Markets price adjustment. window.Shopify.currency.rate (with or without the conversion fee)
+    // is used when it reproduces them. rateOverride: a fresher Shopify rate to use instead.
+    function findRate(pairs, precision, code, quiet, rateOverride) {
+        var list = parsePairs(pairs);
+        var shop = window.Shopify && window.Shopify.currency;
+        var shopRate = Number(rateOverride) > 0 ? Number(rateOverride)
+            : (shop && String(shop.active || '').toUpperCase() === code ? Number(shop.rate) : NaN);
+        if (!list.length) {
+            // No known Shopify price on this page yet: Shopify's rate alone (no rounding known).
+            return shopRate > 0 ? { rate: shopRate, exact: true } : { rate: 0, exact: false };
+        }
+        var candidates = rateCandidates(shopRate);
         // null = plain conversion (no price rounding), then each "round up to the nearest" rule.
         var rules = [null].concat(ROUNDING_RULES);
         // Pass 1: Shopify's own rate with some rule reproduces every known price (most reliable).
@@ -113,7 +124,7 @@
                 if (found) return found;
             }
         }
-        console.warn('MozCurrency: configurator prices for ' + code + ' may differ slightly from the cart (Shopify Markets price rounding together with a price adjustment). Turn price rounding off for this market for an exact match.');
+        if (!quiet) console.warn('MozCurrency: configurator prices for ' + code + ' may differ slightly from the cart (Shopify Markets price rounding together with a price adjustment). Turn price rounding off for this market for an exact match.');
         return shopRate > 0 ? { rate: shopRate, exact: false } : { rate: 0, exact: false };
     }
 
@@ -244,6 +255,71 @@
         return Math.max(1, Math.round(c * 0.5));
     }
 
+    // Shopify updates its exchange rates a few times a day, so a page left open can hold an older
+    // rate than the cart. These re-check the rate against Shopify's CURRENT prices of this product,
+    // e.g. the "Config-<price>" variants of a fresh /products/<handle>.js:
+    // pairs = [["858.10", 583700], ...] (store price text, customer-currency price x100).
+
+    // true when the current rate still gives exactly these Shopify prices (nothing to refresh).
+    function verify(pairs) {
+        var s = init();
+        if (!s.convert) return true;
+        var list = parsePairs(pairs);
+        var unit = Math.pow(10, -s.precision);
+        return list.every(function (p) { return Math.abs(convertWith(p.store, s.rate, s.rule, s.precision) - p.local) < unit / 2; });
+    }
+
+    // Replaces the rate with one Shopify's current prices prove. freshRate (optional): Shopify's
+    // current rate (window.Shopify.currency.rate of a freshly loaded page), for an exact match of
+    // every price, not only of the given ones. Returns true when the shown prices change.
+    function refresh(pairs, freshRate) {
+        var s = init();
+        if (!s.convert || !Array.isArray(pairs) || !pairs.length) return false;
+        var list = parsePairs(pairs);
+        if (!list.length) return false;
+        var fresh = Number(freshRate) > 0 ? Number(freshRate) : 0;
+        var ok = function (f) { return f && f.proven && f.rate > 0 ? f : null; };
+        // The market's price rounding doesn't change with the exchange rate: when Shopify's prices on
+        // the page proved it, keep that rule (current rate, then Shopify's fresh rate).
+        var found = s.proven ? ok(rateForRule(list, s.rule, s.precision, [s.rate])) : null;
+        if (!found && fresh && s.proven) found = ok(rateForRule(list, s.rule, s.precision, rateCandidates(fresh)));
+        if (!found && fresh) found = ok(findRate(pairs, s.precision, s.code, true, fresh));
+        // No fresh rate: a rate from the fresh prices alone (exact for those prices).
+        if (!found && s.proven) found = ok(rateForRule(list, s.rule, s.precision, null));
+        if (!found) found = ok(findRate(pairs, s.precision, s.code, true));
+        if (!found) return false;
+        var before = [convert(1000), convert(99.99), convert(12345.67)].join('|');
+        s.rate = found.rate;
+        s.rule = found.rule || null;
+        s.exact = true;
+        s.proven = true;
+        var changed = before !== [convert(1000), convert(99.99), convert(12345.67)].join('|');
+        if (changed) renderAll(document);
+        return changed;
+    }
+
+    // Shopify's current rate for the cart currency, read from a freshly loaded copy of this page
+    // (only needed after verify() found a rate change: one page request). Resolves 0 if unknown.
+    function freshRate() {
+        var s = init();
+        if (!s.convert || !window.fetch) return Promise.resolve(0);
+        return fetch(window.location.pathname + '?_mzc=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.text() : ''; })
+            .then(function (html) {
+                var m = /Shopify\.currency\s*=\s*(\{[^{}]*\})/.exec(html || '');
+                var c = m ? JSON.parse(m[1]) : null;
+                var rate = c && String(c.active || '').toUpperCase() === s.code ? Number(c.rate) : 0;
+                return rate > 0 ? rate : 0;
+            })
+            .catch(function () { return 0; });
+    }
+
+    // An amount that is already in the customer currency, formatted like money().
+    function format(localValue, plus) {
+        var s = init();
+        return (plus ? '+' : '') + s.fmt.prefix + formatNumber(Number(localValue) || 0, s.fmt) + s.fmt.suffix;
+    }
+
     // Formatted customer-currency price, e.g. "$1,529.37 NZD" (plus = true: "+$20.00 NZD").
     function money(value, plus) {
         var s = init();
@@ -267,6 +343,10 @@
         cartCents: cartCents,
         cartTolerance: cartTolerance,
         renderAll: renderAll,
+        verify: verify,
+        refresh: refresh,
+        freshRate: freshRate,
+        format: format,
         code: function () { return init().code; },
         info: function () { return init(); }
     };

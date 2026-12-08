@@ -503,9 +503,11 @@
 .mzfb-sign__dim::before, .mzfb-sign__dim::after { content: ""; flex: 1 1 auto; height: 7px; border-top: 1px solid rgba(255,255,255,.6); margin-top: 7px; }
 .mzfb-sign__dim::before { border-left: 1px solid rgba(255,255,255,.6); }
 .mzfb-sign__dim::after { border-right: 1px solid rgba(255,255,255,.6); }
-/* LEDs off: unlit tubes */
-.mzfb-preview.is-off .mzfb-neon { color: color-mix(in srgb, var(--glow, #ff1f9d) 28%, #d6d6dc); text-shadow: 0 .02em .03em rgba(0,0,0,.45); }
-.mzfb-preview.is-off .mzfb-sign__body .mzfb-sym { color: color-mix(in srgb, var(--glow, #ff1f9d) 28%, #d6d6dc); filter: drop-shadow(0 .02em .03em rgba(0,0,0,.45)); }
+/* LEDs off: same as the Neon configurator, the glow goes and the neon keeps its own colour at
+   full strength (text and symbol alike). Only the real neon (.mzfb-sign__face > .mzfb-sign__body)
+   changes: the backboard silhouette copy inside .mzfb-sign__under keeps the backboard colour. */
+.mzfb-preview.is-off .mzfb-sign__face > .mzfb-sign__body .mzfb-neon { color: var(--glow, #ff1f9d); text-shadow: none; }
+.mzfb-preview.is-off .mzfb-sign__face > .mzfb-sign__body .mzfb-sym { color: var(--glow, #ff1f9d); filter: none; }
 .mzfb-preview.is-off .mzfb-preview__img { filter: saturate(.55) brightness(.9); }
 
 /* Editor controls */

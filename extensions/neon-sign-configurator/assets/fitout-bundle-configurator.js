@@ -319,6 +319,53 @@
         }
     }
     function linePriceOk(item, want) { return !!item && lineCents(item) >= want - cartTolerance(want); }
+    // Shopify updates its exchange rates a few times a day, so a page left open can show prices at an
+    // older rate than the cart uses. Re-reads the rate from this product's CURRENT Shopify prices (its
+    // "Config-<price>" variants) so the bundle's prices and cart properties match the cart exactly.
+    // variantId: also wait until that (new) variant shows its price. Returns true when prices changed.
+    async function refreshCurrency(variantId, expectedPrice) {
+        var mc = window.MozCurrency;
+        if (!mc || !mc.refresh || !mc.info || !mc.info().convert) return false;
+        var handle = (window.location.pathname.match(/\/products\/([^/?#]+)/) || [])[1];
+        if (!handle) return false;
+        for (var attempt = 0; attempt < (variantId ? 12 : 1); attempt++) {
+            try {
+                var res = await fetch(routesRoot() + 'products/' + handle + '.js?_=' + Date.now(), { cache: 'no-store' });
+                if (res.ok) {
+                    var product = await res.json();
+                    var pairs = [];
+                    var mine = null;
+                    (product.variants || []).forEach(function (v) {
+                        var m = String(v.title || '').match(/Config-(\d+(?:\.\d+)?)/);
+                        var local = Number(v.price);
+                        if (!m || !(local > 0)) return;
+                        var cents = cartCents(parseFloat(m[1]));
+                        if (Math.abs(local - cents) > cartTolerance(cents)) return; // not ready yet / not a configured price
+                        var pair = [m[1], local, parseFloat(m[1])];
+                        if (variantId && String(v.id) === String(variantId)) mine = pair; else pairs.push(pair);
+                    });
+                    if (!variantId || mine) {
+                        // The bundle's own price + the highest other prices (the most exact ones).
+                        pairs.sort(function (a, b) { return b[2] - a[2]; });
+                        pairs = (mine ? [mine] : []).concat(pairs).slice(0, 20).map(function (x) { return [x[0], x[1]]; });
+                        if (!pairs.length || (mc.verify && mc.verify(pairs))) return false; // rate unchanged
+                        // Rate changed since the page loaded: also read Shopify's current rate (exact for every price).
+                        var fresh = mc.freshRate ? await mc.freshRate() : 0;
+                        return mc.refresh(pairs, fresh);
+                    }
+                }
+            } catch (err) { /* keep the current rate */ }
+            await sleep(800);
+        }
+        return false;
+    }
+    // Customer-currency difference of two store-currency amounts, e.g. list - total, so the cart
+    // properties always add up (List Price - Bulk Discount = Configured Total).
+    function moneyDiff(a, b) {
+        var mc = window.MozCurrency;
+        if (mc && mc.format && mc.convert) return mc.format(mc.convert(a) - mc.convert(b));
+        return money(a - b);
+    }
     async function cartLines(variantId) {
         try {
             var cart = await (await fetch(routesRoot() + 'cart.js', { cache: 'no-store' })).json();
@@ -916,7 +963,15 @@
             if (layout) { layout.classList.toggle('is-wide', step === 'select'); layout.classList.toggle('is-studio', step === 'signs'); }
             if (step === 'select') renderSelect();
             if (step === 'signs') { autoWall(); renderSigns(); }
-            if (step === 'review') renderReview();
+            if (step === 'review') {
+                renderReview();
+                refreshCurrency().then(function (changed) {
+                    if (!changed || st.step !== 'review' || st.busy || st.done) return;
+                    var a = document.activeElement;
+                    if (!(a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) renderReview();
+                    renderSummary();
+                });
+            }
             renderSummary();
             saveDraft();
             if (!noScroll) {
@@ -1144,7 +1199,7 @@
             var el = q('[data-live]');
             if (!el) return;
             var p = calc();
-            el.innerHTML = '<span>Bundle total</span><b>' + money(p.total) + '</b>' + (p.discount > 0 ? '<span class="mzfb-live__save">You save ' + money(p.discount) + '</span>' : '');
+            el.innerHTML = '<span>Bundle total</span><b>' + money(p.total) + '</b>' + (p.discount > 0 ? '<span class="mzfb-live__save">You save ' + moneyDiff(p.subtotal, p.total) + '</span>' : '');
         }
 
         function renderPreview() {
@@ -1159,7 +1214,8 @@
             var place = s.placement === 'Other (tell us)' ? (s.placementOther || 'Your placement') : (s.placement || 'Placement');
             box.classList.toggle('has-wall', !!wall);
             box.classList.toggle('is-off', off);
-            box.style.backgroundImage = wall ? 'linear-gradient(rgba(6,5,12,' + (off ? '.08' : '.42') + '),rgba(6,5,12,' + (off ? '.18' : '.58') + ')),url("' + imgUrl(wall.url, 1600).replace(/"/g, '%22') + '")' : '';
+            // Same wall in both states (as in the Neon configurator): LEDs off only changes the sign.
+            box.style.backgroundImage = wall ? 'linear-gradient(rgba(6,5,12,.42),rgba(6,5,12,.58)),url("' + imgUrl(wall.url, 1600).replace(/"/g, '%22') + '")' : '';
             // Sign width on the wall follows the chosen size (40 cm small ... 150 cm+ almost full width).
             var W = Math.max(240, (box.clientWidth || 640) - 48);
             var H = Math.max(260, box.clientHeight || 420);
@@ -1352,7 +1408,7 @@
 
             html += '<table class="mzfb-table" style="margin-top:12px"><tbody>' +
                 '<tr><td>List price</td><td class="num">' + money(p.subtotal) + '</td></tr>' +
-                (p.discount > 0 ? '<tr class="mzfb-save-row"><td>Bulk discount</td><td class="num">-' + money(p.discount) + '</td></tr>' : '') +
+                (p.discount > 0 ? '<tr class="mzfb-save-row"><td>Bulk discount</td><td class="num">-' + moneyDiff(p.subtotal, p.total) + '</td></tr>' : '') +
                 '<tr class="mzfb-total-row"><td>' + (mode === 'cart' ? 'Package total' : 'Estimated package total') + (p.quote3d ? ' (+ 3D hero sign quote)' : '') + (p.quoteExtras.length ? ' (+ quoted extras)' : '') + '</td><td class="num">' + money(p.total) + '</td></tr>' +
                 '</tbody></table>' + (S.priceNote ? '<p class="mzfb-note">' + esc(S.priceNote) + '</p>' : '');
 
@@ -1400,7 +1456,7 @@
                     return '<div class="mzfb-sum-line"><span>' + (r.i + 1) + '. ' + esc(r.s.role) + ' <b>' + (is3d(r.s) ? '3D' : r.s.size + 'cm') + '</b></span><span>' + (r.quote ? 'Quote' : money(r.list)) + '</span></div>';
                 }).join('') + '</div>' +
                 '<div class="mzfb-sum-totals"><div class="mzfb-row"><span>List price</span><span>' + money(p.subtotal) + '</span></div>' +
-                '<div class="mzfb-row mzfb-row--save"><span>Bulk discount' + (t ? ' (' + t.discount + '%)' : '') + '</span><span>-' + money(p.discount) + '</span></div>' +
+                '<div class="mzfb-row mzfb-row--save"><span>Bulk discount' + (t ? ' (' + t.discount + '%)' : '') + '</span><span>-' + moneyDiff(p.subtotal, p.total) + '</span></div>' +
                 '<div class="mzfb-row mzfb-row--total"><span>Total</span><span>' + money(p.total) + '</span></div>' +
                 (p.quote3d ? '<div class="mzfb-quote-note">+ 3D storefront hero sign: custom quote</div>' : '') +
                 (p.quoteExtras.length ? '<div class="mzfb-quote-note">+ ' + esc(p.quoteExtras.join(', ')) + ': quote</div>' : '') +
@@ -1512,7 +1568,7 @@
                 var ox = orderExtras.filter(function (x) { return st.orderExtras[x.id]; }).map(function (x) { return x.label + (x.type === 'price' && x.price > 0 ? ' (' + money(x.price) + ')' : x.type === 'quote' ? ' (quote)' : ''); });
                 if (ox.length) props['Bundle Extras'] = ox.join(', ');
                 props['List Price'] = money(p.subtotal);
-                if (p.discount > 0) props['Bulk Discount'] = '-' + money(p.discount);
+                if (p.discount > 0) props['Bulk Discount'] = '-' + moneyDiff(p.subtotal, p.total);
                 props['Configured Total'] = money(p.total);
             }
             props['_fitout_tier'] = t.key;
@@ -1560,7 +1616,8 @@
             return data;
         }
 
-        async function addBundleToCart(p, props) {
+        // makeProps: builds the cart properties once Shopify's current price of the bundle is known.
+        async function addBundleToCart(p, makeProps) {
             if (!productId) throw new Error('This configurator must be placed on the bundle product page.');
             var proxyRes = await fetch(PROXY, {
                 method: 'POST',
@@ -1576,6 +1633,8 @@
             var isNew = proxyData.reused === false || proxyData.fixed === true;
             var sectionIds = cartSectionIds();
             setSubmitText(isNew ? 'Preparing your price…' : 'Adding to cart…');
+            if (await refreshCurrency(proxyData.variantId, p.total)) renderSummary();
+            var props = typeof makeProps === 'function' ? makeProps() : makeProps;
             var addResult = await addConfiguredLine(proxyData.variantId, props, sectionIds, isNew, p.total);
             try {
                 var themeEvents = await import('@theme/events');
@@ -1614,14 +1673,14 @@
             try {
                 if (mode === 'cart' && !st.quoteOpen) {
                     setSubmitText('Syncing price…');
-                    await addBundleToCart(p, buildProperties(p, false));
+                    await addBundleToCart(p, function () { return buildProperties(p, false); });
                     finish('cart', p);
                 } else if (mode === 'cart_quote3d') {
                     setSubmitText('Sending 3D quote request…');
                     var heroProps = buildProperties(p, true);
                     await sendQuote([{ title: '3D Illuminated Storefront hero sign — ' + t.name + ' bundle (price to be confirmed)', price: 0, properties: heroProps }], p, mode);
                     setSubmitText('Syncing price…');
-                    await addBundleToCart(p, buildProperties(p, false));
+                    await addBundleToCart(p, function () { return buildProperties(p, false); });
                     finish('cart_quote3d', p);
                 } else {
                     setSubmitText('Sending your quote request…');
