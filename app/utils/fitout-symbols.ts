@@ -35,13 +35,16 @@ const OWN: Record<string, [string, string]> = {
     moon: ["Moon", '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'],
     arrow: ["Arrow", '<path d="M3 12h16M14 6l6 6-6 6"/>'],
     book: ["Book", '<path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>'],
+    bubbles: ["Soap bubbles", '<circle cx="9" cy="14.5" r="5.5"/><circle cx="17" cy="7.5" r="3.2"/><circle cx="18" cy="17" r="2.2"/><path d="M6.2 12.8a3 3 0 0 1 2.6-2"/>'],
+    shirt: ["T-shirt", '<path d="M9 3.5 4 6l1.8 4.2L8 9.4V20.5h8V9.4l2.2.8L20 6l-5-2.5a3 3 0 0 1-6 0z"/>'],
+    sock: ["Sock", '<path d="M9 3h6.5v9.5l3 3a3.1 3.1 0 0 1-4.4 4.4l-5-5A2.4 2.4 0 0 1 8.4 13.2V3.6z"/><path d="M8.6 6.5h6.9"/>'],
     ball: ["Ball", '<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M16 10.4l4.5-1.5M14.5 15.1l2.8 3.8M9.5 15.1l-2.8 3.8M8 10.4 3.5 8.9"/>'],
 };
 
 // Business icons that also work as neon symbols, with a neon-specific label.
 const FROM_ICONS: Record<string, string> = {
     coffee: "Coffee cup", restaurant: "Knife & fork", bar: "Cocktail", gym: "Dumbbell", retail: "Shopping bag",
-    salon: "Scissors", hotel: "Bed", creative: "Paint palette", music: "Music note", car: "Car", carwash: "Water drop",
+    salon: "Scissors", hotel: "Bed", creative: "Paint palette", music: "Music note", car: "Car", carwash: "Water drop", laundry: "Washing machine",
     medical: "Medical cross", wellness: "Leaf", gaming: "Game controller", rings: "Rings", celebration: "Party popper",
     house: "House", school: "Graduation cap", flower: "Flower", trophy: "Trophy", camera: "Camera", bulb: "Light bulb",
     heart: "Heart", star: "Star", sparkle: "Sparkle", tag: "Price tag", crown: "Crown", bolt: "Lightning bolt",
@@ -72,6 +75,7 @@ export const SYMBOLS_BY_ICON: Record<string, string[]> = {
     music: ["music", "headphones", "mic", "star", "bolt", "moon"],
     car: ["car", "flag", "wheel", "tools", "speedo", "bolt"],
     carwash: ["carwash", "car", "sparkle", "wheel", "flag", "star"],
+    laundry: ["laundry", "bubbles", "shirt", "sock", "hanger", "sparkle"],
     medical: ["medical", "tooth", "heart", "pulse", "smile", "wellness"],
     wellness: ["wellness", "heart", "moon", "sun", "sparkle", "smile"],
     gaming: ["gaming", "bolt", "headphones", "star", "crown", "trophy"],

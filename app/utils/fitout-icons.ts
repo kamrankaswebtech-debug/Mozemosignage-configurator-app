@@ -16,6 +16,7 @@ export const FITOUT_ICONS: Record<string, { label: string; svg: string }> = {
     music: { label: "Music / nightlife", svg: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
     car: { label: "Automotive", svg: '<path d="M5 17H3.5a.5.5 0 0 1-.5-.5V13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v3.5a.5.5 0 0 1-.5.5H19"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>' },
     carwash: { label: "Car wash / detailing", svg: '<path d="M11 3S6 8.5 6 12a5 5 0 0 0 10 0c0-3.5-5-9-5-9z"/><path d="M19 3v4M17 5h4"/><path d="M9 13a2 2 0 0 0 2 2"/>' },
+    laundry: { label: "Laundromat / dry cleaning", svg: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 7.5h16"/><circle cx="12" cy="14" r="4.5"/><path d="M9.6 14.6c.8-.7 1.6.7 2.4 0s1.6-.7 2.4 0"/><path d="M7 5.3h.01M9.5 5.3h.01"/>' },
     medical: { label: "Medical / clinic", svg: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>' },
     wellness: { label: "Wellness / spa", svg: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 14 10"/>' },
     gaming: { label: "Gaming", svg: '<path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.6 2.6a2.5 2.5 0 0 1-4.3 1.1L15 15.5H9l-2 2.1a2.5 2.5 0 0 1-4.3-1.1l-.6-2.6A4 4 0 0 1 6 9z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="12" r=".8"/><circle cx="17.5" cy="13.8" r=".8"/>' },
@@ -49,7 +50,7 @@ export const FITOUT_ICON_KEYS = Object.keys(FITOUT_ICONS);
 // Old configs stored emoji; map them to the matching line icon.
 const EMOJI_TO_ICON: Record<string, string> = {
     "☕": "coffee", "🍔": "restaurant", "🍸": "bar", "🏋️": "gym", "🏋": "gym", "🛍️": "retail", "🛍": "retail", "✂️": "salon", "✂": "salon",
-    "🏨": "hotel", "💼": "office", "🎨": "creative", "🎧": "music", "🚗": "car", "🧽": "carwash", "🦷": "medical", "🎮": "gaming",
+    "🏨": "hotel", "💼": "office", "🎨": "creative", "🎧": "music", "🚗": "car", "🧽": "carwash", "🧺": "laundry", "🦷": "medical", "🎮": "gaming",
     "💍": "rings", "🏠": "house", "🎓": "school", "💐": "flower", "🏆": "trophy", "🏢": "building", "✨": "sparkle", "🏪": "store",
 };
 
@@ -57,7 +58,7 @@ const EMOJI_TO_ICON: Record<string, string> = {
 export function guessFitoutIcon(name: string): string {
     const n = String(name || "").toLowerCase();
     const rules: [RegExp, string][] = [
-        [/car ?wash|detailing/, "carwash"], [/auto|cars?|dealer|mechanic|vehicle/, "car"], [/caf|coffee|bakery|bakeries/, "coffee"],
+        [/laundr|dry ?clean|wash ?(and|&) ?fold/, "laundry"], [/car ?wash|detailing/, "carwash"], [/auto|cars?|dealer|mechanic|vehicle/, "car"], [/caf|coffee|bakery|bakeries/, "coffee"],
         [/restaurant|takeaway|food|pizza|burger|dining/, "restaurant"], [/salon|barber|nail|beauty|hair|lash/, "salon"], [/bars?|pub|brewer|cocktail|wine/, "bar"],
         [/gym|fitness|yoga|pilates/, "gym"], [/hotel|accommodation|motel|resort/, "hotel"], [/office|cowork|corporate/, "office"],
         [/gaming|esport|games?/, "gaming"], [/night|music|dj|live/, "music"], [/sport|club/, "trophy"], [/tattoo|creative|art|design/, "creative"],

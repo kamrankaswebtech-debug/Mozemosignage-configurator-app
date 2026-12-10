@@ -39,6 +39,7 @@
         music: { label: "Music / nightlife", svg: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
         car: { label: "Automotive", svg: '<path d="M5 17H3.5a.5.5 0 0 1-.5-.5V13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v3.5a.5.5 0 0 1-.5.5H19"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>' },
         carwash: { label: "Car wash / detailing", svg: '<path d="M11 3S6 8.5 6 12a5 5 0 0 0 10 0c0-3.5-5-9-5-9z"/><path d="M19 3v4M17 5h4"/><path d="M9 13a2 2 0 0 0 2 2"/>' },
+        laundry: { label: "Laundromat / dry cleaning", svg: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 7.5h16"/><circle cx="12" cy="14" r="4.5"/><path d="M9.6 14.6c.8-.7 1.6.7 2.4 0s1.6-.7 2.4 0"/><path d="M7 5.3h.01M9.5 5.3h.01"/>' },
         medical: { label: "Medical / clinic", svg: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>' },
         wellness: { label: "Wellness / spa", svg: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19 14 10"/>' },
         gaming: { label: "Gaming", svg: '<path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.6 2.6a2.5 2.5 0 0 1-4.3 1.1L15 15.5H9l-2 2.1a2.5 2.5 0 0 1-4.3-1.1l-.6-2.6A4 4 0 0 1 6 9z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="12" r=".8"/><circle cx="17.5" cy="13.8" r=".8"/>' },
@@ -68,11 +69,11 @@
 };
     var EMOJI_TO_ICON = {
         "☕": "coffee", "🍔": "restaurant", "🍸": "bar", "🏋️": "gym", "🏋": "gym", "🛍️": "retail", "🛍": "retail", "✂️": "salon", "✂": "salon",
-        "🏨": "hotel", "💼": "office", "🎨": "creative", "🎧": "music", "🚗": "car", "🧽": "carwash", "🦷": "medical", "🎮": "gaming",
+        "🏨": "hotel", "💼": "office", "🎨": "creative", "🎧": "music", "🚗": "car", "🧽": "carwash", "🧺": "laundry", "🦷": "medical", "🎮": "gaming",
         "💍": "rings", "🏠": "house", "🎓": "school", "💐": "flower", "🏆": "trophy", "🏢": "building", "✨": "sparkle", "🏪": "store",
 }
     var ICON_RULES = [
-        [/car ?wash|detailing/, "carwash"], [/auto|cars?|dealer|mechanic|vehicle/, "car"], [/caf|coffee|bakery|bakeries/, "coffee"],
+        [/laundr|dry ?clean|wash ?(and|&) ?fold/, "laundry"], [/car ?wash|detailing/, "carwash"], [/auto|cars?|dealer|mechanic|vehicle/, "car"], [/caf|coffee|bakery|bakeries/, "coffee"],
         [/restaurant|takeaway|food|pizza|burger|dining/, "restaurant"], [/salon|barber|nail|beauty|hair|lash/, "salon"], [/bars?|pub|brewer|cocktail|wine/, "bar"],
         [/gym|fitness|yoga|pilates/, "gym"], [/hotel|accommodation|motel|resort/, "hotel"], [/office|cowork|corporate/, "office"],
         [/gaming|esport|games?/, "gaming"], [/night|music|dj|live/, "music"], [/sport|club/, "trophy"], [/tattoo|creative|art|design/, "creative"],
@@ -122,11 +123,14 @@
         moon: ['Moon', '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'],
         arrow: ['Arrow', '<path d="M3 12h16M14 6l6 6-6 6"/>'],
         book: ['Book', '<path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>'],
+        bubbles: ['Soap bubbles', '<circle cx="9" cy="14.5" r="5.5"/><circle cx="17" cy="7.5" r="3.2"/><circle cx="18" cy="17" r="2.2"/><path d="M6.2 12.8a3 3 0 0 1 2.6-2"/>'],
+        shirt: ['T-shirt', '<path d="M9 3.5 4 6l1.8 4.2L8 9.4V20.5h8V9.4l2.2.8L20 6l-5-2.5a3 3 0 0 1-6 0z"/>'],
+        sock: ['Sock', '<path d="M9 3h6.5v9.5l3 3a3.1 3.1 0 0 1-4.4 4.4l-5-5A2.4 2.4 0 0 1 8.4 13.2V3.6z"/><path d="M8.6 6.5h6.9"/>'],
         ball: ['Ball', '<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M16 10.4l4.5-1.5M14.5 15.1l2.8 3.8M9.5 15.1l-2.8 3.8M8 10.4 3.5 8.9"/>']
     };
     var SYMBOL_FROM_ICONS = {
         coffee: 'Coffee cup', restaurant: 'Knife & fork', bar: 'Cocktail', gym: 'Dumbbell', retail: 'Shopping bag',
-        salon: 'Scissors', hotel: 'Bed', creative: 'Paint palette', music: 'Music note', car: 'Car', carwash: 'Water drop',
+        salon: 'Scissors', hotel: 'Bed', creative: 'Paint palette', music: 'Music note', car: 'Car', carwash: 'Water drop', laundry: 'Washing machine',
         medical: 'Medical cross', wellness: 'Leaf', gaming: 'Game controller', rings: 'Rings', celebration: 'Party popper',
         house: 'House', school: 'Graduation cap', flower: 'Flower', trophy: 'Trophy', camera: 'Camera', bulb: 'Light bulb',
         heart: 'Heart', star: 'Star', sparkle: 'Sparkle', tag: 'Price tag', crown: 'Crown', bolt: 'Lightning bolt',
@@ -149,6 +153,7 @@
         music: ['music', 'headphones', 'mic', 'star', 'bolt', 'moon'],
         car: ['car', 'flag', 'wheel', 'tools', 'speedo', 'bolt'],
         carwash: ['carwash', 'car', 'sparkle', 'wheel', 'flag', 'star'],
+        laundry: ['laundry', 'bubbles', 'shirt', 'sock', 'hanger', 'sparkle'],
         medical: ['medical', 'tooth', 'heart', 'pulse', 'smile', 'wellness'],
         wellness: ['wellness', 'heart', 'moon', 'sun', 'sparkle', 'smile'],
         gaming: ['gaming', 'bolt', 'headphones', 'star', 'crown', 'trophy'],

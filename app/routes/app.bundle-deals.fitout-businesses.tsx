@@ -40,6 +40,21 @@ export default function FitoutBusinessesPage() {
     }, [saved]);
 
     const update = (i: number, patch: Partial<FitoutBusiness>) => setList((l) => l.map((b, j) => (j === i ? { ...b, ...patch } : b)));
+    // Built-in business types that are not in the saved list yet (e.g. new presets added in an app update).
+    const presets = defaultSection("businesses");
+    const sameBiz = (a: FitoutBusiness, b: FitoutBusiness) => a.key === b.key || a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+    const missingPresets = presets.filter((d) => !list.some((b) => sameBiz(b, d)));
+    const addPreset = (d: FitoutBusiness) => {
+        // Same position as in the built-in order: before the next preset that is in the list, else at the end.
+        const after = presets.slice(presets.indexOf(d) + 1);
+        let at = list.length;
+        for (const n of after) {
+            const j = list.findIndex((b) => sameBiz(b, n));
+            if (j > -1) { at = j; break; }
+        }
+        setList([...list.slice(0, at), { ...d }, ...list.slice(at)]);
+        setOpen(at);
+    };
     const collectionTitle = (handle: string) => data.collections.find((c) => c.handle === handle);
 
     return (
@@ -150,6 +165,19 @@ export default function FitoutBusinessesPage() {
                 >
                     + Add business type
                 </s-button>
+                {missingPresets.length ? (
+                    <div style={{ marginTop: 14 }}>
+                        <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Ready-made business types you can add</div>
+                        <s-stack direction="inline" gap="small-200">
+                            {missingPresets.map((d) => (
+                                <s-button key={d.key} variant="secondary" onClick={() => addPreset(d)}>
+                                    + {d.name}
+                                </s-button>
+                            ))}
+                        </s-stack>
+                        <small>Adds the business type with its icon, recommended bundle, placements, wording ideas and neon symbols. Review it, then click Save.</small>
+                    </div>
+                ) : null}
             </s-section>
         </s-page>
     );

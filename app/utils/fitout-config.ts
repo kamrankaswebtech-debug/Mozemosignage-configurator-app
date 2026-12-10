@@ -247,6 +247,7 @@ const DEFAULT_BUSINESSES: FitoutBusiness[] = [
     biz("school", "Schools & education", "gold", "3 to 6 signs", ["Organisation logo", "Student lounge", "Library / learning area", "Collaboration space"], ["Dream Big", "Never Stop Learning", "Knowledge Is Power"]),
     biz("flower", "Florists & gift shops", "bronze", "2 to 4 signs", ["Main shop logo", "Feature / photo wall", "Window display", "Seasonal / promo sign"], ["Let Love Bloom", "Bloom Baby Bloom", "Flowers Make People Happy"]),
     biz("trophy", "Sports & community clubs", "gold", "3 to 7 signs", ["Club logo", "Reception", "Sports viewing / social area", "Bar / member lounge", "Photo wall"], ["Play Hard", "One Team One Dream", "Game Day", "Champions Are Made Here"]),
+    biz("laundry", "Laundromats & dry cleaners", "silver", "2 to 4 signs", ["Main logo / shopfront", "Front window / entrance", "Washer & dryer feature wall", "Folding / waiting area", "Service counter / price board"], ["Wash & Fold", "Laundry Day", "Fresh & Clean", "Spin Cycle", "Open 24/7", "Self Service Laundry", "Clean Clothes Happy Vibes"]),
     biz("building", "Commercial buildings & other", "diamond", "3 to 7 signs", ["Building identification", "Lobby logo", "Entrance / façade", "Shared gym / pool", "Shared-space branding"], ["Welcome", "Premium Living", "Your New Beginning"]),
 ];
 
