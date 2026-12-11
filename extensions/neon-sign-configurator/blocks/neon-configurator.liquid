@@ -27,7 +27,7 @@
   {% endif %}
 {% endfor %}
 
-<div class="neon-configurator" id="neon-configurator-{{ block.id }}" data-block-id="{{ block.id }}" data-auto-header-offset="{{ block.settings.auto_header_offset }}" style="--moz-header-offset: {{ block.settings.header_offset | default: 90 }}px; --moz-preview-height: {{ block.settings.preview_height | default: 100 }}vh; --moz-wallpaper-position: {{ block.settings.wallpaper_position | default: 'center center' }};{% if default_content_bg != blank %} --moz-content-bg: {{ default_content_bg | escape }};{% endif %}">
+<div class="neon-configurator" id="neon-configurator-{{ block.id }}" data-block-id="{{ block.id }}"{% if block.settings.mode == 'ready_made' %} data-rm="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1200 }}{% endif %}" data-rm-title="{{ product.title | escape }}" data-rm-url="{{ product.url }}"{% endif %} data-auto-header-offset="{{ block.settings.auto_header_offset }}" style="--moz-header-offset: {{ block.settings.header_offset | default: 90 }}px; --moz-preview-height: {{ block.settings.preview_height | default: 100 }}vh; --moz-wallpaper-position: {{ block.settings.wallpaper_position | default: 'center center' }};{% if default_content_bg != blank %} --moz-content-bg: {{ default_content_bg | escape }};{% endif %}">
 
 
 
@@ -375,6 +375,7 @@
   "name": "Neon Sign Configurator",
   "target": "section",
   "settings": [
+    { "type": "select", "id": "mode", "label": "Mode", "default": "custom", "options": [{ "value": "custom", "label": "Custom sign" }, { "value": "ready_made", "label": "Ready-made design" }], "info": "Ready-made: options only, the product images show the design." },
     { "type": "header", "content": "Preview wallpaper" },
     { "type": "range", "id": "preview_height", "label": "Preview height", "min": 50, "max": 100, "step": 1, "unit": "vh", "default": 100 },
     { "type": "checkbox", "id": "auto_header_offset", "label": "Auto-detect sticky header height", "default": true },

@@ -1,7 +1,7 @@
 {% comment %} Mozemo Signage - UV Graphic Signs (With / Without Neon Lighting). Opens on With Neon Lighting. UI built by moz-configurator.js {% endcomment %}
 {%- render 'moz-currency', product: product -%}
-{% render 'moz-uv', block_id: block.id, product_id: product.id, start: 'led' %}
+{% render 'moz-uv', block_id: block.id, product_id: product.id, start: 'led', rm: block.settings.mode, product: product %}
 
 {% schema %}
-{ "name": "Graphic Neon Sign", "target": "section", "settings": [] }
+{ "name": "Graphic Neon Sign", "target": "section", "settings": [{ "type": "select", "id": "mode", "label": "Mode", "default": "custom", "options": [{ "value": "custom", "label": "Custom sign" }, { "value": "ready_made", "label": "Ready-made design (without neon)" }], "info": "Ready-made: options only, the product images show the design." }] }
 {% endschema %}

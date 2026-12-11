@@ -2,9 +2,10 @@
   Graphic LED and Non-LED Neon Signs — one configurator, With or Without Neon Lighting.
   Uses the Neon Admin data (colours, effects, sizes, backboards, Indoor/Outdoor, add-ons) so both
   menus stay the same; UV Sizes only override prices per width, UV Add-ons add UV-only extras.
-  Params: block_id, product_id, start ('led' or 'no_led').
+  Params: block_id, product_id, start ('led' or 'no_led'), rm ('ready_made' = ready-made design
+  product: no upload, Without Neon Lighting only) + product.
 {%- endcomment -%}
-<div data-moz-cfg="uv" data-block-id="{{ block_id }}" data-product-id="{{ product_id }}">
+<div data-moz-cfg="uv" data-block-id="{{ block_id }}" data-product-id="{{ product_id }}"{% if rm == 'ready_made' %} data-rm="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1200 }}{% endif %}" data-rm-title="{{ product.title | escape }}" data-rm-url="{{ product.url }}"{% endif %}>
 {%- assign uv_dg = '' -%}{%- assign uv_dt = '' -%}{%- for o in metaobjects["app--418838118401--uv_finish"].values -%}{%- if o.preview_image.value -%}{%- if o.design_key.value == 'graphic' and uv_dg == '' -%}{%- assign uv_dg = o.preview_image.value | image_url: width: 600 -%}{%- elsif o.design_key.value == 'text' and uv_dt == '' -%}{%- assign uv_dt = o.preview_image.value | image_url: width: 600 -%}{%- endif -%}{%- endif -%}{%- endfor -%}
 <script type="application/json" data-moz-data>{"start":{{ start | default: 'led' | json }},
 "dimgs":{"g":{{ uv_dg | json }},"t":{{ uv_dt | json }}},

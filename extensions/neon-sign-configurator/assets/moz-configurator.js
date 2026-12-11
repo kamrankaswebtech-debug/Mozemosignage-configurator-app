@@ -474,6 +474,13 @@
             lines: [],
             total: 0
         };
+        // Ready-made design product (block setting, products that support it): the product image
+        // is the design — options only, no mock-up, no upload.
+        if (product.readyMade && root.hasAttribute('data-rm')) {
+            const abs = (u) => { u = String(u || '').trim(); return !u ? '' : u.indexOf('//') === 0 ? 'https:' + u : u.charAt(0) === '/' ? window.location.origin + u : u; };
+            ctx.rm = { img: abs(root.dataset.rm), title: root.dataset.rmTitle || '', url: abs(root.dataset.rmUrl), aspect: 0 };
+            root.classList.add('is-ready-made');
+        }
 
         // ---- Measurement units (CM / MM / INCH — Admin "Size Units", same list as Neon) ----
         // Sizes are stored and priced in cm; only what the customer reads changes.
@@ -1065,7 +1072,7 @@
             addBtn.disabled = true;
             setLoading('Syncing price...');
             // Photo of the live preview for the order (taken while the price is synced; never blocks).
-            const previewShot = window.MozemoPreviewShot
+            const previewShot = ctx.rm ? Promise.resolve(ctx.rm.img || null) : window.MozemoPreviewShot
                 ? window.MozemoPreviewShot.capture(ctx.preview, { background: '#0b0b0d' })
                 : Promise.resolve(null);
             try {
@@ -1957,6 +1964,8 @@
     M.register('uv', {
         layout: 'neon',
         hero: 'Design Your Graphic Neon Sign',
+        // Ready-made design products: Without Neon Lighting only, no upload / design type / text.
+        readyMade: true,
         build(ctx, d) {
             const sizes = bySort(d.sizes);
             const overrides = (d.uvPrices || []).filter((o) => num(o.w) > 0);
@@ -1989,7 +1998,16 @@
                 meta: num(s.h) ? ctx.lenText(s.w) + ' x ' + ctx.lenText(s.h) : 'Width: ' + ctx.lenText(s.w), src: s
             }));
 
-            ctx.step('Upload Your Graphic / Logo', { note: 'Printed in full colour and lit with neon.' }).appendChild(ctx.upload().el);
+            if (ctx.rm) {
+                // Width : height of the ready-made design, for the blueprint height.
+                if (ctx.rm.img) {
+                    const probe = new Image();
+                    probe.onload = () => { if (probe.naturalWidth && probe.naturalHeight) { ctx.rm.aspect = probe.naturalWidth / probe.naturalHeight; ctx.update(); } };
+                    probe.src = ctx.rm.img;
+                }
+            } else {
+                ctx.step('Upload Your Graphic / Logo', { note: 'Printed in full colour and lit with neon.' }).appendChild(ctx.upload().el);
+            }
 
             // Design type + text options (Neon fonts, text position, quick symbols + their position)
             const textSteps = [];
@@ -2018,7 +2036,9 @@
             ], { price: 'none', cols: 2, compact: true, onChange: () => { textSteps.forEach((s) => { s.hidden = !hasText(); }); syncTextColour(); } });
             designCtl.el.classList.add('moz-cfg__cards--design');
             designCtl.el.classList.toggle('has-images', !!(dimgs.g || dimgs.t));
-            ctx.step('Design Type').appendChild(designCtl.el);
+            const designStep = ctx.step('Design Type');
+            designStep.appendChild(designCtl.el);
+            if (ctx.rm) designStep.hidden = true;
 
             const posItems = [{ key: 'left', label: 'Left' }, { key: 'top', label: 'Top' }, { key: 'right', label: 'Right' }, { key: 'bottom', label: 'Bottom' }].map((p) => Object.assign({ price: 0 }, p));
             const tStep = ctx.step('Enter Your Text');
@@ -2098,7 +2118,9 @@
                     if (addonCtl) addonCtl.setItems(addonsFor());
                 }
             });
-            ctx.step('Lighting').appendChild(lightCtl.el);
+            const lightStep = ctx.step('Lighting');
+            lightStep.appendChild(lightCtl.el);
+            if (ctx.rm) lightStep.hidden = true;
 
             const effects = bySort(d.effects).filter((e) => String(e.k || '').toLowerCase() !== 'multicolour');
             const colours = bySort(d.colours);
@@ -2231,7 +2253,7 @@
 
             designCtl.select(0, true);
             textSteps.forEach((s) => { s.hidden = true; });
-            lightCtl.select(d.start === 'no_led' ? 1 : 0, true);
+            lightCtl.select(ctx.rm || d.start === 'no_led' ? 1 : 0, true);
             syncTextColour();
             if (typeCtl) refreshTypes();
             ctx.sizes = sizes;
@@ -2252,6 +2274,16 @@
             return lines.concat(addonLines(ctx, 'addons'), installLine(ctx));
         },
         render(ctx) {
+            if (ctx.rm) {
+                // Ready-made design: no mock-up (the product gallery shows the design); only the
+                // blueprint size, from the size width and the product image's shape.
+                if (ctx.boardStep) ctx.boardStep.hidden = !!(ctx.v.style && ctx.v.style.board === 'naked');
+                const rs = ctx.v.size ? ctx.v.size.src : null;
+                const rh = rs && ctx.rm.aspect ? Math.round(num(rs.w) / ctx.rm.aspect * 10) / 10 : 0;
+                ctx.setDims(rs ? ctx.lenText(rs.w) : '', rh ? ctx.lenText(rh) : '');
+                ctx.dims = { w: rs ? num(rs.w) : 0, h: rh };
+                return;
+            }
             const sign = ctx.sign;
             if (!ctx._uv) {
                 sign.innerHTML = '';
@@ -2342,16 +2374,17 @@
         properties(ctx) {
             const led = ctx.isLed();
             const textMode = ctx.hasText();
-            const p = {
+            const p = Object.assign(ctx.rm ? { 'Ready-made Design': ctx.rm.title || 'Ready-made design', 'Design Link': ctx.rm.url } : {
                 'Design Type': textMode ? 'Text + Graphic' : 'Graphic Only',
-                'Uploaded Graphic': designUrl(ctx),
+                'Uploaded Graphic': designUrl(ctx)
+            }, {
                 'Lighting': led ? 'With Neon Lighting' : 'Without Neon Lighting',
                 'Size': ctx.v.size ? (ctx.v.size.cmLabel || ctx.v.size.label) : '',
                 'Backboard Style': ctx.v.style ? ctx.v.style.label : 'Standard',
                 'Add-ons': addonText(ctx, 'addons'),
                 '_blueprint_width_cm': ctx.dims.w || '',
                 '_blueprint_height_cm': ctx.dims.h || ''
-            };
+            });
             if (ctx.v.style && ctx.v.style.board !== 'naked' && ctx.v.board) p['Backboard Colour'] = ctx.v.board.name;
             // Size also in the customer's chosen unit (price / blueprint stay in cm), like Neon.
             if (ctx.unit !== 'cm' && ctx.v.size) p['Size (' + ctx.unit + ')'] = ctx.unitLabel(ctx.v.size.cmLabel || ctx.v.size.label);

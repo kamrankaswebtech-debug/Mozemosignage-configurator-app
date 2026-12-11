@@ -2079,3 +2079,53 @@
         max-width: calc(100% - var(--moz-content-strip, calc(35% + 48px)) - 64px);
     }
 }
+
+/* =====================================================================
+   Ready-made design products (block setting "Mode" = Ready-made design):
+   options only, inside the product information column next to the theme's
+   product gallery. The product image is the design, so no mock-up.
+   ===================================================================== */
+.neon-configurator.is-ready-made {
+    display: block;
+    background: transparent !important;
+    border-radius: 0;
+}
+
+.neon-configurator.is-ready-made .neon-configurator__preview,
+.neon-configurator.is-ready-made [data-rm-hide] {
+    display: none !important;
+}
+
+/* !important: the theme styles the custom configurator panel as a fixed-height scrolling
+   sheet over the preview on phones / tablets; a ready-made product has no preview. */
+.neon-configurator.is-ready-made .neon-configurator__panel {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+}
+
+.neon-configurator__swatch--as-shown {
+    background-color: #16161f;
+    background-size: cover;
+    background-position: center;
+    border-color: #2c2c38;
+}
+
+.neon-configurator__rm-hint {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #9a9aa8;
+}
+
+.neon-configurator__rm-notes {
+    margin-top: 12px;
+}

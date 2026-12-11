@@ -2127,3 +2127,22 @@
     border-color: transparent;
     color: #ffffff;
 }
+
+/* ---------- Ready-made design products (Graphic block setting "Mode") ----------
+   Options only, inside the product information column next to the theme's product
+   gallery; the product image is the design, so no mock-up. */
+.moz-cfg.is-ready-made {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    background: transparent;
+}
+
+.moz-cfg.is-ready-made .moz-cfg__preview {
+    display: none;
+}
+
+.moz-cfg.is-ready-made .moz-cfg__panel {
+    margin: 0;
+}

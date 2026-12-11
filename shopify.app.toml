@@ -54,6 +54,14 @@ url = "https://mozemo-signage-app.onrender.com/proxy/neon-pricing"
 subpath = "neon-pricing"
 prefix = "apps"
 
+# Third-party origins the storefront code contacts (required since Dec 8, 2026 for apps with a
+# theme app extension / app proxy). Shopify-served files, the store's own routes and the app proxy
+# (/apps/neon-pricing) are not listed. Google Fonts: neon-configurator.css @import and the
+# fitout bundle font loader (CSS from fonts.googleapis.com, font files from fonts.gstatic.com).
+# https://shopify.dev/docs/apps/build/security/storefront/declare-network-access
+[network_access]
+allowed_sources = [ "https://fonts.googleapis.com", "https://fonts.gstatic.com" ]
+
 [product.metafields.app.demo_info]
 type = "single_line_text_field"
 name = "Demo Source Info"

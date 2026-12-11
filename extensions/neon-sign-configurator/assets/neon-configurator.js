@@ -757,9 +757,121 @@ function setupAutoHeaderOffset(root) {
     });
 }
 
+// Absolute URL for order properties ("//cdn..." and "/products/..." become full links).
+function neonAbsUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (u.indexOf('//') === 0) return 'https:' + u;
+    if (u.charAt(0) === '/') return window.location.origin + u;
+    return u;
+}
+
+// Ready-made design products (block setting "Mode" = Ready-made design): the product's own image
+// is the design, so only the options are shown next to the theme's product gallery. Text, font,
+// quick symbols and colour effect are hidden. Colour starts on "As shown in image", with the neon
+// colour list below it and a note for where the colour should change. Returns null for custom signs.
+function setupNeonReadyMade(root) {
+    if (!root.hasAttribute('data-rm')) return null;
+    root.classList.add('is-ready-made');
+    const rm = {
+        img: neonAbsUrl(root.dataset.rm),
+        title: root.dataset.rmTitle || '',
+        url: neonAbsUrl(root.dataset.rmUrl),
+        aspect: 0,
+        notes: null,
+        // true while "As shown in image" is the selected colour
+        asShown() {
+            const sel = root.querySelector('[data-colour-swatches] .neon-configurator__swatch.is-selected');
+            return !sel || sel.dataset.rmDefault === 'true';
+        },
+        colourName() {
+            const sel = root.querySelector('[data-colour-swatches] .neon-configurator__swatch.is-selected');
+            return sel ? String(sel.dataset.colourName || '').trim() : 'As shown in image';
+        }
+    };
+    // Real width : height of the design, for the blueprint height.
+    if (rm.img) {
+        const probe = new Image();
+        probe.onload = () => { if (probe.naturalWidth && probe.naturalHeight) rm.aspect = probe.naturalWidth / probe.naturalHeight; };
+        probe.src = rm.img;
+    }
+    ['[data-text-input]', '[data-font-select]', '[data-symbol-buttons]', '[data-effect-modes]'].forEach((sel) => {
+        const node = root.querySelector(sel);
+        const field = node && node.closest('.neon-configurator__field');
+        if (field) field.setAttribute('data-rm-hide', '');
+    });
+
+    const colourField = root.querySelector('[data-colour-field]');
+    const swatchesEl = root.querySelector('[data-colour-swatches]');
+    if (colourField && swatchesEl) {
+        swatchesEl.querySelectorAll('.neon-configurator__swatch').forEach((b) => b.classList.remove('is-selected'));
+        const item = document.createElement('div');
+        item.className = 'neon-configurator__swatch-item';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'neon-configurator__swatch neon-configurator__swatch--as-shown is-selected';
+        btn.dataset.colourHex = '#ffffff';
+        btn.dataset.colourPrice = '0';
+        btn.dataset.colourName = 'As shown in image';
+        btn.dataset.rmDefault = 'true';
+        btn.title = 'As shown in image';
+        btn.setAttribute('aria-label', 'As shown in image');
+        if (rm.img) btn.style.backgroundImage = 'url("' + rm.img.replace(/"/g, '%22') + '")';
+        item.appendChild(btn);
+        const name = document.createElement('span');
+        name.className = 'neon-configurator__swatch-name';
+        name.textContent = 'As shown in image';
+        item.appendChild(name);
+        swatchesEl.insertBefore(item, swatchesEl.firstChild);
+        const nameLabel = root.querySelector('[data-colour-name-label]');
+        if (nameLabel) nameLabel.textContent = 'Selected: As shown in image';
+
+        const label = document.createElement('label');
+        label.className = 'neon-configurator__label';
+        label.textContent = '1. Neon Colour';
+        const hint = document.createElement('p');
+        hint.className = 'neon-configurator__rm-hint';
+        hint.textContent = 'Keep the colours shown in the image, or choose a neon colour and tell us where to use it.';
+        colourField.insertBefore(hint, colourField.firstChild);
+        colourField.insertBefore(label, colourField.firstChild);
+
+        const notesWrap = document.createElement('div');
+        notesWrap.className = 'neon-configurator__rm-notes';
+        notesWrap.hidden = true;
+        const notesLabel = document.createElement('label');
+        notesLabel.className = 'neon-configurator__label';
+        notesLabel.textContent = 'Where should we change the neon colour?';
+        const notes = document.createElement('textarea');
+        notes.className = 'neon-configurator__text-input neon-configurator__text-input--textarea';
+        notes.rows = 3;
+        notes.maxLength = 500;
+        notes.placeholder = 'Example: Make the word "Coffee" blue and keep everything else as shown.';
+        notesLabel.htmlFor = notes.id = 'neon-rm-notes-' + (root.dataset.blockId || Math.random().toString(36).slice(2));
+        notesWrap.appendChild(notesLabel);
+        notesWrap.appendChild(notes);
+        colourField.appendChild(notesWrap);
+        rm.notes = notes;
+        // Swatch buttons handle their own click first; this runs after (bubbling).
+        swatchesEl.addEventListener('click', () => { notesWrap.hidden = rm.asShown(); });
+    }
+
+    // Visible steps numbered 1, 2, 3...; the power adapter step is the plug choice.
+    const power = root.querySelector('[data-power-adapter-select]');
+    const powerLabel = power && power.closest('.neon-configurator__field') && power.closest('.neon-configurator__field').querySelector('.neon-configurator__label');
+    if (powerLabel) powerLabel.textContent = '0. Plug / Power Adapter';
+    let n = 0;
+    root.querySelectorAll('.neon-configurator__panel .neon-configurator__label').forEach((l) => {
+        if (l.closest('[data-rm-hide]') || !/^\d+\.\s/.test(l.textContent.trim())) return;
+        n += 1;
+        l.textContent = l.textContent.trim().replace(/^\d+\.\s*/, n + '. ');
+    });
+    return rm;
+}
+
 function initConfigurator(root) {
     renderNeonFontsAndSymbols(root);
     renderNeonDynamicOptions(root);
+    const readyMade = setupNeonReadyMade(root);
     // Admin "Sort Order" drives the on-screen order (first item = default).
     sortBySortOrder(root.querySelector('[data-backboard-style-cards]'));
     sortBySortOrder(root.querySelector('[data-backboard-style-select]'));
@@ -2330,6 +2442,26 @@ function initConfigurator(root) {
                 }
             }
 
+            // Ready-made design: the design is the product itself — no text / font / symbols /
+            // effect. Colour is "As shown in image" or a neon colour with the customer's note.
+            if (readyMade) {
+                const asShown = readyMade.asShown();
+                const changeNotes = readyMade.notes ? readyMade.notes.value.trim() : '';
+                if (!asShown && !changeNotes) {
+                    showTemporaryStatus(addToCartStatus, 'Please tell us where the neon colour should change.', 6000);
+                    if (readyMade.notes) { readyMade.notes.focus(); readyMade.notes.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                    return;
+                }
+                ['Custom Text', 'Font', 'Colour Effect', 'Quick Symbols', 'Symbol Position', 'Letter Colours', 'Symbol Colours'].forEach((k) => { delete properties[k]; });
+                properties['Colour'] = asShown ? 'As shown in image' : readyMade.colourName();
+                if (!asShown) properties['Colour Change Notes'] = changeNotes;
+                if (readyMade.aspect && currentWidthCm) properties['_blueprint_height_cm'] = Math.round(currentWidthCm / readyMade.aspect * 10) / 10;
+                // Design first in the order details.
+                const ordered = Object.assign({ 'Ready-made Design': readyMade.title || 'Ready-made design' }, readyMade.url ? { 'Design Link': readyMade.url } : {}, properties);
+                Object.keys(properties).forEach((k) => { delete properties[k]; });
+                Object.assign(properties, ordered);
+            }
+
             // Size shown in the customer's chosen unit (price / blueprint stay in cm).
             if (currentUnit !== 'cm' && sizeSelect.selectedIndex > -1) {
                 const sizeOpt = sizeSelect.options[sizeSelect.selectedIndex];
@@ -2366,7 +2498,8 @@ function initConfigurator(root) {
             // Photo of the live preview for the order (taken while the price is synced; never blocks).
             const previewEl = root.querySelector('[data-preview-box]');
             const defsSvg = root.querySelector('[data-backboard-defs]');
-            const previewShot = window.MozemoPreviewShot && previewEl
+            // Ready-made: the product image is the preview (the mock-up is not shown).
+            const previewShot = readyMade ? Promise.resolve(readyMade.img || null) : window.MozemoPreviewShot && previewEl
                 ? window.MozemoPreviewShot.capture(previewEl, { defs: defsSvg ? defsSvg.closest('svg') : null, width: window.MozemoPreviewShot.splitWidth(previewEl) })
                 : Promise.resolve(null);
 
