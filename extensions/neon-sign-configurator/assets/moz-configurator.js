@@ -7,6 +7,23 @@
 (function () {
     'use strict';
     if (window.MozConfigurator) return;
+    // This extension's assets folder (ready-made product layout files live next to this file).
+    const ASSET_BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');
+    function loadReadyMade(assetBase, cb) {
+        if (window.MozReadyMade) { cb(window.MozReadyMade); return; }
+        if (!assetBase) return;
+        (window.__mozRmQueue = window.__mozRmQueue || []).push(cb);
+        if (window.__mozRmLoading) return;
+        window.__mozRmLoading = true;
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = assetBase + 'moz-ready-made.css';
+        document.head.appendChild(css);
+        const js = document.createElement('script');
+        js.src = assetBase + 'moz-ready-made.js';
+        js.async = true;
+        document.head.appendChild(js);
+    }
 
     const PRODUCTS = {};
 
@@ -1129,6 +1146,8 @@
         });
 
         ctx.update();
+        // Ready-made product: gallery + title + live price around the options panel.
+        if (ctx.rm) loadReadyMade(ASSET_BASE, (api) => api.mount(root, { kind: 'graphic', img: ctx.rm.img, title: ctx.rm.title, url: ctx.rm.url, total: '.moz-cfg__total-value' }));
     }
 
     function boot() {

@@ -1,5 +1,9 @@
 // Mozemo Signage - Neon Configurator: live preview + dynamic pricing
 
+// This extension's assets folder (ready-made product layout files live next to this file).
+// "var" on purpose: the file can run once per block on the same page.
+var NEON_ASSET_BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');
+
 // Price text in the customer's local currency with its code (moz-currency.js, e.g. "$1,529.37 NZD").
 // Prices are calculated in the store currency; this only changes how they are shown. Without the
 // helper the original text (legacy) is used.
@@ -770,6 +774,23 @@ function neonAbsUrl(u) {
 // is the design, so only the options are shown next to the theme's product gallery. Text, font,
 // quick symbols and colour effect are hidden. Colour starts on "As shown in image", with the neon
 // colour list below it and a note for where the colour should change. Returns null for custom signs.
+// Ready-made product layout (gallery + title + live price around the options panel).
+function neonLoadReadyMade(assetBase, cb) {
+    if (window.MozReadyMade) { cb(window.MozReadyMade); return; }
+    if (!assetBase) return;
+    (window.__mozRmQueue = window.__mozRmQueue || []).push(cb);
+    if (window.__mozRmLoading) return;
+    window.__mozRmLoading = true;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = assetBase + 'moz-ready-made.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = assetBase + 'moz-ready-made.js';
+    js.async = true;
+    document.head.appendChild(js);
+}
+
 function setupNeonReadyMade(root) {
     if (!root.hasAttribute('data-rm')) return null;
     root.classList.add('is-ready-made');
@@ -865,6 +886,7 @@ function setupNeonReadyMade(root) {
         n += 1;
         l.textContent = l.textContent.trim().replace(/^\d+\.\s*/, n + '. ');
     });
+    neonLoadReadyMade(NEON_ASSET_BASE, (api) => api.mount(root, { kind: 'neon', img: rm.img, title: rm.title, url: rm.url, total: '[data-total-price]' }));
     return rm;
 }
 

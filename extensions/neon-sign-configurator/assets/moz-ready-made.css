@@ -1,0 +1,443 @@
+/* Mozemo Signage - ready-made design product page layout (moz-ready-made.js).
+   Gallery on the left (sticky), title + live price + description + options panel on the right.
+   One column on tablets / phones. */
+
+.mzrm {
+    --mzrm-pink: #ff2ec4;
+    --mzrm-purple: #9b3dff;
+    --mzrm-line: #262633;
+    --mzrm-muted: #a4a4b4;
+    --mzrm-top: 90px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px 28px 56px;
+    color: #ffffff;
+    box-sizing: border-box;
+}
+
+.mzrm *,
+.mzrm *::before,
+.mzrm *::after {
+    box-sizing: border-box;
+}
+
+.mzrm [hidden] {
+    display: none !important;
+}
+
+/* ---------- Gallery ---------- */
+.mzrm__media {
+    position: sticky;
+    top: var(--mzrm-top);
+    min-width: 0;
+}
+
+.mzrm__stage {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 20px;
+    overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 38%, #1d1d2a 0%, #0c0c12 68%, #08080c 100%);
+    border: 1px solid var(--mzrm-line);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(255, 46, 196, 0.08);
+    outline: none;
+}
+
+.mzrm__stage:focus-visible {
+    box-shadow: 0 0 0 2px var(--mzrm-pink), 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.mzrm__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+.mzrm__badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(90deg, var(--mzrm-pink), var(--mzrm-purple));
+    box-shadow: 0 6px 20px rgba(255, 46, 196, 0.35);
+    pointer-events: none;
+}
+
+.mzrm__zoom,
+.mzrm__nav {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    color: #ffffff;
+    background: rgba(10, 10, 15, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mzrm__zoom svg,
+.mzrm__nav svg {
+    width: 20px;
+    height: 20px;
+}
+
+.mzrm__zoom {
+    top: 14px;
+    right: 14px;
+}
+
+.mzrm__nav {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.mzrm__nav.is-prev {
+    left: 14px;
+}
+
+.mzrm__nav.is-next {
+    right: 14px;
+}
+
+.mzrm__zoom:hover,
+.mzrm__nav:hover {
+    background: rgba(255, 46, 196, 0.85);
+    border-color: transparent;
+}
+
+.mzrm__thumbs {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
+}
+
+.mzrm__thumb {
+    flex: 0 0 auto;
+    width: 76px;
+    height: 76px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #12121a;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.mzrm__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mzrm__thumb:hover,
+.mzrm__thumb.is-active {
+    opacity: 1;
+}
+
+.mzrm__thumb.is-active {
+    border-color: var(--mzrm-pink);
+}
+
+.mzrm__features {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mzrm__features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #d6d6e0;
+}
+
+.mzrm__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--mzrm-pink), var(--mzrm-purple));
+}
+
+.mzrm__check svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* ---------- Product details + options ---------- */
+.mzrm__info {
+    min-width: 0;
+}
+
+.mzrm__head {
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--mzrm-line);
+}
+
+.mzrm__eyebrow {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mzrm-pink);
+}
+
+.mzrm__title {
+    margin: 0 0 16px;
+    font-size: clamp(26px, 2.6vw, 38px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+}
+
+.mzrm__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+}
+
+.mzrm__price-value {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(90deg, var(--mzrm-pink), #c77dff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.mzrm__price-note {
+    font-size: 13px;
+    color: var(--mzrm-muted);
+}
+
+.mzrm__desc {
+    margin-top: 18px;
+}
+
+.mzrm__desc-body {
+    max-height: 7.6em;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #c8c8d4;
+    -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
+    mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
+
+.mzrm__desc.is-open .mzrm__desc-body {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.mzrm__desc-body > :first-child {
+    margin-top: 0;
+}
+
+.mzrm__desc-body > :last-child {
+    margin-bottom: 0;
+}
+
+.mzrm__desc-body a {
+    color: var(--mzrm-pink);
+}
+
+.mzrm__more {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mzrm-pink);
+    cursor: pointer;
+}
+
+/* The options panel sits in the right column as a card. */
+.mzrm .neon-configurator.is-rm-layout .neon-configurator__panel,
+.mzrm .moz-cfg.is-rm-layout .moz-cfg__panel {
+    border: 1px solid var(--mzrm-line) !important;
+    border-radius: 18px !important;
+}
+
+/* ---------- Full-screen viewer ---------- */
+.mzrm-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 5, 8, 0.95);
+}
+
+.mzrm-lightbox.is-open {
+    display: flex;
+}
+
+.mzrm-lightbox [hidden] {
+    display: none !important;
+}
+
+.mzrm-lightbox__img {
+    max-width: 92vw;
+    max-height: 86vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.mzrm-lightbox__close,
+.mzrm-lightbox__nav {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: #ffffff;
+    background: rgba(20, 20, 28, 0.8);
+    cursor: pointer;
+}
+
+.mzrm-lightbox__close svg,
+.mzrm-lightbox__nav svg {
+    width: 22px;
+    height: 22px;
+}
+
+.mzrm-lightbox__close {
+    top: 18px;
+    right: 18px;
+}
+
+.mzrm-lightbox__nav {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.mzrm-lightbox__nav.is-prev {
+    left: 18px;
+}
+
+.mzrm-lightbox__nav.is-next {
+    right: 18px;
+}
+
+.mzrm-lightbox__close:hover,
+.mzrm-lightbox__nav:hover {
+    background: rgba(255, 46, 196, 0.85);
+}
+
+.mzrm-lightbox__count {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+    font-size: 14px;
+    color: #d6d6e0;
+}
+
+html.mzrm-lock,
+html.mzrm-lock body {
+    overflow: hidden;
+}
+
+/* Desktop: the image fits the screen so the thumbnails stay in view. */
+@media (min-width: 990px) {
+    .mzrm__stage {
+        max-height: calc(100vh - var(--mzrm-top) - 120px);
+        min-height: 420px;
+    }
+}
+
+/* ---------- Tablet / phone: one column ---------- */
+@media (max-width: 989px) {
+    .mzrm {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+        padding: 18px 14px 40px;
+    }
+
+    /* Phone / tablet order: image, thumbnails, title + price, highlights, options. */
+    .mzrm__media,
+    .mzrm__info {
+        display: contents;
+    }
+
+    .mzrm__stage { order: 1; }
+    .mzrm__thumbs { order: 2; margin-top: -14px; }
+    .mzrm__head { order: 3; margin-bottom: 0; }
+    .mzrm__features { order: 4; margin: -6px 0 0; }
+    .mzrm .is-rm-layout { order: 5; }
+}
+
+@media (max-width: 600px) {
+    .mzrm__stage {
+        border-radius: 16px;
+    }
+
+    .mzrm__thumb {
+        width: 62px;
+        height: 62px;
+    }
+
+    .mzrm__nav,
+    .mzrm__zoom {
+        width: 38px;
+        height: 38px;
+    }
+
+    .mzrm__price-value {
+        font-size: 26px;
+    }
+
+    .mzrm-lightbox__nav.is-prev {
+        left: 8px;
+    }
+
+    .mzrm-lightbox__nav.is-next {
+        right: 8px;
+    }
+}
