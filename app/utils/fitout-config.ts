@@ -57,6 +57,7 @@ export type FitoutSettings = {
     priceNote: string;
     showBusinessStep: boolean;
     discountOnUpgrades: boolean;
+    volumeDiscount: boolean; // bulk discount follows the total number of signs (bundle + extra + hanging)
     colourSurcharge: boolean;
     extraSignsEnabled: boolean;
     extraSignsMax: number;
@@ -179,7 +180,7 @@ const BASE_TIERS: Omit<FitoutTier, "icon" | "features">[] = [
         ],
     },
     {
-        key: "platinum", name: "Platinum", kind: "Premium fitout", colour: "#b46bff", discount: 20, badge: "", enabled: true,
+        key: "platinum", name: "Platinum", kind: "Premium fitout", colour: "#a9bfe0", discount: 20, badge: "", enabled: true,
         description: "Five large signs for premium venues, hotels and showrooms.",
         slots: [
             slot("Main logo", [125, 150], 125),
@@ -190,7 +191,7 @@ const BASE_TIERS: Omit<FitoutTier, "icon" | "features">[] = [
         ],
     },
     {
-        key: "diamond", name: "Diamond", kind: "Ultimate commercial", colour: "#39e0ff", discount: 25, badge: "Best value", enabled: true,
+        key: "diamond", name: "Diamond", kind: "Ultimate commercial", colour: "#4db8ff", discount: 25, badge: "Best value", enabled: true,
         description: "A statement hero sign plus five signs — the complete commercial fitout.",
         slots: [
             slot("Hero sign", [175, 200, 250, 300], 200, true),
@@ -204,11 +205,11 @@ const BASE_TIERS: Omit<FitoutTier, "icon" | "features">[] = [
 ];
 
 const TIER_CARD: Record<string, { icon: string; features: string[] }> = {
-    bronze: { icon: "coffee", features: ["Perfect for small shops & studios", "Logo sign + 1 feature sign"] },
-    silver: { icon: "gym", features: ["Stronger brand presence", "Logo + feature + promo sign"] },
-    gold: { icon: "crown", features: ["A fully branded venue", "Logo sign + 3 feature signs"] },
-    platinum: { icon: "bolt", features: ["Signage across multiple areas", "Logo sign + 4 feature signs"] },
-    diamond: { icon: "diamond", features: ["Complete commercial branding", "Hero statement sign + 5 signs"] },
+    bronze: { icon: "rank1", features: ["Perfect for small shops & studios", "Logo sign + 1 feature sign"] },
+    silver: { icon: "rank2", features: ["Stronger brand presence", "Logo + feature + promo sign"] },
+    gold: { icon: "rank3", features: ["A fully branded venue", "Logo sign + 3 feature signs"] },
+    platinum: { icon: "rank4", features: ["Signage across multiple areas", "Logo sign + 4 feature signs"] },
+    diamond: { icon: "rank5", features: ["Complete commercial branding", "Hero statement sign + 5 signs"] },
 };
 const DEFAULT_TIERS: FitoutTier[] = BASE_TIERS.map((t) => ({ ...t, ...(TIER_CARD[t.key] || { icon: "star", features: [] }) }));
 
@@ -266,6 +267,7 @@ const DEFAULT_SETTINGS: FitoutSettings = {
     priceNote: "GST (where applicable) and shipping are confirmed at checkout.",
     showBusinessStep: true,
     discountOnUpgrades: true,
+    volumeDiscount: true,
     colourSurcharge: false,
     extraSignsEnabled: true,
     extraSignsMax: 4,
@@ -426,6 +428,7 @@ export function normalizeSettings(raw: any): FitoutSettings {
         priceNote: str(r.priceNote, d.priceNote, 300),
         showBusinessStep: bool(r.showBusinessStep, d.showBusinessStep),
         discountOnUpgrades: bool(r.discountOnUpgrades, d.discountOnUpgrades),
+        volumeDiscount: bool(r.volumeDiscount, d.volumeDiscount),
         colourSurcharge: bool(r.colourSurcharge, d.colourSurcharge),
         extraSignsEnabled: bool(r.extraSignsEnabled, d.extraSignsEnabled),
         extraSignsMax: Math.round(num(r.extraSignsMax, d.extraSignsMax, 0, 20)),

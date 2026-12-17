@@ -43,6 +43,11 @@ export const FITOUT_ICONS: Record<string, { label: string; svg: string }> = {
     tools: { label: "Tools / custom work", svg: '<path d="M14 7a4 4 0 0 1 5.4-3.7L17 5.7l1.3 1.3 2.4-2.4A4 4 0 0 1 15.3 10L7 18.3a1.8 1.8 0 0 1-2.5-2.5z"/>' },
     laptop: { label: "Office / laptop", svg: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
     plus: { label: "More / plus", svg: '<path d="M12 5v14M5 12h14"/>' },
+    rank1: { label: "Rank 1 (one chevron)", svg: '<path d="m5 15 7-6 7 6"/>' },
+    rank2: { label: "Rank 2 (two chevrons)", svg: '<path d="m5 11 7-6 7 6M5 17l7-6 7 6"/>' },
+    rank3: { label: "Rank 3 (three chevrons)", svg: '<path d="m5 8 7-5 7 5M5 13.5l7-5 7 5M5 19l7-5 7 5"/>' },
+    rank4: { label: "Rank 4 (arrow + chevrons)", svg: '<path d="M12 2.5 15.5 6h-7z"/><path d="m5 11 7-5 7 5M5 15.5l7-5 7 5M5 20l7-5 7 5"/>' },
+    rank5: { label: "Rank 5 (crystal + chevrons)", svg: '<path d="M12 1.5 16 5.5 12 8 8 5.5z"/><path d="m5 12 7-4.5 7 4.5M5 16.5l7-4.5 7 4.5M5 21l7-4.5 7 4.5"/>' },
 };
 
 export const FITOUT_ICON_KEYS = Object.keys(FITOUT_ICONS);

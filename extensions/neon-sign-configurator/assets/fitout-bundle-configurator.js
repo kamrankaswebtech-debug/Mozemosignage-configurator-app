@@ -66,6 +66,11 @@
         tools: { label: "Tools / custom work", svg: '<path d="M14 7a4 4 0 0 1 5.4-3.7L17 5.7l1.3 1.3 2.4-2.4A4 4 0 0 1 15.3 10L7 18.3a1.8 1.8 0 0 1-2.5-2.5z"/>' },
         laptop: { label: "Office / laptop", svg: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>' },
         plus: { label: "More / plus", svg: '<path d="M12 5v14M5 12h14"/>' },
+        rank1: { label: "Rank 1 (one chevron)", svg: '<path d="m5 15 7-6 7 6"/>' },
+        rank2: { label: "Rank 2 (two chevrons)", svg: '<path d="m5 11 7-6 7 6M5 17l7-6 7 6"/>' },
+        rank3: { label: "Rank 3 (three chevrons)", svg: '<path d="m5 8 7-5 7 5M5 13.5l7-5 7 5M5 19l7-5 7 5"/>' },
+        rank4: { label: "Rank 4 (arrow + chevrons)", svg: '<path d="M12 2.5 15.5 6h-7z"/><path d="m5 11 7-5 7 5M5 15.5l7-5 7 5M5 20l7-5 7 5"/>' },
+        rank5: { label: "Rank 5 (crystal + chevrons)", svg: '<path d="M12 1.5 16 5.5 12 8 8 5.5z"/><path d="m5 12 7-4.5 7 4.5M5 16.5l7-4.5 7 4.5M5 21l7-4.5 7 4.5"/>' },
 };
     var EMOJI_TO_ICON = {
         "☕": "coffee", "🍔": "restaurant", "🍸": "bar", "🏋️": "gym", "🏋": "gym", "🛍️": "retail", "🛍": "retail", "✂️": "salon", "✂": "salon",
@@ -509,7 +514,76 @@
         t.slots.forEach(function (s) { if (!count[s.def]) { count[s.def] = 0; order.push(s.def); } count[s.def]++; });
         return order.map(function (cm) { return (count[cm] > 1 ? count[cm] + '\u00a0×\u00a0' : '') + cm + 'cm'; }).join(', ');
     }
-    var TIER_ICON_DEFAULT = { bronze: 'coffee', silver: 'gym', gold: 'crown', platinum: 'bolt', diamond: 'diamond' };
+    var TIER_ICON_DEFAULT = { bronze: 'rank1', silver: 'rank2', gold: 'rank3', platinum: 'rank4', diamond: 'rank5' };
+    // "#rrggbb" mixed towards another colour (0..1); used for the metallic rank icon gradient.
+    function mixHex(hex, to, k) {
+        var a = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+        var b = /^#?([0-9a-f]{6})$/i.exec(to);
+        if (!a || !b) return hex || '#ffffff';
+        var x = parseInt(a[1], 16), y = parseInt(b[1], 16), out = '#';
+        [16, 8, 0].forEach(function (sh) {
+            var c1 = (x >> sh) & 255, c2 = (y >> sh) & 255;
+            out += ('0' + Math.round(c1 + (c2 - c1) * k).toString(16)).slice(-2);
+        });
+        return out;
+    }
+    var rankSeq = 0;
+    function starPath(cx, cy, r) {
+        var q = r * 0.16;
+        return '<path d="M' + cx + ' ' + (cy - r) + 'C' + (cx + q) + ' ' + (cy - q) + ' ' + (cx + q) + ' ' + (cy - q) + ' ' + (cx + r) + ' ' + cy + 'C' + (cx + q) + ' ' + (cy + q) + ' ' + (cx + q) + ' ' + (cy + q) + ' ' + cx + ' ' + (cy + r) + 'C' + (cx - q) + ' ' + (cy + q) + ' ' + (cx - q) + ' ' + (cy + q) + ' ' + (cx - r) + ' ' + cy + 'C' + (cx - q) + ' ' + (cy - q) + ' ' + (cx - q) + ' ' + (cy - q) + ' ' + cx + ' ' + (cy - r) + 'z"/>';
+    }
+    function boltPath(x, y, k) {
+        return '<path d="M' + (x + 4 * k) + ' ' + y + 'L' + (x - 2 * k) + ' ' + (y + 9 * k) + 'H' + (x + 1.5 * k) + 'L' + (x - 3 * k) + ' ' + (y + 17 * k) + 'L' + (x + 5 * k) + ' ' + (y + 6.5 * k) + 'H' + (x + 1.5 * k) + 'z"/>';
+    }
+    // Metallic rank insignia (rank1..rank5) in the tier colour: chevrons, arrow tip, sparkles, bolts.
+    function rankIconHtml(key, colour) {
+        var n = Number(String(key).slice(4)) || 1;
+        var id = 'mzfbr' + (++rankSeq);
+        var hi = mixHex(colour, '#ffffff', 0.62), lo = mixHex(colour, '#000000', 0.28), glint = mixHex(colour, '#ffffff', 0.8);
+        var tip = n >= 4;
+        var count = tip ? 3 : n;
+        var ys = tip ? [17, 29, 41] : n === 1 ? [22] : n === 2 ? [16, 28] : [11, 23, 35];
+        var g = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hi + '"/><stop offset=".55" stop-color="' + colour + '"/><stop offset="1" stop-color="' + lo + '"/></linearGradient></defs>';
+        // One or two chevrons are drawn larger so every tier icon fills the same space.
+        var zoom = n === 1 ? ' transform="translate(32 32) scale(1.45) translate(-32 -32)"' : n === 2 ? ' transform="translate(32 32) scale(1.15) translate(-32 -32)"' : '';
+        var body = '<g fill="url(#' + id + ')" stroke="' + glint + '" stroke-width=".9" stroke-linejoin="round"' + zoom + '>';
+        for (var i = 0; i < count; i++) {
+            var y = ys[i];
+            body += '<path d="M15 ' + (y + 13) + 'L32 ' + y + 'L49 ' + (y + 13) + 'V' + (y + 20) + 'L32 ' + (y + 8) + 'L15 ' + (y + 20) + 'z"/>';
+        }
+        if (tip) body += n >= 5 ? '<path d="M32 1 42 9.5 32 15 22 9.5z"/><path d="M22 9.5h20M32 1v14" fill="none" stroke-width=".6"/>' : '<path d="M32 2 43 12.5 32 9.5 21 12.5z"/>';
+        body += '</g><g fill="' + glint + '">';
+        if (n === 2) body += starPath(10, 22, 5) + starPath(55, 13, 3.5);
+        if (n === 3) body += starPath(9, 42, 5) + starPath(56, 9, 6) + starPath(57, 40, 3.5);
+        if (n === 4) body += boltPath(7, 26, 1) + boltPath(55, 8, 0.9) + boltPath(56, 36, 0.75) + starPath(9, 11, 3.5);
+        if (n >= 5) body += starPath(9, 15, 4.5) + starPath(56, 9, 6) + starPath(8, 50, 3.5) + starPath(56, 50, 3.5) + boltPath(54, 25, 0.7);
+        body += '</g>';
+        return '<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" focusable="false" style="overflow:visible">' + g + body + '</svg>';
+    }
+    function tierIconHtml(t) {
+        var key = tierIconKey(t);
+        return /^rank[1-5]$/.test(key) ? rankIconHtml(key, t.colour || '#ff1f9d') : svgIcon(FITOUT_ICONS[key].svg, 44, 1.5);
+    }
+    // Card decorations by effect level: l1 silver sparkles, l2 gold glitter, l3 lightning, l4 diamond stars.
+    var STAR_SVG = '<svg viewBox="-10 -10 20 20"><path fill="currentColor" d="M0-10C1.6-1.6 1.6-1.6 10 0 1.6 1.6 1.6 1.6 0 10-1.6 1.6-1.6 1.6-10 0-1.6-1.6-1.6-1.6 0-10z"/></svg>';
+    var ZAP_SVG = '<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M0 11 9 5l6 9 9-11 7 10 10-8 6 9 11-10 7 11 9-7 8 8 8-6 10 6"/><path fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" d="M24 3l3-3M41 5l2 6M71 4l-2-4M88 9l3 6"/></svg>';
+    var ZAP_V_SVG = '<svg viewBox="0 0 20 100" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M11 0 5 9l9 6-11 9 10 7-8 10 9 6-10 11 11 7-7 9 8 8-6 8 6 10"/><path fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" d="M3 24l-3 3M5 41l6 2M4 71l-4-2M9 88l6 3"/></svg>';
+    var TIER_DECO = {
+        1: [['s', 96, 1, 26, 0], ['s', 1, 40, 14, .8], ['s', 3, 98, 18, 1.4], ['s', 99, 62, 10, 2]],
+        2: [['s', 97, 2, 22, 0], ['s', 99, 24, 11, .7], ['s', 2, 96, 13, 1.5], ['d', 88, 0, 4, .3], ['d', 100, 13, 3, 1.1], ['d', 100, 37, 4, .5], ['d', 99, 52, 3, 1.7], ['d', 100, 71, 4, .9], ['d', 96, 100, 3, 1.3], ['d', 62, 100, 3, .2], ['d', 0, 78, 3, 1.9], ['d', 0, 22, 4, .6], ['d', 34, 0, 3, 1.2]],
+        3: [['zh', 52, 0, 44, 0], ['zv', 0, 30, 40, .9], ['zv', 100, 18, 34, 1.7], ['zh', 6, 100, 30, 2.4], ['s', 3, 2, 12, .4]],
+        4: [['s', 96, 1, 24, 0], ['s', 100, 30, 12, .5], ['s', 98, 76, 16, 1.1], ['s', 3, 92, 14, 1.7], ['s', 1, 12, 10, 2.2], ['s', 52, 100, 10, .9], ['d', 70, 0, 3, 1.4], ['d', 0, 50, 4, .3], ['d', 100, 52, 3, 2]]
+    };
+    function tierDecoHtml(level) {
+        var list = TIER_DECO[level];
+        if (!list) return '';
+        return '<span class="mzfb-tier__deco" aria-hidden="true">' + list.map(function (d) {
+            var pos = 'left:' + d[1] + '%;top:' + d[2] + '%;animation-delay:' + d[4] + 's;';
+            if (d[0] === 's') return '<i class="mzfb-sp" style="' + pos + '--s:' + d[3] + 'px">' + STAR_SVG + '</i>';
+            if (d[0] === 'd') return '<i class="mzfb-sp mzfb-sp--dot" style="' + pos + '--s:' + d[3] + 'px"></i>';
+            return '<i class="mzfb-zap mzfb-zap--' + (d[0] === 'zv' ? 'v' : 'h') + '" style="' + pos + '--l:' + d[3] + '%">' + (d[0] === 'zv' ? ZAP_V_SVG : ZAP_SVG) + '</i>';
+        }).join('') + '</span>';
+    }
     function tierIconKey(t) { return FITOUT_ICONS[t.icon] ? t.icon : (TIER_ICON_DEFAULT[t.key] || 'star'); }
     var CHEVRONS = '<svg viewBox="0 0 36 14" width="36" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 5 5-5 5M14 2l5 5-5 5M26 2l5 5-5 5"/></svg>';
     // Section title: glowing line > chevrons > TITLE < chevrons < glowing line (lines are drawn in CSS).
@@ -538,10 +612,10 @@
         var feats = Array.isArray(t.features) ? t.features : [];
         return (isLink ? '<a href="' + esc(opts.href) + '"' : '<button type="button"') +
             ' class="mzfb-tier mzfb-tier--l' + opts.level + (opts.selected ? ' is-selected' : '') + (opts.recommended ? ' is-recommended' : '') + '" data-tier="' + esc(t.key) + '" style="--c:' + esc(t.colour || '#ff1f9d') + '">' +
-            '<span class="mzfb-tier__fx" aria-hidden="true"></span>' +
+            '<span class="mzfb-tier__fx" aria-hidden="true"></span>' + tierDecoHtml(opts.level) +
             (t.badge ? '<span class="mzfb-tier__badge">' + svgIcon(FITOUT_ICONS.crown.svg, 13, 2) + esc(t.badge) + '</span>' : '') +
             (opts.recommended ? '<span class="mzfb-tier__rec">' + uiIcon('star', 11, 2.2) + 'Recommended for you</span>' : '') +
-            '<span class="mzfb-tier__top mzfb-tier__top--icon"><span class="mzfb-tier__icon">' + svgIcon(FITOUT_ICONS[tierIconKey(t)].svg, 44, 1.5) + '</span>' +
+            '<span class="mzfb-tier__top mzfb-tier__top--icon"><span class="mzfb-tier__icon' + (/^rank[1-5]$/.test(tierIconKey(t)) ? ' mzfb-tier__icon--rank' : '') + '">' + tierIconHtml(t) + '</span>' +
             '<span class="mzfb-tier__titles"><span class="mzfb-tier__name">' + esc(String(t.name).toUpperCase()) + '</span>' +
             (t.kind ? '<span class="mzfb-tier__kind">' + esc(t.kind) + '</span>' : '') + '</span></span>' +
             '<span class="mzfb-tier__mid"><span class="mzfb-tier__count">' + t.slots.length + ' <small>' + (t.slots.length === 1 ? 'sign' : 'signs') + '</small></span>' +
@@ -690,7 +764,25 @@
         function tierObj(key) { return tiers.find(function (t) { return t.key === (key || st.tier); }) || null; }
         function bizObj() { return businesses.find(function (b) { return b.key === st.biz; }) || null; }
         function is3d(s) { return !!(s && s.hero && s.heroType === '3d' && S.hero3dEnabled !== false); }
+        // Volume discount (Admin > Sizes & Pricing, on by default): the bulk discount follows the total
+        // number of signs in the order (bundle + extra + hanging signs): the best tier rate whose sign
+        // count is reached, never lower than the chosen bundle's own rate.
+        var volumeOn = S.volumeDiscount !== false;
+        function volumePct(t, count) {
+            var pct = t ? t.discount : 0;
+            if (!volumeOn || !t) return pct;
+            tiers.forEach(function (x) { if (x.slots.length <= count && x.discount > pct) pct = x.discount; });
+            return pct;
+        }
+        // The tier whose rate applies when it is higher than the chosen bundle's (for labels), else null.
+        function volumeTier(t, count) {
+            var pct = volumePct(t, count);
+            if (!t || pct <= t.discount) return null;
+            return tiers.filter(function (x) { return x.slots.length <= count && x.discount === pct; }).pop() || null;
+        }
+        function curPct() { return volumePct(tierObj(), st.signs.length); }
         function extraPct(t) {
+            if (volumeOn) return volumePct(t, st.signs.length);
             if (S.extraSignsDiscount === 'tier') return t.discount;
             if (S.extraSignsDiscount === 'custom') return Number(S.extraSignsPercent) || 0;
             return 0;
@@ -880,8 +972,11 @@
         // ---- Pricing (store currency) -----------------------------------------------------
         function calc() {
             var t = tierObj();
-            var out = { rows: [], subtotal: 0, discount: 0, total: 0, quote3d: false, quoteExtras: [], pct: t ? t.discount : 0 };
+            var out = { rows: [], subtotal: 0, discount: 0, total: 0, quote3d: false, quoteExtras: [], pct: t ? t.discount : 0, rateTier: null };
             if (!t) return out;
+            var vpct = volumePct(t, st.signs.length);
+            out.pct = vpct;
+            out.rateTier = volumeTier(t, st.signs.length);
             var groups = {};
             function add(amount, pct) {
                 amount = Number(amount) || 0;
@@ -895,7 +990,7 @@
                     row.quote = true;
                     out.quote3d = true;
                 } else {
-                    var pct = s.extra ? extraPct(t) : t.discount;
+                    var pct = s.extra ? extraPct(t) : vpct;
                     var base = listPrice(s.size);
                     if (!s.extra && S.discountOnUpgrades === false) {
                         var covered = Math.min(base, listPrice(s.def));
@@ -920,7 +1015,7 @@
             });
             orderExtras.forEach(function (x) {
                 if (!st.orderExtras[x.id]) return;
-                if (x.type === 'price' && x.price > 0) add(x.price, x.discountable ? t.discount : 0);
+                if (x.type === 'price' && x.price > 0) add(x.price, x.discountable ? vpct : 0);
                 if (x.type === 'quote') out.quoteExtras.push(x.label);
             });
             Object.keys(groups).forEach(function (p) { out.discount += Math.round(groups[p] * Number(p)) / 100; });
@@ -1057,7 +1152,7 @@
             var b = bizObj();
             if (note) {
                 note.innerHTML = t
-                    ? '<b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b> · ' + t.slots.length + ' signs · ' + t.discount + '% off' + (b ? ' · ' + esc(b.name) : '')
+                    ? '<b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b> · ' + t.slots.length + ' signs · ' + t.discount + '% off' + (volumeOn ? ' · add more signs for a bigger discount' : '') + (b ? ' · ' + esc(b.name) : '')
                     : 'Choose a bundle to continue.';
             }
         }
@@ -1074,11 +1169,17 @@
                     '<span class="mzfb-tab__a"><span class="mzfb-tab__dot"></span>Sign ' + (i + 1) + (s.hero ? ' · HERO' : '') + (s.hang ? ' · HANGING' : s.extra ? ' · EXTRA' : '') + '</span>' +
                     '<span class="mzfb-tab__b">' + esc(s.role) + ' · ' + (is3d(s) ? '3D' : s.size + 'cm') + '</span></button>';
             }).join('') +
-                (extraEnabled && extraCount < S.extraSignsMax ? '<button type="button" class="mzfb-tab mzfb-tab--add" data-add-extra>+ Add extra sign<span class="mzfb-tab__a">' + extraDiscountText(t) + '</span></button>' : '') +
-                (hangEnabled && hangCount < hangMax ? '<button type="button" class="mzfb-tab mzfb-tab--add mzfb-tab--hang" data-add-hang>+ Add ' + esc(hangLabel) + '<span class="mzfb-tab__a">' + hangSize + ' cm · metal chain · ' + extraDiscountText(t) + '</span></button>' : '');
+                (extraEnabled && extraCount < S.extraSignsMax ? '<button type="button" class="mzfb-tab mzfb-tab--add" data-add-extra>+ Add extra sign<span class="mzfb-tab__a">' + extraDiscountText(t, true) + '</span></button>' : '') +
+                (hangEnabled && hangCount < hangMax ? '<button type="button" class="mzfb-tab mzfb-tab--add mzfb-tab--hang" data-add-hang>+ Add ' + esc(hangLabel) + '<span class="mzfb-tab__a">' + hangSize + ' cm · metal chain · ' + extraDiscountText(t, true) + '</span></button>' : '');
             renderEditor();
         }
-        function extraDiscountText(t) {
+        function extraDiscountText(t, adding) {
+            if (volumeOn && t) {
+                var now = curPct();
+                var next = volumePct(t, st.signs.length + (adding ? 1 : 0));
+                if (adding && next > now) return 'unlocks ' + next + '% off every sign';
+                return next > 0 ? next + '% off list price' : 'at list price';
+            }
             var pct = extraPct(t);
             return pct > 0 ? pct + '% off list price' : 'at list price';
         }
@@ -1444,7 +1545,7 @@
             var p = calc();
             var mode = submitMode(p);
             var b = bizObj();
-            var html = '<h2>Review your fitout bundle</h2><p class="mzfb-sub"><b style="color:' + esc(t.colour) + '">' + esc(t.name) + ' bundle</b> · ' + st.signs.length + ' signs · ' + t.discount + '% bulk discount' + (b ? ' · ' + esc(b.name) : '') + '</p>';
+            var html = '<h2>Review your fitout bundle</h2><p class="mzfb-sub"><b style="color:' + esc(t.colour) + '">' + esc(t.name) + ' bundle</b> · ' + st.signs.length + ' signs · ' + p.pct + '% bulk discount' + (p.rateTier ? ' (' + esc(p.rateTier.name) + ' rate)' : '') + (b ? ' · ' + esc(b.name) : '') + '</p>';
             html += '<div class="mzfb-review-wrap"><table class="mzfb-table"><thead><tr><th>#</th><th>Sign</th><th>Design</th><th>Placement</th><th class="num">List price</th></tr></thead><tbody>' +
                 p.rows.map(function (r) {
                     var s = r.s;
@@ -1510,25 +1611,26 @@
                     return '<div class="mzfb-sum-line"><span>' + (r.i + 1) + '. ' + esc(r.s.role) + ' <b>' + (is3d(r.s) ? '3D' : r.s.size + 'cm') + '</b></span><span>' + (r.quote ? 'Quote' : money(r.list)) + '</span></div>';
                 }).join('') + '</div>' +
                 '<div class="mzfb-sum-totals"><div class="mzfb-row"><span>List price</span><span>' + money(p.subtotal) + '</span></div>' +
-                '<div class="mzfb-row mzfb-row--save"><span>Bulk discount' + (t ? ' (' + t.discount + '%)' : '') + '</span><span>-' + moneyDiff(p.subtotal, p.total) + '</span></div>' +
+                '<div class="mzfb-row mzfb-row--save"><span>Bulk discount' + (t ? ' (' + p.pct + '%' + (p.rateTier ? ' · ' + esc(p.rateTier.name) + ' rate' : '') + ')' : '') + '</span><span>-' + moneyDiff(p.subtotal, p.total) + '</span></div>' +
                 '<div class="mzfb-row mzfb-row--total"><span>Total</span><span>' + money(p.total) + '</span></div>' +
                 (p.quote3d ? '<div class="mzfb-quote-note">+ 3D storefront hero sign: custom quote</div>' : '') +
                 (p.quoteExtras.length ? '<div class="mzfb-quote-note">+ ' + esc(p.quoteExtras.join(', ')) + ': quote</div>' : '') +
                 (S.priceNote ? '<div class="mzfb-note">' + esc(S.priceNote) + '</div>' : '') + '</div>';
             var idx = t ? tiers.indexOf(t) : -1;
-            var next = idx > -1 && idx < tiers.length - 1 ? tiers[idx + 1] : null;
+            // Next bigger bundle that still gives a better rate than the one in effect.
+            var next = idx > -1 ? tiers.slice(idx + 1).find(function (x) { return x.discount > p.pct; }) || null : null;
             if (next && t) {
                 var nd = defaultTotals(next);
                 var slotCount = st.signs.filter(function (s) { return !s.extra; }).length;
                 var perNow = p.total / Math.max(1, st.signs.length);
                 var perNext = nd.total / next.slots.length;
                 var more = next.slots.length - slotCount;
-                html += '<div class="mzfb-upsell"><b>Upgrade to ' + esc(next.name) + '</b>: ' + next.slots.length + ' signs' + (more > 0 ? ' (+' + more + ')' : '') + ' and <b>' + next.discount + '% off</b> instead of ' + t.discount + '%. ' +
+                html += '<div class="mzfb-upsell"><b>Upgrade to ' + esc(next.name) + '</b>: ' + next.slots.length + ' signs' + (more > 0 ? ' (+' + more + ')' : '') + ' and <b>' + next.discount + '% off</b> instead of ' + p.pct + '%. ' +
                     (perNext < perNow ? 'Lower price per sign: ' + money(perNext) + ' vs ' + money(perNow) + '.' : 'Bigger signs and a bigger saving.') +
                     '<br><button type="button" class="mzfb-btn mzfb-btn--gold" data-upgrade="' + esc(next.key) + '">Upgrade to ' + esc(next.name) + ' →</button></div>';
             }
             box.innerHTML = html;
-            q('[data-mbar-t]').textContent = t ? t.name + ' · ' + st.signs.length + ' signs · ' + t.discount + '% off' : 'Choose a bundle';
+            q('[data-mbar-t]').textContent = t ? t.name + ' · ' + st.signs.length + ' signs · ' + p.pct + '% off' : 'Choose a bundle';
             q('[data-mbar-p]').textContent = money(p.total);
             var nextStep = steps[steps.indexOf(st.step) + 1];
             var mbBtn = q('[data-mbar-next]');
@@ -1607,7 +1709,7 @@
             var slotCount = st.signs.filter(function (s) { return !s.extra; }).length;
             var hangCount = countOf('hang');
             var extraCount = st.signs.length - slotCount - hangCount;
-            props['Bundle'] = t.name + ' · ' + slotCount + ' signs' + (extraCount ? ' + ' + extraCount + ' extra' : '') + (hangCount ? ' + ' + hangCount + ' hanging' : '') + ' · ' + t.discount + '% off';
+            props['Bundle'] = t.name + ' · ' + slotCount + ' signs' + (extraCount ? ' + ' + extraCount + ' extra' : '') + (hangCount ? ' + ' + hangCount + ' hanging' : '') + ' · ' + p.pct + '% off' + (p.rateTier ? ' (' + p.rateTier.name + ' rate for ' + st.signs.length + ' signs)' : '');
             if (b) props['Business Type'] = b.name;
             st.signs.forEach(function (s, i) {
                 if (only3d && !is3d(s)) return;
@@ -2042,7 +2144,7 @@
                         : '<button type="button" class="mzfb-btn mzfb-btn--ghost" data-scroll-tiers>' + esc(L.secondaryLabel) + '</button>')
                     : '') +
                 '</div></div>' +
-                '<div class="mzfl-hero__visual' + (heroImage ? ' has-image' : '') + '"' + (heroImage ? ' style="background-image:url(\'' + esc(heroImage) + '\')"' : '') + '>' +
+                '<div class="mzfl-hero__visual' + (heroImage ? ' has-image' : '') + (!heroImage && !L.neonLine1 && !L.neonLine2 && !L.neonLine3 ? ' is-empty' : '') + '"' + (heroImage ? ' style="background-image:url(\'' + esc(heroImage) + '\')"' : '') + '>' +
                 '<div class="mzfl-neon">' +
                 (L.neonLine1 ? '<span class="mzfl-neon__1">' + esc(L.neonLine1) + '</span>' : '') +
                 (L.neonLine2 ? '<span class="mzfl-neon__2">' + esc(L.neonLine2) + '</span>' : '') +
@@ -2069,7 +2171,7 @@
             // Tier cards
             if (D.tiers.length) {
                 html += secHeading(L.tiersTitle, uid + '-tiers') +
-                    '<div class="mzfb-tiers mzfl-tiers">' + D.tiers.map(function (t, i) {
+                    '<div class="mzfb-tiers mzfl-tiergrid">' + D.tiers.map(function (t, i) {
                         return tierCardHtml(t, tierTotals(t, D.listPrice), {
                             tag: 'a',
                             href: link('tier=' + encodeURIComponent(t.key)),
@@ -2141,7 +2243,7 @@
                 sizes.querySelectorAll('.mzfl-size b').forEach(function (b) { widest = Math.max(widest, b.getBoundingClientRect().width); });
                 if (widest > 0) sizes.style.setProperty('--mzfl-cell', Math.ceil(widest + 16) + 'px');
             }
-            fitTierPrices(root.querySelector('.mzfl-tiers'));
+            fitTierPrices(root.querySelector('.mzfl-tiergrid'));
         }
         var fitTimer = null;
         window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitBizLabels, 120); });

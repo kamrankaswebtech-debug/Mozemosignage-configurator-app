@@ -6,9 +6,10 @@ import { handleFitoutSave, loadFitoutConfig } from "../utils/fitout.server";
 import { defaultSection, type FitoutSettings, type FitoutSize } from "../utils/fitout-config";
 import { FitoutNav, LinesInput, SaveBar, SizeChips, useFitoutSave } from "../components/fitout-admin";
 
-type PricingSettings = Pick<FitoutSettings, "discountOnUpgrades" | "colourSurcharge" | "extraSignsEnabled" | "extraSignsMax" | "extraSignsDiscount" | "extraSignsPercent" | "extraSignSizes" | "priceNote" | "hangingEnabled" | "hangingLabel" | "hangingText" | "hangingSize" | "hangingMax" | "hangingWordings">;
+type PricingSettings = Pick<FitoutSettings, "discountOnUpgrades" | "volumeDiscount" | "colourSurcharge" | "extraSignsEnabled" | "extraSignsMax" | "extraSignsDiscount" | "extraSignsPercent" | "extraSignSizes" | "priceNote" | "hangingEnabled" | "hangingLabel" | "hangingText" | "hangingSize" | "hangingMax" | "hangingWordings">;
 const pick = (s: FitoutSettings): PricingSettings => ({
     discountOnUpgrades: s.discountOnUpgrades,
+    volumeDiscount: s.volumeDiscount,
     colourSurcharge: s.colourSurcharge,
     extraSignsEnabled: s.extraSignsEnabled,
     extraSignsMax: s.extraSignsMax,
@@ -106,18 +107,27 @@ export default function FitoutPricingPage() {
                         Customers can add extra signs to their bundle
                     </label>
                     <label>Maximum extra signs<input type="number" min={0} max={20} value={settings.extraSignsMax} onChange={(e) => set({ extraSignsMax: Number(e.target.value) })} /></label>
+                    <label className="moz-fitout-check">
+                        <input type="checkbox" checked={settings.volumeDiscount} onChange={(e) => set({ volumeDiscount: e.target.checked })} />
+                        Bulk discount follows the total number of signs (recommended)
+                    </label>
                     <label>
                         Discount on extra signs
-                        <select value={settings.extraSignsDiscount} onChange={(e) => set({ extraSignsDiscount: e.target.value as PricingSettings["extraSignsDiscount"] })}>
+                        <select disabled={settings.volumeDiscount} value={settings.extraSignsDiscount} onChange={(e) => set({ extraSignsDiscount: e.target.value as PricingSettings["extraSignsDiscount"] })}>
                             <option value="tier">Same as the bundle discount</option>
                             <option value="custom">Fixed % (below)</option>
                             <option value="none">No discount</option>
                         </select>
                     </label>
-                    {settings.extraSignsDiscount === "custom" ? (
+                    {!settings.volumeDiscount && settings.extraSignsDiscount === "custom" ? (
                         <label>Extra sign discount %<input type="number" min={0} max={90} step="0.5" value={settings.extraSignsPercent} onChange={(e) => set({ extraSignsPercent: Number(e.target.value) })} /></label>
                     ) : null}
                 </div>
+                <p style={{ margin: "10px 0 0", fontSize: 13, color: "#616161" }}>
+                    {settings.volumeDiscount
+                        ? "Every sign counts: bundle, extra and OPEN / CLOSED hanging signs. The whole order gets the best bundle rate its total reaches (e.g. Bronze + 1 extra sign = 3 signs = the Silver rate), never less than the chosen bundle. The discount on extra signs above is ignored."
+                        : "The bundle discount stays as chosen; extra signs use the discount on extra signs above."}
+                </p>
                 <div style={{ marginTop: 12 }}>
                     <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Sizes allowed for extra signs</div>
                     <SizeChips sizes={sizes} value={settings.extraSignSizes} onChange={(v) => set({ extraSignSizes: v })} />
