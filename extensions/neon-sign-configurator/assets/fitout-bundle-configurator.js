@@ -507,11 +507,31 @@
         var order = [];
         var count = {};
         t.slots.forEach(function (s) { if (!count[s.def]) { count[s.def] = 0; order.push(s.def); } count[s.def]++; });
-        return order.map(function (cm) { return cm + 'cm' + (count[cm] > 1 ? ' (x' + count[cm] + ')' : ''); }).join(', ');
+        return order.map(function (cm) { return (count[cm] > 1 ? count[cm] + '\u00a0×\u00a0' : '') + cm + 'cm'; }).join(', ');
     }
     var TIER_ICON_DEFAULT = { bronze: 'coffee', silver: 'gym', gold: 'crown', platinum: 'bolt', diamond: 'diamond' };
     function tierIconKey(t) { return FITOUT_ICONS[t.icon] ? t.icon : (TIER_ICON_DEFAULT[t.key] || 'star'); }
     var CHEVRONS = '<svg viewBox="0 0 36 14" width="36" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 5 5-5 5M14 2l5 5-5 5M26 2l5 5-5 5"/></svg>';
+    // Section title: glowing line > chevrons > TITLE < chevrons < glowing line (lines are drawn in CSS).
+    function secHeading(title, id) {
+        return '<h2 class="mzfb-sec mzfb-sec--lined"' + (id ? ' id="' + esc(id) + '"' : '') + '><span class="mzfb-chev">' + CHEVRONS + '</span><span class="mzfb-sec__t">' + esc(title) + '</span><span class="mzfb-chev is-rev">' + CHEVRONS + '</span></h2>';
+    }
+    // Tier card prices: shrink the font (down to 12px) until the price fits its card, so long currency
+    // formats (e.g. "$1,077.30 AUD" on a phone) never spill out. Inline !important beats theme sizes.
+    function fitTierPrices(scope) {
+        if (!scope) return;
+        scope.querySelectorAll('.mzfb-tier__price').forEach(function (p) {
+            p.style.removeProperty('font-size');
+            var room = p.parentNode ? p.parentNode.clientWidth : 0;
+            if (!room) return;
+            var size = parseFloat(getComputedStyle(p).fontSize) || 24;
+            var guard = 0;
+            while ((p.getBoundingClientRect().width > room + 0.5 || p.scrollWidth > p.clientWidth + 1) && size > 12 && guard++ < 60) {
+                size -= 0.5;
+                p.style.setProperty('font-size', size + 'px', 'important');
+            }
+        });
+    }
     // One tier card (builder: button, landing: link). opts: level, tag, href, selected, recommended, cta.
     function tierCardHtml(t, totals, opts) {
         var isLink = opts.tag === 'a';
@@ -521,17 +541,18 @@
             '<span class="mzfb-tier__fx" aria-hidden="true"></span>' +
             (t.badge ? '<span class="mzfb-tier__badge">' + svgIcon(FITOUT_ICONS.crown.svg, 13, 2) + esc(t.badge) + '</span>' : '') +
             (opts.recommended ? '<span class="mzfb-tier__rec">' + uiIcon('star', 11, 2.2) + 'Recommended for you</span>' : '') +
-            '<span class="mzfb-tier__top"><span class="mzfb-tier__titles"><span class="mzfb-tier__name">' + esc(String(t.name).toUpperCase()) + '</span>' +
-            (t.kind ? '<span class="mzfb-tier__kind">' + esc(t.kind) + '</span>' : '') + '</span>' +
-            (t.discount > 0 ? '<span class="mzfb-tier__off">' + t.discount + '% OFF</span>' : '') + '</span>' +
+            '<span class="mzfb-tier__top mzfb-tier__top--icon"><span class="mzfb-tier__icon">' + svgIcon(FITOUT_ICONS[tierIconKey(t)].svg, 44, 1.5) + '</span>' +
+            '<span class="mzfb-tier__titles"><span class="mzfb-tier__name">' + esc(String(t.name).toUpperCase()) + '</span>' +
+            (t.kind ? '<span class="mzfb-tier__kind">' + esc(t.kind) + '</span>' : '') + '</span></span>' +
             '<span class="mzfb-tier__mid"><span class="mzfb-tier__count">' + t.slots.length + ' <small>' + (t.slots.length === 1 ? 'sign' : 'signs') + '</small></span>' +
-            '<span class="mzfb-tier__icon">' + svgIcon(FITOUT_ICONS[tierIconKey(t)].svg, 44, 1.5) + '</span></span>' +
+            (t.discount > 0 ? '<span class="mzfb-tier__off">' + t.discount + '% OFF</span>' : '') + '</span>' +
             (feats.length
                 ? '<span class="mzfb-tier__feats">' + feats.map(function (f) { return '<span class="mzfb-tier__feat">' + uiIcon('check', 13, 2.8) + '<span>' + esc(f) + '</span></span>'; }).join('') + '</span>'
                 : (t.description ? '<span class="mzfb-tier__desc">' + esc(t.description) + '</span>' : '')) +
-            '<span class="mzfb-tier__sizes"><b>Recommended sizes:</b> ' + esc(sizesSummary(t)) + '</span>' +
-            '<span class="mzfb-tier__prices">' + (totals.save > 0 ? '<span class="mzfb-tier__was">WAS ' + money(totals.list) + '</span>' : '') +
-            '<span class="mzfb-tier__from">From</span><span class="mzfb-tier__price">' + money(totals.total) + '</span></span>' +
+            '<span class="mzfb-tier__sizes"><b>Suggested sizes (adjustable):</b> ' + esc(sizesSummary(t)) + '</span>' +
+            '<span class="mzfb-tier__prices">' + (totals.save > 0 ? '<span class="mzfb-tier__was">Was ' + money(totals.list) + '</span>' : '') +
+            '<span class="mzfb-tier__from">Bundle price from</span><span class="mzfb-tier__price">' + money(totals.total) + '</span>' +
+            (totals.save > 0 ? '<span class="mzfb-tier__save">You save ' + moneyDiff(totals.list, totals.total) + '</span>' : '') + '</span>' +
             '<span class="mzfb-tier__pick">' + opts.cta + '</span>' +
             (isLink ? '</a>' : '</button>');
     }
@@ -638,7 +659,7 @@
             '<div class="mzfb-layout"><div class="mzfb-main">' +
             // Step 1: tier + business
             '<section class="mzfb-card mzfb-select" data-step="select">' +
-            '<h2 class="mzfb-sec"><span class="mzfb-chev">' + CHEVRONS + '</span><span>' + esc(landingCfg.tiersTitle || 'Choose your neon fitout bundle') + '</span><span class="mzfb-chev is-rev">' + CHEVRONS + '</span></h2>' +
+            secHeading(landingCfg.tiersTitle || 'Choose your neon fitout bundle') +
             '<p class="mzfb-sub mzfb-center">More signs, bigger sizes, bigger discount. Every sign is fully customisable in the next step.</p>' +
             '<div class="mzfb-tiers" data-tiers></div>' +
             '<details class="mzfb-compare"><summary>Compare bundles</summary><div class="mzfb-compare__wrap"><table class="mzfb-table"><thead><tr><th>Bundle</th><th>Signs</th><th>Discount</th><th class="num">List price</th><th class="num">You save</th><th class="num">Package from</th></tr></thead><tbody data-compare></tbody></table></div></details>' +
@@ -1024,6 +1045,7 @@
                 return '<tr class="' + (st.tier === t.key ? 'is-selected' : '') + '"><td><b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b></td><td>' + t.slots.length + '</td><td>' + t.discount + '%</td><td class="num">' + money(d.list) + '</td><td class="num" style="color:var(--mzfb-good)">' + money(d.save) + '</td><td class="num"><b>' + money(d.total) + '</b></td></tr>';
             }).join('');
             q('[data-to-signs]').disabled = !st.tier;
+            fitTierPrices(q('[data-tiers]'));
         }
 
         // Step 1: tier cards, then the business boxes below them.
@@ -1935,7 +1957,10 @@
         var resizeTimer = null;
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(function () { if (st.step === 'signs') renderPreview(); }, 150);
+            resizeTimer = setTimeout(function () {
+                if (st.step === 'signs') renderPreview();
+                if (st.step === 'select') fitTierPrices(q('[data-tiers]'));
+            }, 150);
         });
 
         restoreDraft();
@@ -2043,7 +2068,7 @@
 
             // Tier cards
             if (D.tiers.length) {
-                html += '<h2 class="mzfb-sec" id="' + esc(uid) + '-tiers"><span class="mzfb-chev">' + CHEVRONS + '</span><span>' + esc(L.tiersTitle) + '</span><span class="mzfb-chev is-rev">' + CHEVRONS + '</span></h2>' +
+                html += secHeading(L.tiersTitle, uid + '-tiers') +
                     '<div class="mzfb-tiers mzfl-tiers">' + D.tiers.map(function (t, i) {
                         return tierCardHtml(t, tierTotals(t, D.listPrice), {
                             tag: 'a',
@@ -2116,6 +2141,7 @@
                 sizes.querySelectorAll('.mzfl-size b').forEach(function (b) { widest = Math.max(widest, b.getBoundingClientRect().width); });
                 if (widest > 0) sizes.style.setProperty('--mzfl-cell', Math.ceil(widest + 16) + 'px');
             }
+            fitTierPrices(root.querySelector('.mzfl-tiers'));
         }
         var fitTimer = null;
         window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitBizLabels, 120); });

@@ -204,11 +204,11 @@ const BASE_TIERS: Omit<FitoutTier, "icon" | "features">[] = [
 ];
 
 const TIER_CARD: Record<string, { icon: string; features: string[] }> = {
-    bronze: { icon: "coffee", features: ["Ideal for small businesses", "Logo + feature sign"] },
-    silver: { icon: "gym", features: ["Enhanced brand presence", "Logo + feature + promotional"] },
-    gold: { icon: "crown", features: ["A complete branded atmosphere", "Logo + 3 feature signs"] },
-    platinum: { icon: "bolt", features: ["Multi-area signage fitout", "Main logo + 4 feature signs"] },
-    diamond: { icon: "diamond", features: ["Full commercial branding solution", "Includes a hero statement sign"] },
+    bronze: { icon: "coffee", features: ["Perfect for small shops & studios", "Logo sign + 1 feature sign"] },
+    silver: { icon: "gym", features: ["Stronger brand presence", "Logo + feature + promo sign"] },
+    gold: { icon: "crown", features: ["A fully branded venue", "Logo sign + 3 feature signs"] },
+    platinum: { icon: "bolt", features: ["Signage across multiple areas", "Logo sign + 4 feature signs"] },
+    diamond: { icon: "diamond", features: ["Complete commercial branding", "Hero statement sign + 5 signs"] },
 };
 const DEFAULT_TIERS: FitoutTier[] = BASE_TIERS.map((t) => ({ ...t, ...(TIER_CARD[t.key] || { icon: "star", features: [] }) }));
 
