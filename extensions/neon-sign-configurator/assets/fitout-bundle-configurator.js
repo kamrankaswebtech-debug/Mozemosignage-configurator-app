@@ -535,28 +535,47 @@
     function boltPath(x, y, k) {
         return '<path d="M' + (x + 4 * k) + ' ' + y + 'L' + (x - 2 * k) + ' ' + (y + 9 * k) + 'H' + (x + 1.5 * k) + 'L' + (x - 3 * k) + ' ' + (y + 17 * k) + 'L' + (x + 5 * k) + ' ' + (y + 6.5 * k) + 'H' + (x + 1.5 * k) + 'z"/>';
     }
-    // Metallic rank insignia (rank1..rank5) in the tier colour: chevrons, arrow tip, sparkles, bolts.
+    // Metallic rank insignia (rank1..rank5) in the tier colour: bevelled chevrons (lit left face, shaded
+    // right face, bright top edge), arrow tip from rank 4, crystal tip + ice gradient for rank 5,
+    // sparkles and bolts per rank. Rank 5 sparkles twinkle (CSS .mzfb-ri-tw).
     function rankIconHtml(key, colour) {
         var n = Number(String(key).slice(4)) || 1;
         var id = 'mzfbr' + (++rankSeq);
-        var hi = mixHex(colour, '#ffffff', 0.62), lo = mixHex(colour, '#000000', 0.28), glint = mixHex(colour, '#ffffff', 0.8);
+        var ice = n >= 5;
+        var hi = mixHex(colour, '#ffffff', ice ? 0.75 : 0.62), lo = mixHex(colour, '#000000', ice ? 0.18 : 0.3), glint = mixHex(colour, '#ffffff', 0.85);
         var tip = n >= 4;
         var count = tip ? 3 : n;
         var ys = tip ? [17, 29, 41] : n === 1 ? [22] : n === 2 ? [16, 28] : [11, 23, 35];
-        var g = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hi + '"/><stop offset=".55" stop-color="' + colour + '"/><stop offset="1" stop-color="' + lo + '"/></linearGradient></defs>';
+        var g = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+            (ice ? '<stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="' + hi + '"/><stop offset=".7" stop-color="' + colour + '"/><stop offset="1" stop-color="' + lo + '"/>'
+                : '<stop offset="0" stop-color="' + hi + '"/><stop offset=".55" stop-color="' + colour + '"/><stop offset="1" stop-color="' + lo + '"/>') +
+            '</linearGradient></defs>';
         // One or two chevrons are drawn larger so every tier icon fills the same space.
         var zoom = n === 1 ? ' transform="translate(32 32) scale(1.45) translate(-32 -32)"' : n === 2 ? ' transform="translate(32 32) scale(1.15) translate(-32 -32)"' : '';
-        var body = '<g fill="url(#' + id + ')" stroke="' + glint + '" stroke-width=".9" stroke-linejoin="round"' + zoom + '>';
+        var shade = ice ? '.14' : '.22';
+        var body = '<g stroke-linejoin="round"' + zoom + '>';
         for (var i = 0; i < count; i++) {
             var y = ys[i];
-            body += '<path d="M15 ' + (y + 13) + 'L32 ' + y + 'L49 ' + (y + 13) + 'V' + (y + 20) + 'L32 ' + (y + 8) + 'L15 ' + (y + 20) + 'z"/>';
+            body += '<path d="M15 ' + (y + 13) + 'L32 ' + y + 'L49 ' + (y + 13) + 'V' + (y + 20) + 'L32 ' + (y + 8) + 'L15 ' + (y + 20) + 'z" fill="url(#' + id + ')" stroke="' + glint + '" stroke-width=".9"/>' +
+                '<path d="M32 ' + y + 'L49 ' + (y + 13) + 'V' + (y + 20) + 'L32 ' + (y + 8) + 'z" fill="#000" fill-opacity="' + shade + '"/>' +
+                '<path d="M16.6 ' + (y + 12.4) + 'L32 ' + (y + 1.1) + 'L47.4 ' + (y + 12.4) + '" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".7" stroke-linecap="round"/>';
         }
-        if (tip) body += n >= 5 ? '<path d="M32 1 42 9.5 32 15 22 9.5z"/><path d="M22 9.5h20M32 1v14" fill="none" stroke-width=".6"/>' : '<path d="M32 2 43 12.5 32 9.5 21 12.5z"/>';
-        body += '</g><g fill="' + glint + '">';
+        if (tip && !ice) {
+            body += '<path d="M32 4 43 14.5 32 11.5 21 14.5z" fill="url(#' + id + ')" stroke="' + glint + '" stroke-width=".9"/>' +
+                '<path d="M32 4 43 14.5 32 11.5z" fill="#000" fill-opacity="' + shade + '"/>';
+        }
+        if (ice) {
+            body += '<path d="M32 0 42 8 32 15 22 8z" fill="url(#' + id + ')" stroke="' + glint + '" stroke-width=".9"/>' +
+                '<path d="M32 0 42 8 32 15z" fill="#000" fill-opacity=".12"/>' +
+                '<path d="M22 8h20M27 8 32 0l5 8-5 7-5-7" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".55"/>' +
+                // Ice glints across the chevrons.
+                '<path d="M22 24l4-2.4M38 35l4 2.4M24 48l3-1.8" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".8" stroke-linecap="round"/>';
+        }
+        body += '</g><g fill="' + glint + '"' + (ice ? ' class="mzfb-ri-tw"' : '') + '>';
         if (n === 2) body += starPath(10, 22, 5) + starPath(55, 13, 3.5);
         if (n === 3) body += starPath(9, 42, 5) + starPath(56, 9, 6) + starPath(57, 40, 3.5);
         if (n === 4) body += boltPath(7, 26, 1) + boltPath(55, 8, 0.9) + boltPath(56, 36, 0.75) + starPath(9, 11, 3.5);
-        if (n >= 5) body += starPath(9, 15, 4.5) + starPath(56, 9, 6) + starPath(8, 50, 3.5) + starPath(56, 50, 3.5) + boltPath(54, 25, 0.7);
+        if (ice) body += starPath(56, 6, 6.5) + starPath(8, 11, 4.5) + boltPath(7, 24, 0.8) + boltPath(57, 24, 0.8) + starPath(8, 52, 3.5) + starPath(57, 53, 4);
         body += '</g>';
         return '<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" focusable="false" style="overflow:visible">' + g + body + '</svg>';
     }
@@ -564,15 +583,17 @@
         var key = tierIconKey(t);
         return /^rank[1-5]$/.test(key) ? rankIconHtml(key, t.colour || '#ff1f9d') : svgIcon(FITOUT_ICONS[key].svg, 44, 1.5);
     }
-    // Card decorations by effect level: l1 silver sparkles, l2 gold glitter, l3 lightning, l4 diamond stars.
+    // Card decorations by effect level, each stronger than the last: l1 silver sparkles, l2 gold glitter,
+    // l3 soft lightning, l4 diamond (most flares + light beam; CSS adds the starfield and moving border light).
     var STAR_SVG = '<svg viewBox="-10 -10 20 20"><path fill="currentColor" d="M0-10C1.6-1.6 1.6-1.6 10 0 1.6 1.6 1.6 1.6 0 10-1.6 1.6-1.6 1.6-10 0-1.6-1.6-1.6-1.6 0-10z"/></svg>';
     var ZAP_SVG = '<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M0 11 9 5l6 9 9-11 7 10 10-8 6 9 11-10 7 11 9-7 8 8 8-6 10 6"/><path fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" d="M24 3l3-3M41 5l2 6M71 4l-2-4M88 9l3 6"/></svg>';
     var ZAP_V_SVG = '<svg viewBox="0 0 20 100" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d="M11 0 5 9l9 6-11 9 10 7-8 10 9 6-10 11 11 7-7 9 8 8-6 8 6 10"/><path fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" d="M3 24l-3 3M5 41l6 2M4 71l-4-2M9 88l6 3"/></svg>';
     var TIER_DECO = {
-        1: [['s', 96, 1, 26, 0], ['s', 1, 40, 14, .8], ['s', 3, 98, 18, 1.4], ['s', 99, 62, 10, 2]],
+        1: [['s', 96, 1, 24, 0], ['s', 1, 40, 12, .8], ['s', 3, 98, 16, 1.4], ['s', 99, 62, 10, 2]],
         2: [['s', 97, 2, 22, 0], ['s', 99, 24, 11, .7], ['s', 2, 96, 13, 1.5], ['d', 88, 0, 4, .3], ['d', 100, 13, 3, 1.1], ['d', 100, 37, 4, .5], ['d', 99, 52, 3, 1.7], ['d', 100, 71, 4, .9], ['d', 96, 100, 3, 1.3], ['d', 62, 100, 3, .2], ['d', 0, 78, 3, 1.9], ['d', 0, 22, 4, .6], ['d', 34, 0, 3, 1.2]],
-        3: [['zh', 52, 0, 44, 0], ['zv', 0, 30, 40, .9], ['zv', 100, 18, 34, 1.7], ['zh', 6, 100, 30, 2.4], ['s', 3, 2, 12, .4]],
-        4: [['s', 96, 1, 24, 0], ['s', 100, 30, 12, .5], ['s', 98, 76, 16, 1.1], ['s', 3, 92, 14, 1.7], ['s', 1, 12, 10, 2.2], ['s', 52, 100, 10, .9], ['d', 70, 0, 3, 1.4], ['d', 0, 50, 4, .3], ['d', 100, 52, 3, 2]]
+        3: [['zh', 54, 0, 40, 0], ['zv', 0, 34, 34, 1.6], ['zv', 100, 20, 30, 3.1], ['zh', 8, 100, 28, 4.4]],
+        4: [['h'], ['b'], ['s', 97, 2, 32, 0], ['s', 100, 27, 14, .7], ['s', 99, 60, 20, 1.3], ['s', 96, 92, 26, .35], ['s', 2, 94, 20, 1.8], ['s', 0, 44, 13, 1], ['s', 3, 5, 17, 2.3], ['s', 40, 100, 12, .8], ['s', 68, 0, 13, 1.6],
+            ['d', 58, 0, 3, 1.4], ['d', 0, 70, 4, .3], ['d', 100, 45, 3, 2], ['d', 25, 100, 3, .7], ['d', 100, 76, 4, 1.2], ['d', 28, 0, 3, 2.4], ['d', 84, 100, 3, 1.7], ['d', 0, 22, 3, .9]]
     };
     function tierDecoHtml(level) {
         var list = TIER_DECO[level];
@@ -581,6 +602,8 @@
             var pos = 'left:' + d[1] + '%;top:' + d[2] + '%;animation-delay:' + d[4] + 's;';
             if (d[0] === 's') return '<i class="mzfb-sp" style="' + pos + '--s:' + d[3] + 'px">' + STAR_SVG + '</i>';
             if (d[0] === 'd') return '<i class="mzfb-sp mzfb-sp--dot" style="' + pos + '--s:' + d[3] + 'px"></i>';
+            if (d[0] === 'b') return '<i class="mzfb-beam"></i>';
+            if (d[0] === 'h') return '<i class="mzfb-halo"></i>';
             return '<i class="mzfb-zap mzfb-zap--' + (d[0] === 'zv' ? 'v' : 'h') + '" style="' + pos + '--l:' + d[3] + '%">' + (d[0] === 'zv' ? ZAP_V_SVG : ZAP_SVG) + '</i>';
         }).join('') + '</span>';
     }
@@ -708,7 +731,7 @@
         };
         var landingCfg = rawCfg.landing || {};
 
-        var st = { step: steps[0], biz: null, tier: null, signs: [], active: 0, orderExtras: {}, designTab: 0, quoteOpen: false, busy: false, done: null, confirms: {}, wall: wallpapers.length ? 0 : -1, wallPicked: false, lightsOff: false, symMore: false };
+        var st = { step: steps[0], biz: null, tier: null, signs: [], active: 0, orderExtras: {}, designTab: 0, quoteOpen: false, busy: false, done: null, confirms: {}, wall: wallpapers.length ? 0 : -1, wallPicked: false, lightsOff: false, symMore: false, removed: [] };
         orderExtras.forEach(function (x) { if (x.preselected) st.orderExtras[x.id] = true; });
         var uid = 0;
 
@@ -747,7 +770,7 @@
             // Signs
             '<section class="mzfb-card" data-step="signs"><h2 data-signs-title>Design your signs</h2>' +
             '<p class="mzfb-sub">Choose each sign\'s size within your bundle allowance, then pick a ready-made design, add your wording or upload your logo.</p>' +
-            '<div class="mzfb-tabs" data-tabs></div><div class="mzfb-editor" data-editor></div>' +
+            '<div class="mzfb-ladder mzfb-hidden" data-ladder></div><div class="mzfb-tabs" data-tabs></div><div class="mzfb-editor" data-editor></div>' +
             '<div class="mzfb-actions"><button type="button" class="mzfb-btn mzfb-btn--ghost" data-go="select">← Change bundle</button>' +
             '<button type="button" class="mzfb-btn mzfb-btn--primary" data-go="review">Review my bundle →</button></div></section>' +
             // Review
@@ -765,21 +788,28 @@
         function bizObj() { return businesses.find(function (b) { return b.key === st.biz; }) || null; }
         function is3d(s) { return !!(s && s.hero && s.heroType === '3d' && S.hero3dEnabled !== false); }
         // Volume discount (Admin > Sizes & Pricing, on by default): the bulk discount follows the total
-        // number of signs in the order (bundle + extra + hanging signs): the best tier rate whose sign
-        // count is reached, never lower than the chosen bundle's own rate.
+        // number of signs in the order (bundle + extra + hanging signs), whatever bundle was picked: the
+        // best tier rate whose sign count is reached (e.g. 2 signs = Bronze 5%, 6 signs = Diamond 25%).
+        // The bundle only sets the starting signs and sizes; signs can be added or taken out.
+        // Off: every bundle sign gets the chosen bundle's own rate (previous behaviour).
         var volumeOn = S.volumeDiscount !== false;
+        // A bundle can be cut down to the sign count of the smallest bundle (never below 1).
+        var minSigns = Math.max(1, Math.min.apply(null, tiers.map(function (x) { return x.slots.length || 1; })));
         function volumePct(t, count) {
-            var pct = t ? t.discount : 0;
-            if (!volumeOn || !t) return pct;
+            if (!volumeOn) return t ? t.discount : 0;
+            var pct = 0;
             tiers.forEach(function (x) { if (x.slots.length <= count && x.discount > pct) pct = x.discount; });
             return pct;
         }
-        // The tier whose rate applies when it is higher than the chosen bundle's (for labels), else null.
+        // The tier whose rate applies when it is not the chosen bundle's own rate (for labels), else null.
         function volumeTier(t, count) {
+            if (!volumeOn || !t) return null;
             var pct = volumePct(t, count);
-            if (!t || pct <= t.discount) return null;
+            if (pct <= 0 || pct === t.discount) return null;
             return tiers.filter(function (x) { return x.slots.length <= count && x.discount === pct; }).pop() || null;
         }
+        function bundleCount() { return st.signs.filter(function (x) { return !x.extra; }).length; }
+        function canRemoveSign(s) { return volumeOn && !!s && !s.extra && st.signs.length > minSigns && bundleCount() > 1; }
         function curPct() { return volumePct(tierObj(), st.signs.length); }
         function extraPct(t) {
             if (volumeOn) return volumePct(t, st.signs.length);
@@ -920,16 +950,21 @@
         }
 
         // Changing the bundle keeps what the customer already designed for the signs that still exist.
-        function selectTier(key, previous) {
+        function selectTier(key, previous, removed) {
             var t = tierObj(key);
             if (!t) return;
+            // Draft restore only: bundle signs the customer had taken out (slot indexes).
+            var keep = volumeOn && Array.isArray(removed) ? removed.filter(function (i) { return typeof i === 'number' && i >= 0 && i < t.slots.length; }) : [];
+            if (keep.length >= t.slots.length) keep = [];
             var old = (previous || st.signs).filter(function (s) { return !s.extra; });
             var oldExtras = (previous || st.signs).filter(function (s) { return s.extra && !s.hang; });
             var oldHangs = (previous || st.signs).filter(function (s) { return s && s.hang; });
             st.tier = t.key;
+            st.removed = [];
             st.signs = t.slots.map(function (slot, i) {
                 var s = newSign(slot, false);
-                var prev = old[i];
+                s.slot = i;
+                var prev = keep.length ? old.filter(function (o) { return o.slot === i; })[0] : old[i];
                 if (prev) {
                     ['mode', 'design', 'text', 'font', 'colour', 'placement', 'placementOther', 'extras', 'notes', 'file', 'heroType', 'symbol', 'symbolPos', 'board', 'boardColour'].forEach(function (k) { if (prev[k] !== undefined) s[k] = prev[k]; });
                     var picked = prev.def === undefined || prev.size !== prev.def;
@@ -941,6 +976,10 @@
                 }
                 return s;
             });
+            if (keep.length) {
+                st.signs = st.signs.filter(function (s) { return keep.indexOf(s.slot) < 0; });
+                st.removed = keep.slice();
+            }
             if (extraEnabled) {
                 oldExtras.slice(0, S.extraSignsMax).forEach(function (prev, i) {
                     var s = newSign(null, true, i + 1);
@@ -1044,7 +1083,7 @@
                         if (c.file) c.file = c.file.status === 'done' ? { name: c.file.name, url: c.file.url, status: 'done', image: c.file.image } : null;
                         return c;
                     });
-                    localStorage.setItem(storeKey, JSON.stringify({ v: 1, at: Date.now(), biz: st.biz, tier: st.tier, signs: signs, orderExtras: st.orderExtras, step: st.step, wall: st.wallPicked ? st.wall : null, off: st.lightsOff }));
+                    localStorage.setItem(storeKey, JSON.stringify({ v: 1, at: Date.now(), biz: st.biz, tier: st.tier, signs: signs, removed: st.removed, orderExtras: st.orderExtras, step: st.step, wall: st.wallPicked ? st.wall : null, off: st.lightsOff }));
                 } catch (e) { /* storage unavailable */ }
             }, 300);
         }
@@ -1053,7 +1092,7 @@
                 var d = JSON.parse(localStorage.getItem(storeKey) || 'null');
                 if (!d || d.v !== 1 || !tierObj(d.tier) || Date.now() - (d.at || 0) > 1000 * 60 * 60 * 24 * 14) return false;
                 if (businesses.some(function (b) { return b.key === d.biz; })) st.biz = d.biz;
-                selectTier(d.tier, Array.isArray(d.signs) ? d.signs : []);
+                selectTier(d.tier, Array.isArray(d.signs) ? d.signs : [], d.removed);
                 st.signs.forEach(function (s) { uid = Math.max(uid, s.uid || 0); });
                 st.orderExtras = d.orderExtras && typeof d.orderExtras === 'object' ? d.orderExtras : st.orderExtras;
                 if (typeof d.wall === 'number' && d.wall < wallpapers.length) { st.wall = d.wall; st.wallPicked = true; }
@@ -1152,7 +1191,7 @@
             var b = bizObj();
             if (note) {
                 note.innerHTML = t
-                    ? '<b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b> · ' + t.slots.length + ' signs · ' + t.discount + '% off' + (volumeOn ? ' · add more signs for a bigger discount' : '') + (b ? ' · ' + esc(b.name) : '')
+                    ? '<b style="color:' + esc(t.colour) + '">' + esc(t.name) + '</b> · ' + t.slots.length + ' signs · ' + t.discount + '% off' + (volumeOn ? ' · the discount follows your total number of signs' : '') + (b ? ' · ' + esc(b.name) : '')
                     : 'Choose a bundle to continue.';
             }
         }
@@ -1170,8 +1209,32 @@
                     '<span class="mzfb-tab__b">' + esc(s.role) + ' · ' + (is3d(s) ? '3D' : s.size + 'cm') + '</span></button>';
             }).join('') +
                 (extraEnabled && extraCount < S.extraSignsMax ? '<button type="button" class="mzfb-tab mzfb-tab--add" data-add-extra>+ Add extra sign<span class="mzfb-tab__a">' + extraDiscountText(t, true) + '</span></button>' : '') +
-                (hangEnabled && hangCount < hangMax ? '<button type="button" class="mzfb-tab mzfb-tab--add mzfb-tab--hang" data-add-hang>+ Add ' + esc(hangLabel) + '<span class="mzfb-tab__a">' + hangSize + ' cm · metal chain · ' + extraDiscountText(t, true) + '</span></button>' : '');
+                (hangEnabled && hangCount < hangMax ? '<button type="button" class="mzfb-tab mzfb-tab--add mzfb-tab--hang" data-add-hang>+ Add ' + esc(hangLabel) + '<span class="mzfb-tab__a">' + hangSize + ' cm · metal chain · ' + extraDiscountText(t, true) + '</span></button>' : '') +
+                (st.removed.length ? '<button type="button" class="mzfb-tab mzfb-tab--add" data-restore-signs>↺ Put back ' + st.removed.length + ' removed sign' + (st.removed.length > 1 ? 's' : '') + '<span class="mzfb-tab__a">' + restoreText() + '</span></button>' : '');
+            renderLadder();
             renderEditor();
+        }
+        function restoreText() {
+            var now = curPct();
+            var back = volumePct(tierObj(), st.signs.length + st.removed.length);
+            return back > now ? 'back to ' + back + '% off every sign' : 'from your ' + esc(tierObj().name) + ' bundle';
+        }
+        // "Bulk discount by number of signs": 2+ 5% · 3+ 10% … with the rate in effect highlighted.
+        function renderLadder() {
+            var box = q('[data-ladder]');
+            if (!box) return;
+            var seen = {};
+            var rungs = tiers.filter(function (x) { return x.discount > 0; }).slice()
+                .sort(function (a, b) { return a.slots.length - b.slots.length || a.discount - b.discount; })
+                .filter(function (x) { if (seen[x.slots.length]) return false; seen[x.slots.length] = 1; return true; });
+            if (!volumeOn || rungs.length < 2) { box.classList.add('mzfb-hidden'); box.innerHTML = ''; return; }
+            var count = st.signs.length;
+            var pct = curPct();
+            var on = rungs.filter(function (x) { return x.slots.length <= count && x.discount === pct; }).pop();
+            box.classList.remove('mzfb-hidden');
+            box.innerHTML = '<span class="mzfb-ladder__t">Bulk discount by number of signs</span>' + rungs.map(function (x) {
+                return '<span class="mzfb-ladder__r' + (x === on ? ' is-on' : '') + (x.slots.length <= count ? ' is-hit' : '') + '" style="--c:' + esc(x.colour || '#ff1f9d') + '"><b>' + x.slots.length + '+ signs</b>' + x.discount + '% off</span>';
+            }).join('') + '<span class="mzfb-ladder__now">You have <b>' + count + ' sign' + (count === 1 ? '' : 's') + '</b>: <b>' + pct + '% off</b> every sign</span>';
         }
         function extraDiscountText(t, adding) {
             if (volumeOn && t) {
@@ -1271,7 +1334,8 @@
             }
             html += '<div class="mzfb-field"><label class="mzfb-lbl" for="mzfb-notes-' + s.uid + '">Notes for our designer <small>(optional)</small></label><textarea id="mzfb-notes-' + s.uid + '" data-notes maxlength="500" rows="2" placeholder="Colours per word, mounting, anything we should know">' + esc(s.notes) + '</textarea></div>';
             html += '<div class="mzfb-sign-nav"><button type="button" class="mzfb-btn mzfb-btn--ghost mzfb-btn--small" data-prev' + (st.active === 0 ? ' disabled' : '') + '>← Previous sign</button>' +
-                (s.extra ? '<button type="button" class="mzfb-btn mzfb-btn--danger mzfb-btn--small" data-remove-extra>Remove this extra sign</button>' : '') +
+                (s.extra ? '<button type="button" class="mzfb-btn mzfb-btn--danger mzfb-btn--small" data-remove-extra>Remove this extra sign</button>'
+                    : canRemoveSign(s) ? '<button type="button" class="mzfb-btn mzfb-btn--danger mzfb-btn--small" data-remove-sign title="The bulk discount follows the number of signs">Remove this sign</button>' : '') +
                 '<button type="button" class="mzfb-btn mzfb-btn--primary mzfb-btn--small" data-next>' + (st.active === st.signs.length - 1 ? 'Review my bundle →' : 'Next sign →') + '</button></div>';
             html += '</div>';
             q('[data-editor]').innerHTML = html;
@@ -1619,6 +1683,22 @@
             var idx = t ? tiers.indexOf(t) : -1;
             // Next bigger bundle that still gives a better rate than the one in effect.
             var next = idx > -1 ? tiers.slice(idx + 1).find(function (x) { return x.discount > p.pct; }) || null : null;
+            if (t && volumeOn) {
+                // Volume mode: the next rate is reached by adding signs, whatever the bundle.
+                var goal = tiers.filter(function (x) { return x.discount > p.pct && x.slots.length > st.signs.length; })
+                    .sort(function (a, b) { return a.slots.length - b.slots.length || b.discount - a.discount; })[0] || null;
+                next = null;
+                if (goal) {
+                    var need = goal.slots.length - st.signs.length;
+                    var canAdd = extraEnabled && countOf('extra') < S.extraSignsMax;
+                    var bigger = tiers.slice(idx + 1).find(function (x) { return x.slots.length >= goal.slots.length; });
+                    var btn = st.removed.length ? '<button type="button" class="mzfb-btn mzfb-btn--gold" data-restore-signs>Put back removed signs →</button>'
+                        : canAdd ? '<button type="button" class="mzfb-btn mzfb-btn--gold" data-add-extra>+ Add an extra sign</button>'
+                        : bigger ? '<button type="button" class="mzfb-btn mzfb-btn--gold" data-upgrade="' + esc(bigger.key) + '">Upgrade to ' + esc(bigger.name) + ' →</button>' : '';
+                    html += '<div class="mzfb-upsell"><b>Add ' + need + ' more sign' + (need > 1 ? 's' : '') + '</b> and every sign gets <b>' + goal.discount + '% off</b> (' + esc(goal.name) + ' rate) instead of ' + p.pct + '%.' +
+                        (btn ? '<br>' + btn : '') + '</div>';
+                }
+            }
             if (next && t) {
                 var nd = defaultTotals(next);
                 var slotCount = st.signs.filter(function (s) { return !s.extra; }).length;
@@ -1709,7 +1789,7 @@
             var slotCount = st.signs.filter(function (s) { return !s.extra; }).length;
             var hangCount = countOf('hang');
             var extraCount = st.signs.length - slotCount - hangCount;
-            props['Bundle'] = t.name + ' · ' + slotCount + ' signs' + (extraCount ? ' + ' + extraCount + ' extra' : '') + (hangCount ? ' + ' + hangCount + ' hanging' : '') + ' · ' + p.pct + '% off' + (p.rateTier ? ' (' + p.rateTier.name + ' rate for ' + st.signs.length + ' signs)' : '');
+            props['Bundle'] = t.name + ' · ' + slotCount + ' signs' + (extraCount ? ' + ' + extraCount + ' extra' : '') + (hangCount ? ' + ' + hangCount + ' hanging' : '') + ' · ' + p.pct + '% off' + (p.rateTier ? ' (' + p.rateTier.name + ' rate for ' + st.signs.length + ' signs)' : '') + (st.removed.length ? ' · ' + st.removed.length + ' bundle sign' + (st.removed.length > 1 ? 's' : '') + ' removed' : '');
             if (b) props['Business Type'] = b.name;
             st.signs.forEach(function (s, i) {
                 if (only3d && !is3d(s)) return;
@@ -1878,6 +1958,7 @@
             st.biz = null;
             st.tier = null;
             st.signs = [];
+            st.removed = [];
             st.active = 0;
             st.done = null;
             st.quoteOpen = false;
@@ -1921,6 +2002,34 @@
                 var n = countOf('extra') + 1;
                 st.signs.push(newSign(null, true, n));
                 st.active = st.signs.length - 1;
+                if (st.step !== 'signs') { go('signs'); return; }
+                renderSigns(); renderSummary(); saveDraft();
+                return;
+            }
+            if (el.hasAttribute('data-restore-signs')) {
+                var rt = tierObj();
+                if (!rt || !st.removed.length) return;
+                var first = -1;
+                st.removed.slice().sort(function (a, b) { return a - b; }).forEach(function (i) {
+                    if (!rt.slots[i]) return;
+                    var ns = newSign(rt.slots[i], false);
+                    ns.slot = i;
+                    // Back in its place among the bundle signs (extras stay last).
+                    var at = st.signs.findIndex(function (x) { return x.extra || (typeof x.slot === 'number' && x.slot > i); });
+                    if (at < 0) at = st.signs.length;
+                    st.signs.splice(at, 0, ns);
+                    if (first < 0 || at < first) first = at;
+                });
+                st.removed = [];
+                st.active = Math.max(0, first);
+                if (st.step !== 'signs') { go('signs'); return; }
+                renderSigns(); renderSummary(); saveDraft();
+                return;
+            }
+            if (el.hasAttribute('data-remove-sign') && s && canRemoveSign(s)) {
+                if (typeof s.slot === 'number') st.removed.push(s.slot);
+                st.signs.splice(st.active, 1);
+                st.active = Math.max(0, Math.min(st.active, st.signs.length - 1));
                 renderSigns(); renderSummary(); saveDraft();
                 return;
             }

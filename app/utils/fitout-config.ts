@@ -57,7 +57,7 @@ export type FitoutSettings = {
     priceNote: string;
     showBusinessStep: boolean;
     discountOnUpgrades: boolean;
-    volumeDiscount: boolean; // bulk discount follows the total number of signs (bundle + extra + hanging)
+    volumeDiscount: boolean; // bulk discount set by the total number of signs only (bundle + extra + hanging); bundle signs removable
     colourSurcharge: boolean;
     extraSignsEnabled: boolean;
     extraSignsMax: number;

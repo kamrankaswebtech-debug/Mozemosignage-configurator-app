@@ -125,8 +125,8 @@ export default function FitoutPricingPage() {
                 </div>
                 <p style={{ margin: "10px 0 0", fontSize: 13, color: "#616161" }}>
                     {settings.volumeDiscount
-                        ? "Every sign counts: bundle, extra and OPEN / CLOSED hanging signs. The whole order gets the best bundle rate its total reaches (e.g. Bronze + 1 extra sign = 3 signs = the Silver rate), never less than the chosen bundle. The discount on extra signs above is ignored."
-                        : "The bundle discount stays as chosen; extra signs use the discount on extra signs above."}
+                        ? "The discount is set by the number of signs only; the bundle is just the starting point. Every sign counts: bundle, extra and OPEN / CLOSED hanging signs, and the whole order gets the rate of the biggest bundle its total reaches (e.g. Platinum + 1 extra sign = 6 signs = the Diamond rate; Diamond with 4 signs taken out = 2 signs = the Bronze rate). Customers can take bundle signs out (down to the smallest bundle's sign count) and put them back. The discount on extra signs above is ignored."
+                        : "The bundle discount stays as chosen and bundle signs cannot be taken out; extra signs use the discount on extra signs above."}
                 </p>
                 <div style={{ marginTop: 12 }}>
                     <div style={{ fontSize: 13, fontWeight: 550, marginBottom: 6 }}>Sizes allowed for extra signs</div>
