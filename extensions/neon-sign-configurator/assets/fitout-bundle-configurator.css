@@ -337,7 +337,7 @@
 .mzfb-tiers > .mzfb-tier--l0 { border-color: color-mix(in srgb, var(--c) 85%, #000) !important; box-shadow: 0 0 12px color-mix(in srgb, var(--c) 35%, transparent), 0 0 30px color-mix(in srgb, var(--c) 12%, transparent), inset 0 0 16px color-mix(in srgb, var(--c) 8%, transparent); }
 .mzfb-tiers > .mzfb-tier--l2 { box-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent), 0 0 46px color-mix(in srgb, var(--c) 22%, transparent), inset 0 0 22px color-mix(in srgb, var(--c) 14%, transparent); }
 .mzfb-tiers > .mzfb-tier--l3 { box-shadow: 0 0 20px color-mix(in srgb, var(--c) 58%, transparent), 0 0 50px color-mix(in srgb, var(--c) 24%, transparent), inset 0 0 24px color-mix(in srgb, var(--c) 15%, transparent); }
-.mzfb-tiers > .mzfb-tier--l4 { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 55%, #fff), 0 0 26px color-mix(in srgb, var(--c) 85%, transparent), 0 0 70px color-mix(in srgb, var(--c) 42%, transparent), inset 0 0 32px color-mix(in srgb, var(--c) 24%, transparent); }
+.mzfb-tiers > .mzfb-tier--l4 { background: radial-gradient(85% 40% at 88% 0%, color-mix(in srgb, var(--c) 15%, transparent), transparent 70%), radial-gradient(130% 55% at 50% 0%, color-mix(in srgb, var(--c) 9%, transparent), transparent 72%), linear-gradient(180deg, #0e131b 0%, #0a0a10 100%) !important; box-shadow: 0 0 4px color-mix(in srgb, var(--c) 95%, transparent), 0 0 12px color-mix(in srgb, var(--c) 60%, transparent), 0 0 22px color-mix(in srgb, var(--c) 22%, transparent), 5px 6px 16px -9px rgba(190,160,255,.8), inset 0 0 9px color-mix(in srgb, var(--c) 38%, transparent), inset 0 0 24px color-mix(in srgb, var(--c) 12%, transparent); }
 .mzfb-tier--l4 .mzfb-tier__pick { border: 0; padding: 14px 12px; background: linear-gradient(90deg, var(--mzfb-accent), color-mix(in srgb, var(--mzfb-accent) 35%, var(--c)) 55%, var(--c)); box-shadow: 0 0 18px color-mix(in srgb, var(--mzfb-accent) 45%, transparent), 0 0 18px color-mix(in srgb, var(--c) 35%, transparent); }
 .mzfb-tier--l4 .mzfb-tier__badge { color: #16123a; background: linear-gradient(180deg, #f4ecff, #b7c6ff); box-shadow: 0 0 16px rgba(183,198,255,.65); }
 @keyframes mzfb-breathe { 50% { filter: brightness(1.08); } }
@@ -346,27 +346,37 @@
 .mzfb-tiers > .mzfb-tier.is-selected { transform: translateY(-5px); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 40%, #fff), 0 0 26px color-mix(in srgb, var(--c) 70%, transparent), 0 0 60px color-mix(in srgb, var(--c) 35%, transparent); }
 .mzfb-tiers > .mzfb-tier.is-selected .mzfb-tier__pick { border-color: transparent; background: var(--c); color: #14100a; box-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent); }
 
-/* Diamond (l4), the most eye-catching card: pulsing halo, light running round the border, inner neon
-   line, twinkling starfield, light sweep, beam, shimmering name and crystal icon. */
+/* Diamond (l4), as the reference: an iridescent neon tube border (cyan, lavender down the right side,
+   pink along the bottom) with a tight glow, light rays and stardust from the top-right corner, sparkles
+   and glitter around the edges. Live touches: light running round the tube, twinkles, a soft sweep. */
 @property --mzfb-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.mzfb-tier--l4 .mzfb-tier__fx { background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--c) 16%, transparent) 46%, rgba(255,255,255,.12) 50%, color-mix(in srgb, var(--c) 16%, transparent) 54%, transparent 62%) no-repeat; background-size: 300% 100%; animation: mzfb-sweep 6s ease-in-out infinite; }
-.mzfb-tier--l4 .mzfb-tier__fx::before { content: ""; position: absolute; inset: -2px; border-radius: 22px; padding: 2px; background: conic-gradient(from var(--mzfb-a), transparent 0deg 200deg, color-mix(in srgb, var(--c) 50%, #fff) 280deg, #fff 315deg, var(--mzfb-accent) 338deg, transparent 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: mzfb-orbit 4.5s linear infinite; }
-.mzfb-tier--l4 .mzfb-tier__fx::after { content: ""; position: absolute; inset: 5px; border-radius: 17px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 12px color-mix(in srgb, var(--c) 22%, transparent);
-  background-image: radial-gradient(circle at 8% 14%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 22% 6%, var(--c) 0 1px, transparent 1.6px), radial-gradient(circle at 37% 19%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 63% 10%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 82% 24%, var(--c) 0 1.2px, transparent 1.8px), radial-gradient(circle at 93% 42%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 5% 38%, var(--c) 0 1px, transparent 1.6px), radial-gradient(circle at 14% 57%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 90% 61%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 70% 49%, var(--c) 0 .8px, transparent 1.4px), radial-gradient(circle at 46% 66%, #fff 0 .7px, transparent 1.3px), radial-gradient(circle at 8% 79%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 94% 83%, var(--c) 0 1.2px, transparent 1.8px), radial-gradient(circle at 30% 92%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 60% 95%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 52% 33%, #fff 0 .6px, transparent 1.2px), radial-gradient(circle at 76% 76%, #fff 0 .7px, transparent 1.3px), radial-gradient(circle at 24% 44%, var(--c) 0 .7px, transparent 1.3px);
+.mzfb-tier--l4 .mzfb-tier__fx { background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--c) 10%, transparent) 47%, rgba(255,255,255,.07) 50%, color-mix(in srgb, var(--c) 10%, transparent) 53%, transparent 60%) no-repeat; background-size: 300% 100%; animation: mzfb-sweep 7s ease-in-out infinite; }
+.mzfb-tier--l4 .mzfb-tier__fx::before { content: ""; position: absolute; inset: -2px; border-radius: 22px; padding: 3.5px;
+  background: conic-gradient(from var(--mzfb-a), transparent 0deg 300deg, rgba(255,255,255,.95) 335deg, transparent 360deg),
+    conic-gradient(from 0deg, color-mix(in srgb, var(--c) 55%, #fff) 0deg, color-mix(in srgb, var(--c) 78%, #fff) 45deg, #c4b4ff 88deg, color-mix(in srgb, var(--c) 65%, #d6c8ff) 122deg, color-mix(in srgb, var(--c) 78%, #fff) 150deg, #f6b0f2 180deg, color-mix(in srgb, var(--c) 78%, #fff) 212deg, color-mix(in srgb, var(--c) 78%, #fff) 320deg, color-mix(in srgb, var(--c) 55%, #fff) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: mzfb-orbit 6s linear infinite; }
+.mzfb-tier--l4 .mzfb-tier__fx::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background-image: radial-gradient(circle at 62% 4%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 71% 9%, var(--c) 0 1px, transparent 1.6px), radial-gradient(circle at 80% 5%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 88% 12%, #fff 0 1.2px, transparent 1.8px), radial-gradient(circle at 94% 20%, var(--c) 0 .9px, transparent 1.5px), radial-gradient(circle at 76% 17%, #fff 0 .7px, transparent 1.3px), radial-gradient(circle at 85% 26%, #c9b6ff 0 .9px, transparent 1.5px), radial-gradient(circle at 93% 33%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 68% 22%, var(--c) 0 .7px, transparent 1.3px), radial-gradient(circle at 54% 10%, #fff 0 .6px, transparent 1.2px), radial-gradient(circle at 96% 47%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 91% 58%, var(--c) 0 .7px, transparent 1.3px), radial-gradient(circle at 95% 72%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 6% 30%, #fff 0 .7px, transparent 1.3px), radial-gradient(circle at 4% 66%, var(--c) 0 .8px, transparent 1.4px), radial-gradient(circle at 12% 90%, #fff 0 .7px, transparent 1.3px), radial-gradient(circle at 50% 97%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 82% 94%, var(--c) 0 .8px, transparent 1.4px),
+    radial-gradient(60% 34% at 100% 0%, rgba(176,146,255,.16), transparent 70%);
   animation: mzfb-stars 2.6s ease-in-out infinite alternate; }
-.mzfb-halo { position: absolute; inset: -2px; border-radius: 22px; box-shadow: 0 0 34px var(--c), 0 0 90px color-mix(in srgb, var(--c) 55%, transparent); opacity: .35; animation: mzfb-halo 2.8s ease-in-out infinite; }
-.mzfb-beam { position: absolute; top: 2px; right: 2px; width: 30%; height: 17%; border-top-right-radius: 20px; background: linear-gradient(to bottom right, transparent 47%, rgba(255,255,255,.9) 50%, color-mix(in srgb, var(--mzfb-accent) 70%, transparent) 51.5%, transparent 54%); opacity: 0; animation: mzfb-beam 4.6s ease-in-out infinite; }
-.mzfb-tier--l4 .mzfb-sp { color: #fff; filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 14px color-mix(in srgb, var(--c) 60%, transparent)); animation-duration: 2.1s; }
-.mzfb-tier--l4 .mzfb-tier__name { background-image: linear-gradient(100deg, var(--c) 0%, var(--c) 38%, #fff 50%, var(--c) 62%, var(--c) 100%); background-size: 260% 100%; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 70%, transparent)); animation: mzfb-namefx 3.6s linear infinite; }
-.mzfb-tier--l4 .mzfb-tier__icon { filter: drop-shadow(0 0 4px rgba(255,255,255,.75)) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 20px color-mix(in srgb, var(--c) 55%, transparent)); }
+.mzfb-halo { position: absolute; inset: -2px; border-radius: 22px; box-shadow: 0 0 8px var(--c), 0 0 16px color-mix(in srgb, var(--c) 45%, transparent); opacity: .2; animation: mzfb-halo 3s ease-in-out infinite; }
+.mzfb-rays { position: absolute; top: -5%; right: -4%; width: 74%; height: 40%; pointer-events: none;
+  background: linear-gradient(124deg, transparent 0 42%, rgba(96,255,196,.75) 45.5%, transparent 49.5%), linear-gradient(132deg, transparent 0 50%, rgba(255,255,255,.6) 51.8%, transparent 54%), linear-gradient(138deg, transparent 0 55%, rgba(178,140,255,.8) 58.5%, transparent 62.5%), linear-gradient(146deg, transparent 0 63%, color-mix(in srgb, var(--c) 85%, transparent) 66%, transparent 69.5%);
+  -webkit-mask: radial-gradient(120% 120% at 100% 0%, #000 30%, transparent 82%); mask: radial-gradient(120% 120% at 100% 0%, #000 30%, transparent 82%);
+  filter: blur(1.6px); opacity: .9; animation: mzfb-rays 5s ease-in-out infinite; }
+.mzfb-tier--l4 .mzfb-sp { color: #fff; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 10px color-mix(in srgb, var(--c) 60%, transparent)); animation-duration: 2.2s; }
+.mzfb-tier--l4 .mzfb-sp--dot { color: color-mix(in srgb, var(--c) 40%, #fff); }
+.mzfb-tier--l4 .mzfb-tier__name { background-image: linear-gradient(100deg, var(--c) 0%, var(--c) 38%, #fff 50%, var(--c) 62%, var(--c) 100%); background-size: 260% 100%; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 60%, transparent)); animation: mzfb-namefx 3.6s linear infinite; }
+.mzfb-tier--l4 .mzfb-tier__icon { filter: drop-shadow(0 0 4px rgba(255,255,255,.75)) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 18px color-mix(in srgb, var(--c) 50%, transparent)); }
 .mzfb-ri-tw { animation: mzfb-twinkle-o 1.7s ease-in-out infinite; }
-.mzfb-tier--l4 .mzfb-tier__pick { background-size: 200% 100%; animation: mzfb-btnfx 4s ease-in-out infinite; }
-.mzfb-tiers > .mzfb-tier--l4.is-selected .mzfb-tier__pick { animation: none; }
+.mzfb-tier--l4 .mzfb-tier__pick { background: linear-gradient(90deg, var(--mzfb-accent) 0%, color-mix(in srgb, var(--mzfb-accent) 45%, #b9a6ff) 45%, var(--c) 100%); background-size: 125% 100%; box-shadow: 0 0 0 1.5px rgba(255,255,255,.35), 0 0 14px color-mix(in srgb, var(--mzfb-accent) 45%, transparent), 0 0 14px color-mix(in srgb, var(--c) 40%, transparent); animation: mzfb-btnfx 4s ease-in-out infinite; }
+.mzfb-tiers > .mzfb-tier--l4.is-selected { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 40%, #fff), 0 0 6px var(--c), 0 0 16px color-mix(in srgb, var(--c) 60%, transparent), 0 0 28px color-mix(in srgb, var(--c) 24%, transparent), inset 0 0 10px color-mix(in srgb, var(--c) 38%, transparent); }
+.mzfb-tiers > .mzfb-tier--l4.is-selected .mzfb-tier__pick { animation: none; background: var(--c); }
 @keyframes mzfb-orbit { to { --mzfb-a: 360deg; } }
 @keyframes mzfb-sweep { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
-@keyframes mzfb-stars { from { opacity: .55; } to { opacity: 1; } }
-@keyframes mzfb-halo { 50% { opacity: 1; } }
-@keyframes mzfb-beam { 0%, 55%, 100% { opacity: 0; } 70% { opacity: .95; } 85% { opacity: .2; } }
+@keyframes mzfb-stars { from { opacity: .6; } to { opacity: 1; } }
+@keyframes mzfb-halo { 50% { opacity: .85; } }
+@keyframes mzfb-rays { 50% { opacity: .55; } }
 @keyframes mzfb-namefx { from { background-position: 100% 0; } to { background-position: -160% 0; } }
 @keyframes mzfb-twinkle-o { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 @keyframes mzfb-btnfx { 50% { background-position: 100% 0; } }
@@ -509,7 +519,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mzfb-tier, .mzfb-tier__icon, .mzfb-tier__fx, .mzfb-tier__fx::before, .mzfb-tier__fx::after, .mzfb-tier__name, .mzfb-tier__pick, .mzfb-halo, .mzfb-beam, .mzfb-ri-tw, .mzfl-neon__1, .mzfb-sp, .mzfb-zap { animation: none !important; }
+  .mzfb-tier, .mzfb-tier__icon, .mzfb-tier__fx, .mzfb-tier__fx::before, .mzfb-tier__fx::after, .mzfb-tier__name, .mzfb-tier__pick, .mzfb-halo, .mzfb-rays, .mzfb-ri-tw, .mzfl-neon__1, .mzfb-sp, .mzfb-zap { animation: none !important; }
   .mzfb-zap { opacity: .7; }
 }
 @media (max-width: 1100px) {

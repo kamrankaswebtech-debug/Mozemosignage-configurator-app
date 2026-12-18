@@ -191,7 +191,7 @@ const BASE_TIERS: Omit<FitoutTier, "icon" | "features">[] = [
         ],
     },
     {
-        key: "diamond", name: "Diamond", kind: "Ultimate commercial", colour: "#4db8ff", discount: 25, badge: "Best value", enabled: true,
+        key: "diamond", name: "Diamond", kind: "Ultimate commercial", colour: "#52e6ff", discount: 25, badge: "Best value", enabled: true,
         description: "A statement hero sign plus five signs — the complete commercial fitout.",
         slots: [
             slot("Hero sign", [175, 200, 250, 300], 200, true),
